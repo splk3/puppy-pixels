@@ -1,2 +1,135 @@
-# puppy-pixels
-pixel image shooter allowing custom image uploads
+# Puppy Pixels
+
+A mobile-first 2D color-matching pixel-eating puzzle game built with TypeScript, HTML5 Canvas, Tailwind CSS v4, and Vite — ready to wrap for Android with Capacitor.
+
+Tap queued puppies to send them into the 4 active slots. Each active puppy extends a stretchy cartoon tongue to lick, pull, and eat exposed outer-perimeter pixels matching its color from all four sides of the `48×48` board until its capacity counter hits zero.
+
+## Features
+
+- **48×48 Pixel Board & 360° Perimeter Peeling**: Pixels are targetable whenever at least one cardinal neighbor (up, down, left, right) is empty/eaten or outside the grid boundary. Exposure updates dynamically as blocks are eaten so inner layers peel away naturally from all sides.
+- **3 Procedural Starter Portraits**: Built-in runtime vector art drawn onto offscreen HTML5 Canvases — **Sunny Corgi**, **Berry Frenchie**, and **Minty Pup** — with expressive eyes, floppy/pointy ears, rosy cheeks, tongue-out smiles, collars, and patterned backgrounds.
+- **Custom Photo Upload & Drag-and-Drop**: Supports PNG, JPG, and WebP images via file picker or drag-and-drop. Images are contain-fitted onto an offscreen `48×48` canvas (`imageSmoothingEnabled = false`) with transparent padding ignored (`alpha < 128`).
+- **Color Thief v3+ Palette Pipeline**: Extracts up to 6 dominant colors using `colorthief`, maps every opaque pixel by Euclidean RGB distance, deduplicates near-identical hues, and merges tiny clusters (`< 15 px`) into their nearest remaining neighbor (with a histogram fallback for degenerate 1-color images).
+- **100% Solvable Balanced Puppy Deck**: Splits each color's exact pixel count into randomized capacities strictly between `15` and `25` (for counts `≥ 30`; even split for `26–29`) so total capacity equals total pixels, then Fisher-Yates shuffles with smart opening seeding (`≥ 2` of the first 4 queued puppies match exposed perimeter colors).
+- **4 Active + 4 Queue Slots & Stalemate Grace**: Simultaneous multi-puppy auto-targeting with cell reservation, snappy ~115 ms lick cadence, celebrating slot exits, and a `0.8s` pulsing "stuck" reaction (amber/red slot outline, worried brows, sweatdrop) before the Game Over modal.
+- **Unified DPR-Scaled Canvas & Cartoon Animations**: Single `requestAnimationFrame` canvas renders the beveled `48×48` board, glowing exposed perimeter rims, tinted cartoon puppies (`pointy`, `floppy`, `curly` breeds), outward-bowing quadratic Bézier tongues carrying detached blocks, and crumb/star/heart particle bursts.
+- **Mobile-First HUD, Native Modals & Offline Audio**: `100dvh` overflow-locked viewport (`touch-action: none`), safe-area insets, high-contrast SVG HUD controls, single-line toasts, native `<dialog>` modals, keyboard shortcuts (`1–4`), and synthesized Web Audio API SFX + optional `navigator.vibrate` haptics with a mute toggle.
+- **Capacitor Android Ready**: Vite outputs relative `./assets/` paths to `dist/`, configured via `capacitor.config.ts` (`webDir: 'dist'`).
+
+## Tech Stack
+
+- **Language & Build**: TypeScript (strict), Vite 7
+- **Rendering & UI**: HTML5 Canvas 2D, Tailwind CSS v4 (`@tailwindcss/vite`), native `<dialog>`
+- **Color Extraction**: Color Thief v3+ (`colorthief`)
+- **Testing**: Vitest 3
+- **Mobile Packaging**: Capacitor 7 (`@capacitor/core`, `@capacitor/cli`)
+
+## Repository Structure
+
+```text
+puppy-pixels/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                  # Unit tests, tsc & build on non-main pushes
+├── index.html                      # Mobile-first shell, HUD & native <dialog> modals
+├── capacitor.config.ts             # Capacitor Android configuration (webDir: 'dist')
+├── vite.config.ts                  # Vite config with base: './' and Tailwind v4 plugin
+├── tsconfig.json                   # Strict TypeScript configuration
+├── package.json
+└── src/
+    ├── main.ts                     # App bootstrap wiring engine, renderer, audio & HUD
+    ├── style.css                   # Tailwind v4 imports, viewport lock & dialog styles
+    ├── types.ts                    # Shared contracts (PaletteColor, GridCell, PuppyUnit, etc.)
+    ├── pipeline/
+    │   ├── colorUtils.ts           # Hex/shading helpers, WCAG contrast & RGB distance
+    │   ├── starterArt.ts           # Procedural 384×384 starter puppy portrait generator
+    │   ├── quantizePixels.ts       # Pure RGBA quantization & tiny-cluster merging
+    │   ├── deckGenerator.ts        # Balanced 15–25 deck partitioner & smart opening seed
+    │   └── imagePipeline.ts        # Color Thief v3+ extraction, 48×48 contain fit & uploads
+    ├── engine/
+    │   ├── perimeter.ts            # 360° cardinal-neighbor exposure & target reservation
+    │   └── gameEngine.ts           # MENU/PLAYING/WIN/GAME_OVER state machine & loop logic
+    ├── renderer/
+    │   ├── layout.ts               # Responsive layout, cell mapping & Bézier tongue curves
+    │   ├── puppySprite.ts          # Procedural cartoon puppy rendering & status expressions
+    │   ├── canvasRenderer.ts       # DPR-scaled 60fps canvas loop & particle rendering
+    │   └── soundEngine.ts          # Web Audio API synthesized SFX & vibration haptics
+    ├── ui/
+    │   └── hudController.ts        # HUD buttons, file uploads, drag-and-drop & modals
+    └── __tests__/
+        ├── deckGenerator.test.ts   # Capacity bounds, solvability, seeding & cluster merging
+        ├── layout.test.ts          # Coordinate & tongue curve accuracy across 5 viewports
+        └── perimeter.test.ts       # Outer-border exposure, peeling & reservation checks
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 24+ (matches CI) and npm
+
+### Install & Run Locally
+
+```bash
+npm install
+npm run dev
+```
+
+### Available Scripts
+
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Start the Vite development server |
+| `npm test` | Run all Vitest unit tests (`vitest run`) |
+| `npm run build` | Type-check (`tsc --noEmit`) and build production bundle to `dist/` |
+| `npm run preview` | Serve the built `dist/` bundle locally |
+| `npm run cap:sync` | Build `dist/` and sync assets into native Capacitor projects |
+
+### Controls
+
+- **Mobile / Touch / Mouse**: Tap any puppy in the bottom Queue tray to deploy it into an open Active slot.
+- **Desktop Keyboard**: Press `1`–`4` to deploy Queue slots 1–4.
+- **Custom Photo**: Click the camera button in the HUD or menu, or drag and drop a PNG/JPG/WebP image onto the window.
+
+## CI Workflow
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs automatically on every `push` to non-`main` branches (and via manual `workflow_dispatch`):
+
+1. Checks out the repository and sets up Node.js 24 with npm caching.
+2. Runs `npm ci`.
+3. Runs `npm test` (Vitest unit test suite).
+4. Runs `npm run build` (`tsc --noEmit && vite build`).
+
+## Android Packaging (Capacitor)
+
+The project is pre-configured with `base: './'` in `vite.config.ts` and `webDir: 'dist'` in `capacitor.config.ts`. To create and open the Android project:
+
+```bash
+npx cap add android
+npm run cap:sync
+npx cap open android
+```
+
+## Remaining Items & Next Steps
+
+### Testing & QA Coverage
+- [ ] Add automated end-to-end tests (e.g., Playwright) covering custom PNG/JPG/WebP upload selection, drag-and-drop, and full board play-throughs.
+- [ ] Explicitly exercise and assert both **Win** (100% cleared) and **Game Over** (`0.8s` stalemate timeout + Retry Same Puzzle) modal flows in browser automation.
+- [ ] Verify touch responsiveness and layout across additional small/large phone widths (`320×568`, `360×640`, `412×915`) and landscape orientation handling.
+
+### Capacitor Android & Native Polish
+- [ ] Generate and commit the Android platform scaffold (`npx cap add android`) when ready for native builds.
+- [ ] Add `@capacitor/app` to handle the Android hardware back button cleanly (closing modals or returning to the Menu instead of exiting mid-game).
+- [ ] Add `@capacitor/haptics` for consistent tactile feedback on Android devices (falling back to `navigator.vibrate` on web).
+- [ ] Create adaptive launcher icons, splash screen assets, and status bar theming.
+- [ ] Test the packaged APK on physical Android hardware (WebView DPR scaling, file picker permissions for gallery/camera uploads, audio unlock on touch).
+
+### Gameplay & UX Enhancements
+- [ ] Persist mute preference, best completion times, and cleared starter badges in `localStorage`.
+- [ ] Add optional accessibility aids (colorblind patterns/symbols on pixels and puppy collars, reduced-motion mode).
+- [ ] Add optional photo import options (contain vs. center-crop toggle, palette count selector `2–6`, preview before starting).
+- [ ] Explore optional casual mode features (e.g., "shoo" a stuck active puppy back to the deck or a limited undo).
+
+### CI / CD & Distribution
+- [ ] Add pull request checks and a `main` branch deployment workflow (e.g., GitHub Pages, Cloudflare Pages, or Vercel for web preview).
+- [ ] Configure signed Android release builds (Gradle keystore via GitHub Secrets) for Play Store or sideload distribution.
