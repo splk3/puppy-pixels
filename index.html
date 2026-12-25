@@ -45,16 +45,17 @@
 
         <div class="flex shrink-0 items-center gap-1">
           <div
-            aria-live="polite"
             class="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-indigo-300/25 bg-slate-950/70 px-2 text-[11px] font-bold tabular-nums"
           >
             <span title="Pixels remaining" class="inline-flex items-center gap-1 text-pink-200">
               <span class="inline-block h-2 w-2 rounded-[2px] bg-pink-400" aria-hidden="true"></span>
+              <span class="sr-only">Pixels remaining: </span>
               <span id="hud-pixels">0</span>
             </span>
-            <span class="text-indigo-500/80">|</span>
-            <span title="Puppies remaining in deck" class="inline-flex items-center gap-0.5 text-amber-200">
+            <span class="text-indigo-500/80" aria-hidden="true">|</span>
+            <span title="Puppies remaining in deck and queue" class="inline-flex items-center gap-0.5 text-amber-200">
               <span aria-hidden="true">🐶</span>
+              <span class="sr-only">Puppies remaining in deck and queue: </span>
               <span id="hud-deck">0</span>
             </span>
           </div>

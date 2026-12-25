@@ -93,6 +93,7 @@ npm run dev
 
 - **Mobile / Touch / Mouse**: Tap any puppy in the bottom Queue tray to deploy it into an open Active slot.
 - **Keyboard / Assistive Technology**: Press `1`–`6` or focus a queue button and press Enter/Space to deploy a queued puppy. Accessible controls describe each slot's color and remaining capacity; the board description lists exposed target colors.
+- **Counters and announcements**: The HUD's pixel and deck/queue counts remain available to screen readers without announcing every change. Board updates and toast messages have separate live status regions.
 - **Custom Photo**: Click the camera button in the HUD or menu, or drag and drop a PNG/JPG/WebP image onto the window.
 - **Mute**: Silences playing and scheduled sound effects immediately and suppresses new sounds and haptics. Unmuting restores audio, including any previously scheduled tones still playing.
 

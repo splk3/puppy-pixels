@@ -53,25 +53,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML navigations so online users always get fresh builds,
-  // with offline fallback to cached app shell.
+  // Keep install-time HTML paired with the assets precached for this build.
+  // Online navigations still use the network first, but never replace that shell.
   if (request.mode === 'navigate') {
-    const networkFetch = fetch(request).then((response) => ({
-      response,
-      copy: response.ok ? response.clone() : null,
-    }));
-    event.waitUntil(
-      networkFetch
-        .then(async ({ copy }) => {
-          if (copy) {
-            const cache = await caches.open(CACHE_NAME);
-            await cache.put('./index.html', copy);
-          }
-        })
-        .catch(() => {}),
-    );
     event.respondWith(
-      networkFetch.then(({ response }) => response).catch(async () => {
+      fetch(request).catch(async () => {
         const cache = await caches.open(CACHE_NAME);
         return (await cache.match('./index.html')) || (await cache.match('./'));
       }),
@@ -80,6 +66,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Stale-while-revalidate for same-origin static assets (JS, CSS, icons, manifest)
+  const shellRootPath = new URL('./', self.registration.scope).pathname;
+  const shellIndexPath = new URL('./index.html', self.registration.scope).pathname;
+  const isAppShellRequest = url.pathname === shellRootPath || url.pathname === shellIndexPath;
   const cachePromise = caches.open(CACHE_NAME);
   const networkFetch = cachePromise.then(() => fetch(request)).then((response) => ({
     response,
@@ -89,7 +78,7 @@ self.addEventListener('fetch', (event) => {
   event.waitUntil(
     Promise.all([cachePromise, networkFetch])
       .then(async ([cache, { copy }]) => {
-        if (copy) {
+        if (copy && !isAppShellRequest) {
           await cache.put(request, copy);
         }
       })

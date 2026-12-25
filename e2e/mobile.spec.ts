@@ -1,6 +1,36 @@
 import { expect, tapQueue, test, upload } from './helpers';
 import { computePlayfieldLayout } from '../src/renderer/layout';
 
+test('HUD counters remain readable without live announcements', async ({ healthyPage: page }) => {
+  await upload(page);
+
+  const pixels = page.locator('#hud-pixels');
+  const deck = page.locator('#hud-deck');
+  const counters = pixels.locator('..').locator('..');
+  await expect(counters).toContainText('Pixels remaining: 16');
+  await expect(counters).toContainText('Puppies remaining in deck and queue: 1');
+  for (const counter of [pixels, deck]) {
+    expect(await counter.evaluate((element) =>
+      element.closest('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"]'),
+    )).toBeNull();
+  }
+  for (const id of ['board-status-announcements', 'toast', 'dialog-toast']) {
+    await expect(page.locator(`#${id}`)).toHaveAttribute('role', 'status');
+    await expect(page.locator(`#${id}`)).toHaveAttribute('aria-live', 'polite');
+  }
+
+  const firstButton = page.locator('#accessible-queue-0');
+  await firstButton.focus();
+  await firstButton.press('Enter');
+  await expect(page.locator('#board-status-announcements')).toContainText('Queue updated:');
+  await expect(page.locator('#win-dialog')).toBeVisible();
+  await expect(pixels).toHaveText('0');
+  await expect(deck).toHaveText('0');
+  await page.locator('#btn-win-replay').click();
+  await expect(counters).toContainText('Pixels remaining: 16');
+  await expect(counters).toContainText('Puppies remaining in deck and queue: 1');
+});
+
 test('accessible queue buttons track the board and deploy from the keyboard', async ({ healthyPage: page }) => {
   await upload(page, 'image/png', true);
 

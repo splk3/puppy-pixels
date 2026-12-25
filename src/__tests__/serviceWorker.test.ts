@@ -93,9 +93,12 @@ function dispatch(
   return { lifetime, response };
 }
 
-const request = (mode: string) => ({
+const request = (
+  mode: string,
+  url = 'https://example.com/puppy-pixels/assets/app-abc.js',
+) => ({
   method: 'GET',
-  url: 'https://example.com/puppy-pixels/assets/app-abc.js',
+  url,
   mode,
 });
 
@@ -154,23 +157,37 @@ describe('service worker', () => {
     expect(sw.claim).toHaveBeenCalledOnce();
   });
 
-  it('keeps a navigation cache write alive without delaying its response', async () => {
-    const copy = {};
-    const response = { ok: true, clone: () => copy };
-    const write = deferred<void>();
-    const sw = worker(readFileSync('public/sw.js', 'utf8'), async () => response);
-    sw.cache.put.mockImplementation(() => write.promise);
-    const event = dispatch(sw.listeners.fetch, request('navigate'));
-    expect(event.lifetime).toBeDefined();
-    expect(await event.response).toBe(response);
-    let finished = false;
-    void event.lifetime?.then(() => { finished = true; });
-    await Promise.resolve();
-    expect(finished).toBe(false);
-    expect(sw.cache.put).toHaveBeenCalledWith('./index.html', copy);
-    write.resolve();
-    await event.lifetime;
-    expect(finished).toBe(true);
+  it('keeps install-time navigation HTML paired with precached assets after a failed replacement install', async () => {
+    const installedHtml = { version: 'installed build' };
+    const newerHtml = { version: 'new deployment' };
+    const swSource = readFileSync('public/sw.js', 'utf8');
+    let networkAvailable = true;
+    const active = worker(swSource, async () => {
+      if (networkAvailable) return newerHtml;
+      throw new Error('offline');
+    });
+    active.cache.match.mockImplementation(async (path) =>
+      path === './index.html' ? installedHtml : undefined,
+    );
+    await dispatch(active.listeners.install, request('navigate')).lifetime;
+
+    const navigation = dispatch(active.listeners.fetch, request('navigate'));
+    expect(await navigation.response).toBe(newerHtml);
+    expect(navigation.lifetime).toBeUndefined();
+    expect(active.cache.put).not.toHaveBeenCalled();
+
+    const replacement = worker(buildWorker({ app: 'assets/app-new.js' }), async () => undefined);
+    replacement.cache.addAll.mockRejectedValueOnce(new Error('offline'));
+    await expect(
+      dispatch(replacement.listeners.install, request('navigate')).lifetime,
+    ).rejects.toThrow('offline');
+    expect(replacement.skipWaiting).not.toHaveBeenCalled();
+
+    networkAvailable = false;
+    const fallback = dispatch(active.listeners.fetch, request('navigate'));
+    expect(await fallback.response).toBe(installedHtml);
+    expect(fallback.lifetime).toBeUndefined();
+    expect(active.cache.put).not.toHaveBeenCalled();
   });
 
   it('keeps stale revalidation and its cache write alive after returning a cached asset', async () => {
@@ -195,6 +212,22 @@ describe('service worker', () => {
     expect(finished).toBe(true);
   });
 
+  it('does not let non-navigation shell requests replace install-time HTML', async () => {
+    const installedHtml = { version: 'installed build' };
+    const response = { ok: true, type: 'basic', clone: () => ({ version: 'new deployment' }) };
+    for (const url of [
+      'https://example.com/puppy-pixels/',
+      'https://example.com/puppy-pixels/index.html',
+    ]) {
+      const sw = worker(readFileSync('public/sw.js', 'utf8'), async () => response);
+      sw.cache.match.mockResolvedValue(installedHtml);
+      const event = dispatch(sw.listeners.fetch, request('no-cors', url));
+      expect(await event.response).toBe(installedHtml);
+      await event.lifetime;
+      expect(sw.cache.put).not.toHaveBeenCalled();
+    }
+  });
+
   it('falls back offline and ignores cache write errors', async () => {
     const cached = {};
     const offline = worker(readFileSync('public/sw.js', 'utf8'), async () => {
@@ -203,15 +236,15 @@ describe('service worker', () => {
     offline.cache.match.mockResolvedValue(cached);
     const navigation = dispatch(offline.listeners.fetch, request('navigate'));
     expect(await navigation.response).toBe(cached);
-    await expect(navigation.lifetime).resolves.toBeUndefined();
+    expect(navigation.lifetime).toBeUndefined();
     const asset = dispatch(offline.listeners.fetch, request('no-cors'));
     expect(await asset.response).toBe(cached);
     await expect(asset.lifetime).resolves.toBeUndefined();
 
-    const response = { ok: true, clone: () => ({}) };
+    const response = { ok: true, type: 'basic', clone: () => ({}) };
     const online = worker(readFileSync('public/sw.js', 'utf8'), async () => response);
     online.cache.put.mockRejectedValue(new Error('quota'));
-    const event = dispatch(online.listeners.fetch, request('navigate'));
+    const event = dispatch(online.listeners.fetch, request('no-cors'));
     expect(await event.response).toBe(response);
     await expect(event.lifetime).resolves.toBeUndefined();
   });
