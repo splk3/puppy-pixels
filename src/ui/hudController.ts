@@ -178,11 +178,14 @@ export class HudController {
   }
 
   private renderSeriesTabs(): void {
+    const focusedSeries = this.seriesTabs
+      .querySelector<HTMLButtonElement>(':focus')?.dataset.series;
     this.seriesTabs.innerHTML = '';
 
     for (const s of SERIES_DEFINITIONS) {
       const btn = document.createElement('button');
       btn.type = 'button';
+      btn.dataset.series = s.id;
       btn.setAttribute('role', 'tab');
       const isSelected = s.id === this.selectedSeries;
       btn.setAttribute('aria-selected', String(isSelected));
@@ -203,6 +206,9 @@ export class HudController {
         this.buildStarterCards();
       });
       this.seriesTabs.appendChild(btn);
+      if (s.id === focusedSeries) {
+        btn.focus();
+      }
     }
 
     const activeDef =
@@ -614,7 +620,7 @@ export class HudController {
 
     // Keyboard shortcuts (1-6 to deploy queue puppies on desktop)
     window.addEventListener('keydown', (e) => {
-      if (this.engine.state !== 'PLAYING') {
+      if (this.engine.state !== 'PLAYING' || e.ctrlKey || e.metaKey || e.altKey) {
         return;
       }
       const idx = ['1', '2', '3', '4', '5', '6'].indexOf(e.key);

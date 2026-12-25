@@ -60,6 +60,60 @@ test('starter navigation scrolls only when a starter is activated', async ({ hea
   )).toEqual(['berry-frenchie', 'sunny-corgi']);
 });
 
+test('series selection retains keyboard focus and permits continued navigation', async ({ healthyPage: page }) => {
+  const tabs = page.locator('#series-tabs').getByRole('tab');
+  const second = tabs.nth(1);
+  const third = tabs.nth(2);
+  await second.focus();
+  await page.keyboard.press('Enter');
+  await expect(second).toBeFocused();
+  await expect(second).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#series-heading')).toContainText('Series 2');
+  await expect(page.locator('#starter-grid button').first()).toHaveAccessibleName('Wizard Doxie');
+
+  await page.keyboard.press('Tab');
+  await expect(third).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(third).toBeFocused();
+  await expect(third).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#series-heading')).toContainText('Series 3');
+  await expect(page.locator('#starter-grid button').first()).toHaveAccessibleName('Surfer Golden');
+
+  await page.keyboard.press('Space');
+  await expect(third).toBeFocused();
+});
+
+test('modified number shortcuts do not deploy puppies or cancel browser shortcuts', async ({ healthyPage: page }) => {
+  await page.locator('#starter-grid button').first().click();
+  const deck = page.locator('#hud-deck');
+  const before = Number(await deck.textContent());
+
+  const defaultPrevented = await page.evaluate(async () => {
+    const prevented: boolean[] = [];
+    for (const modifier of ['ctrlKey', 'metaKey', 'altKey'] as const) {
+      for (const key of ['1', '2', '3', '4', '5', '6']) {
+        const event = new KeyboardEvent('keydown', {
+          key, [modifier]: true, bubbles: true, cancelable: true,
+        });
+        window.dispatchEvent(event);
+        prevented.push(event.defaultPrevented);
+      }
+    }
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    return prevented;
+  });
+  expect(defaultPrevented).toEqual(Array(18).fill(false));
+  await expect(deck).toHaveText(String(before));
+
+  await page.keyboard.press('1');
+  await expect.poll(async () => Number(await deck.textContent())).toBeLessThan(before);
+  const afterPlain = Number(await deck.textContent());
+  await page.evaluate(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '2', shiftKey: true }));
+  });
+  await expect.poll(async () => Number(await deck.textContent())).toBeLessThan(afterPlain);
+});
+
 for (const mime of ['image/png', 'image/jpeg', 'image/webp']) {
   test(`uploads and plays ${mime}`, async ({ healthyPage: page }) => {
     await upload(page, mime);

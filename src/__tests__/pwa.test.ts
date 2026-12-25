@@ -1,11 +1,54 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  PwaInstallController,
+  type BeforeInstallPromptEvent,
   isIosSafari,
   isStandaloneDisplayMode,
   shouldRegisterServiceWorker,
 } from '../pwa';
+
+type InstallOutcome = 'accepted' | 'dismissed';
+type InstallChoice = { outcome: InstallOutcome; platform: string };
+
+function createPromptEvent(userChoice: Promise<InstallChoice>) {
+  const prompt = vi.fn(async () => {});
+  const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+    platforms: ['web'],
+    userChoice,
+    prompt,
+  });
+  return { event: event as BeforeInstallPromptEvent, prompt };
+}
+
+function dispatchPrompt(userChoice: Promise<InstallChoice>) {
+  const prompt = createPromptEvent(userChoice);
+  window.dispatchEvent(prompt.event);
+  return prompt;
+}
+
+function trackInstallButtonVisibility(controller: PwaInstallController): boolean[] {
+  const visibility: boolean[] = [];
+  controller.subscribe((state) => visibility.push(state === 'prompt-available'));
+  return visibility;
+}
+
+beforeEach(() => {
+  const testWindow = Object.assign(new EventTarget(), {
+    navigator: {} as Navigator,
+    matchMedia: vi.fn(() => ({ matches: false }) as MediaQueryList),
+  });
+  vi.stubGlobal('window', testWindow);
+  vi.stubGlobal('navigator', {
+    userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/130.0.0.0',
+    maxTouchPoints: 0,
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('PWA helpers', () => {
   it('detects standalone display mode via matchMedia or navigator.standalone', () => {
@@ -92,5 +135,78 @@ describe('PWA helpers', () => {
       expect(fs.existsSync(resolved)).toBe(true);
     }
     expect(fs.existsSync(path.join(publicDir, 'sw.js'))).toBe(true);
+  });
+});
+
+describe('PWA install controller', () => {
+  it('prevents the browser prompt and notifies subscribers as the install action becomes available', () => {
+    const controller = new PwaInstallController();
+    const listener = vi.fn();
+    const unsubscribe = controller.subscribe(listener);
+    const visibleStates = trackInstallButtonVisibility(controller);
+    const prompt = dispatchPrompt(
+      Promise.resolve({ outcome: 'accepted', platform: 'web' }),
+    );
+
+    expect(prompt.event.defaultPrevented).toBe(true);
+    expect(controller.getState()).toBe('prompt-available');
+    expect(listener.mock.calls.map(([state]) => state)).toEqual([
+      'hidden',
+      'prompt-available',
+    ]);
+    expect(visibleStates).toEqual([false, true]);
+
+    unsubscribe();
+    window.dispatchEvent(new Event('appinstalled'));
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+
+  it('consumes the prompt, then reports an accepted install and hides the install action', async () => {
+    const controller = new PwaInstallController();
+    const visibility = trackInstallButtonVisibility(controller);
+    let resolveChoice!: (choice: InstallChoice) => void;
+    const userChoice = new Promise<InstallChoice>((resolve) => {
+      resolveChoice = resolve;
+    });
+    const prompt = dispatchPrompt(userChoice);
+
+    const installation = controller.triggerInstall();
+    await expect(controller.triggerInstall()).resolves.toBe('unavailable');
+    expect(prompt.prompt).toHaveBeenCalledTimes(1);
+
+    resolveChoice({ outcome: 'accepted', platform: 'web' });
+    await expect(installation).resolves.toBe('accepted');
+    expect(controller.getState()).toBe('installed');
+    expect(visibility).toEqual([false, true, false]);
+    await expect(controller.triggerInstall()).resolves.toBe('unavailable');
+  });
+
+  it('returns a dismissed prompt to hidden and does not reuse the consumed event', async () => {
+    const controller = new PwaInstallController();
+    const visibility = trackInstallButtonVisibility(controller);
+    const prompt = dispatchPrompt(
+      Promise.resolve({ outcome: 'dismissed', platform: 'web' }),
+    );
+
+    await expect(controller.triggerInstall()).resolves.toBe('dismissed');
+    expect(prompt.prompt).toHaveBeenCalledTimes(1);
+    expect(controller.getState()).toBe('hidden');
+    expect(visibility).toEqual([false, true, false]);
+    await expect(controller.triggerInstall()).resolves.toBe('unavailable');
+  });
+
+  it('clears a pending prompt on appinstalled and hides the install action', async () => {
+    const controller = new PwaInstallController();
+    const visibility = trackInstallButtonVisibility(controller);
+    const prompt = dispatchPrompt(
+      Promise.resolve({ outcome: 'accepted', platform: 'web' }),
+    );
+
+    window.dispatchEvent(new Event('appinstalled'));
+
+    expect(controller.getState()).toBe('installed');
+    expect(visibility).toEqual([false, true, false]);
+    await expect(controller.triggerInstall()).resolves.toBe('unavailable');
+    expect(prompt.prompt).not.toHaveBeenCalled();
   });
 });

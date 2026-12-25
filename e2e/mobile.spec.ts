@@ -1,6 +1,36 @@
 import { expect, tapQueue, test, upload } from './helpers';
 import { computePlayfieldLayout } from '../src/renderer/layout';
 
+test('PWA install button follows the browser prompt lifecycle', async ({ healthyPage: page }) => {
+  const installButton = page.locator('#btn-install-pwa');
+  await expect(installButton).toBeHidden();
+
+  const wasPrevented = await page.evaluate(() => {
+    const event = Object.assign(
+      new Event('beforeinstallprompt', { cancelable: true }),
+      {
+        platforms: ['web'],
+        userChoice: Promise.resolve({ outcome: 'accepted', platform: 'web' }),
+        prompt: () => {
+          (window as Window & { installPromptCalls?: number }).installPromptCalls =
+            ((window as Window & { installPromptCalls?: number }).installPromptCalls ?? 0) + 1;
+          return Promise.resolve();
+        },
+      },
+    );
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+
+  expect(wasPrevented).toBe(true);
+  await expect(installButton).toBeVisible();
+  await installButton.click();
+  await expect(installButton).toBeHidden();
+  expect(await page.evaluate(
+    () => (window as Window & { installPromptCalls?: number }).installPromptCalls,
+  )).toBe(1);
+});
+
 test('HUD counters remain readable without live announcements', async ({ healthyPage: page }) => {
   await upload(page);
 
