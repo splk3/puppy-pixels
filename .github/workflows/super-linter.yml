@@ -2,7 +2,8 @@ name: Super-Linter
 
 on:
   push:
-  pull_request:
+    branches-ignore:
+      - main
   workflow_dispatch:
 
 permissions:
