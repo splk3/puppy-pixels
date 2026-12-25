@@ -20,8 +20,44 @@ test('loads built assets at the Pages subpath and plays a starter', async ({ hea
     .toBeLessThan(2304);
   await page.getByRole('button', { name: 'Open menu', exact: true }).click();
   await expect(page.locator('#menu-dialog')).toBeVisible();
+  await expect(page.locator('#btn-resume-menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#menu-dialog')).not.toBeVisible();
+  await page.getByRole('button', { name: 'Open menu', exact: true }).click();
   await page.locator('#btn-resume-menu').click();
   await expect(page.locator('#menu-dialog')).not.toBeVisible();
+});
+
+test('starter navigation scrolls only when a starter is activated', async ({ healthyPage: page }) => {
+  await page.locator('#starter-grid button').first().click();
+  await expect(page.locator('#menu-dialog')).not.toBeVisible();
+  await page.evaluate(() => {
+    const trackedWindow = window as Window & { starterScrolls?: string[] };
+    trackedWindow.starterScrolls = [];
+    document.querySelectorAll<HTMLButtonElement>('#starter-nav [data-starter-btn]')
+      .forEach((button) => {
+        button.scrollIntoView = () => {
+          trackedWindow.starterScrolls?.push(button.dataset.starterBtn ?? '');
+        };
+      });
+  });
+
+  await page.locator('#starter-nav [data-starter-btn]').nth(1).click();
+  await expect.poll(() => page.evaluate(
+    () => (window as Window & { starterScrolls?: string[] }).starterScrolls,
+  )).toEqual(['berry-frenchie']);
+  await page.locator('#starter-nav [data-starter-btn]').nth(1).click();
+  await expect.poll(() => page.evaluate(
+    () => (window as Window & { starterScrolls?: string[] }).starterScrolls,
+  )).toEqual(['berry-frenchie']);
+  await page.locator('#starter-nav [data-starter-btn]').first().click();
+  await expect.poll(() => page.evaluate(
+    () => (window as Window & { starterScrolls?: string[] }).starterScrolls,
+  )).toEqual(['berry-frenchie', 'sunny-corgi']);
+  await page.getByRole('button', { name: 'Open menu', exact: true }).click();
+  await expect.poll(() => page.evaluate(
+    () => (window as Window & { starterScrolls?: string[] }).starterScrolls,
+  )).toEqual(['berry-frenchie', 'sunny-corgi']);
 });
 
 for (const mime of ['image/png', 'image/jpeg', 'image/webp']) {
@@ -237,6 +273,7 @@ test('wins through gameplay, replays the same puzzle, and returns to menu', asyn
   await expect(page.locator('#win-dialog')).toBeVisible();
   await page.locator('#btn-win-menu').click();
   await expect(page.locator('#menu-dialog')).toBeVisible();
+  await expect(page.locator('#btn-resume-menu')).toBeHidden();
 });
 
 test('reaches a real stalemate and retries the same layered puzzle', async ({ healthyPage: page }) => {
@@ -256,5 +293,24 @@ test('reaches a real stalemate and retries the same layered puzzle', async ({ he
   await expect(page.locator('#gameover-dialog')).toBeVisible();
   await page.locator('#btn-gameover-menu').click();
   await expect(page.locator('#menu-dialog')).toBeVisible();
+  await expect(page.locator('#btn-resume-menu')).toBeHidden();
   await expect(page.locator('#gameover-dialog')).not.toBeVisible();
+});
+
+test('Escape from terminal dialogs returns to menu without Resume', async ({ healthyPage: page }) => {
+  await upload(page);
+  await page.keyboard.press('1');
+  await expect(page.locator('#win-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#menu-dialog')).toBeVisible();
+  await expect(page.locator('#btn-resume-menu')).toBeHidden();
+
+  await upload(page, 'image/png', true);
+  for (const key of blockedQueueKeys()) {
+    await page.keyboard.press(key);
+  }
+  await expect(page.locator('#gameover-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#menu-dialog')).toBeVisible();
+  await expect(page.locator('#btn-resume-menu')).toBeHidden();
 });

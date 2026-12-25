@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { GameEngine } from '../engine/gameEngine';
 import { getExposedColorIds } from '../engine/perimeter';
 import { buildPaletteColor } from '../pipeline/colorUtils';
@@ -66,6 +66,74 @@ function makeLayeredLevel(outerColor: number, innerColor: number): LevelData {
 }
 
 describe('6-slot floating perimeter GameEngine', () => {
+  it('flushes a throttled final stats update on a later frame without another event', () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    try {
+      const onStateChange = vi.fn();
+      const engine = new GameEngine({ onStateChange });
+      engine.loadLevel(makeLayeredLevel(0, 1), makeSeededRng(6));
+      expect(onStateChange).toHaveBeenCalledTimes(1);
+
+      for (const puppy of engine.queueSlots) {
+        expect(puppy).not.toBeNull();
+        puppy!.colorId = 99;
+        puppy!.cooldownMs = 0;
+        puppy!.status = 'STUCK';
+      }
+      engine.activeSlots = engine.queueSlots.map((puppy) => puppy);
+
+      now.mockReturnValue(1050);
+      engine.update(40, null);
+      expect(onStateChange).toHaveBeenCalledTimes(1);
+
+      engine.activeSlots[0] = null;
+      engine.stalemateTimerMs = 0;
+      now.mockReturnValue(1090);
+      engine.update(1, null);
+      expect(onStateChange).toHaveBeenCalledTimes(2);
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it('resumes only a level that was paused from PLAYING', () => {
+    const engine = new GameEngine();
+    engine.loadLevel(makeLayeredLevel(0, 1), makeSeededRng(3));
+
+    engine.resumeGame();
+    expect(engine.state).toBe('PLAYING');
+    expect(engine.canResumeGame()).toBe(false);
+
+    engine.openMenu();
+    expect(engine.canResumeGame()).toBe(true);
+    engine.resumeGame();
+    expect(engine.state).toBe('PLAYING');
+    expect(engine.canResumeGame()).toBe(false);
+
+    engine.openMenu();
+    expect(engine.canResumeGame()).toBe(true);
+  });
+
+  it('does not resume a terminal level after opening the menu', () => {
+    const engine = new GameEngine();
+    engine.loadLevel(makeLayeredLevel(0, 1), makeSeededRng(4));
+
+    engine.state = 'GAME_OVER';
+    engine.openMenu();
+    expect(engine.hasActiveLevel()).toBe(true);
+    expect(engine.canResumeGame()).toBe(false);
+    engine.resumeGame();
+    expect(engine.state).toBe('MENU');
+
+    engine.loadLevel(makeLayeredLevel(0, 1), makeSeededRng(5));
+    engine.state = 'WIN';
+    engine.remainingPixels = 0;
+    engine.openMenu();
+    expect(engine.canResumeGame()).toBe(false);
+    engine.resumeGame();
+    expect(engine.state).toBe('MENU');
+  });
+
   it('supports 6 active slots and 6 queue deploy slots', () => {
     const engine = new GameEngine();
     const level = makeLayeredLevel(0, 1);

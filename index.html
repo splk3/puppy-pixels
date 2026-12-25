@@ -96,7 +96,30 @@
 
       <!-- Unified Canvas Playfield -->
       <main id="playfield" class="safe-pb relative min-h-0 flex-1 w-full touch-none">
-        <canvas id="game-canvas" class="block h-full w-full touch-none"></canvas>
+        <canvas
+          id="game-canvas"
+          role="img"
+          aria-label="Puppy Pixels puzzle board"
+          aria-describedby="board-status-description"
+          class="block h-full w-full touch-none"
+        ></canvas>
+
+        <p id="board-status-description" class="sr-only"></p>
+        <p
+          id="board-status-announcements"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          class="sr-only"
+        ></p>
+        <div id="accessible-queue-controls" class="accessible-queue-controls" role="group" aria-label="Queue puppies">
+          <button id="accessible-queue-0" type="button" aria-keyshortcuts="1" aria-controls="game-canvas"></button>
+          <button id="accessible-queue-1" type="button" aria-keyshortcuts="2" aria-controls="game-canvas"></button>
+          <button id="accessible-queue-2" type="button" aria-keyshortcuts="3" aria-controls="game-canvas"></button>
+          <button id="accessible-queue-3" type="button" aria-keyshortcuts="4" aria-controls="game-canvas"></button>
+          <button id="accessible-queue-4" type="button" aria-keyshortcuts="5" aria-controls="game-canvas"></button>
+          <button id="accessible-queue-5" type="button" aria-keyshortcuts="6" aria-controls="game-canvas"></button>
+        </div>
 
         <!-- Drag & Drop Upload Overlay -->
         <div

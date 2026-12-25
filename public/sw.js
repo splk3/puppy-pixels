@@ -1,4 +1,5 @@
-const CACHE_NAME = 'puppy-pixels-v1';
+const CACHE_PREFIX = 'puppy-pixels-' + encodeURIComponent(self.registration.scope) + '-';
+const CACHE_NAME = CACHE_PREFIX + (/* BUILD_VERSION */ 'dev');
 
 const BUILD_ASSETS = /* BUILD_ASSETS */ [];
 
@@ -29,11 +30,15 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('puppy-pixels-') && key !== CACHE_NAME)
+            .filter((key) =>
+              key !== CACHE_NAME &&
+              key.startsWith(CACHE_PREFIX) &&
+              /^[a-f0-9]{64}$/.test(key.slice(CACHE_PREFIX.length)),
+            )
             .map((key) => caches.delete(key)),
-        ),
-      )
-      .then(() => self.clients.claim()),
+        )
+        .then(() => self.clients.claim()),
+      ),
   );
 });
 

@@ -55,6 +55,8 @@ export class GameEngine {
 
   private tongueSeq = 0;
   private lastStatsNotifyAt = 0;
+  private pendingStatsNotify = false;
+  private pausedFromPlaying = false;
   private readonly callbacks: EngineCallbacks;
 
   constructor(callbacks: EngineCallbacks = {}) {
@@ -104,10 +106,22 @@ export class GameEngine {
     }
     const now = performance.now();
     if (!force && now - this.lastStatsNotifyAt < 90) {
+      this.pendingStatsNotify = true;
       return;
     }
     this.lastStatsNotifyAt = now;
+    this.pendingStatsNotify = false;
     this.callbacks.onStateChange(this.getStats());
+  }
+
+  private flushPendingStats(): void {
+    if (
+      this.pendingStatsNotify &&
+      this.callbacks.onStateChange &&
+      performance.now() - this.lastStatsNotifyAt >= 90
+    ) {
+      this.emitStats(true);
+    }
   }
 
   hasActiveLevel(): boolean {
@@ -145,6 +159,7 @@ export class GameEngine {
     this.puppiesDeployed = 0;
     this.elapsedMs = 0;
     this.stalemateTimerMs = 0;
+    this.pausedFromPlaying = false;
     this.state = 'PLAYING';
     this.emitStats(true);
   }
@@ -156,15 +171,30 @@ export class GameEngine {
   }
 
   openMenu(): void {
+    if (this.state === 'PLAYING') {
+      this.pausedFromPlaying = true;
+    } else if (this.state === 'WIN' || this.state === 'GAME_OVER') {
+      this.pausedFromPlaying = false;
+    }
     this.state = 'MENU';
     this.emitStats(true);
   }
 
+  canResumeGame(): boolean {
+    return (
+      this.state === 'MENU' &&
+      this.pausedFromPlaying &&
+      this.hasActiveLevel()
+    );
+  }
+
   resumeGame(): void {
-    if (this.currentLevel && this.remainingPixels > 0) {
-      this.state = 'PLAYING';
-      this.emitStats(true);
+    if (!this.canResumeGame()) {
+      return;
     }
+    this.pausedFromPlaying = false;
+    this.state = 'PLAYING';
+    this.emitStats(true);
   }
 
   private drawSmartFromDeck(exposedColors: Set<number>): PuppyUnit | null {
@@ -285,6 +315,8 @@ export class GameEngine {
   }
 
   update(rawDtMs: number, layout: PlayfieldLayout | null): void {
+    this.flushPendingStats();
+
     const dtMs = Math.max(0, Math.min(rawDtMs, 50));
     const dtSec = dtMs / 1000;
 
@@ -390,6 +422,7 @@ export class GameEngine {
 
     // Check WIN condition
     if (this.remainingPixels <= 0 && this.tongues.length === 0) {
+      this.pausedFromPlaying = false;
       this.state = 'WIN';
       this.stalemateTimerMs = 0;
       if (layout) {
@@ -551,6 +584,7 @@ export class GameEngine {
     if (allActiveFull && allActiveStuck && this.tongues.length === 0) {
       this.stalemateTimerMs += dtMs;
       if (this.stalemateTimerMs >= STALEMATE_GRACE_MS) {
+        this.pausedFromPlaying = false;
         this.state = 'GAME_OVER';
         this.callbacks.onGameOver?.();
         this.emitStats(true);
@@ -561,5 +595,7 @@ export class GameEngine {
       this.stalemateTimerMs = 0;
       this.emitStats(false);
     }
+
+    this.flushPendingStats();
   }
 }

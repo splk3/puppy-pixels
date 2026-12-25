@@ -57,7 +57,8 @@ puppy-pixels/
     │   ├── canvasRenderer.ts       # DPR-scaled 60fps canvas loop & particle rendering
     │   └── soundEngine.ts          # Web Audio API synthesized SFX & vibration haptics
     ├── ui/
-    │   └── hudController.ts        # HUD buttons, file uploads, drag-and-drop & modals
+    │   ├── accessibilityController.ts # Accessible queue actions and live board status
+    │   └── hudController.ts          # HUD buttons, file uploads, drag-and-drop & modals
     └── __tests__/
         ├── deckGenerator.test.ts   # Capacity bounds, solvability, seeding & cluster merging
         ├── layout.test.ts          # Coordinate & tongue curve accuracy across 5 viewports
@@ -91,8 +92,9 @@ npm run dev
 ### Controls
 
 - **Mobile / Touch / Mouse**: Tap any puppy in the bottom Queue tray to deploy it into an open Active slot.
-- **Desktop Keyboard**: Press `1`–`4` to deploy Queue slots 1–4.
+- **Keyboard / Assistive Technology**: Press `1`–`6` or focus a queue button and press Enter/Space to deploy a queued puppy. Accessible controls describe each slot's color and remaining capacity; the board description lists exposed target colors.
 - **Custom Photo**: Click the camera button in the HUD or menu, or drag and drop a PNG/JPG/WebP image onto the window.
+- **Mute**: Silences playing and scheduled sound effects immediately and suppresses new sounds and haptics. Unmuting restores audio, including any previously scheduled tones still playing.
 
 ## CI Workflow
 
@@ -104,7 +106,7 @@ npm run dev
 4. Runs `npm run build` (`tsc --noEmit && vite build`).
 5. Installs Chromium/WebKit and runs `npm run test:e2e` against the production bundle at `/puppy-pixels/`.
 
-Browser coverage includes starter gameplay, PNG/JPEG/WebP uploads, invalid files, drag-and-drop, real win/stalemate transitions, replay/retry, and mobile touch/dialog behavior at portrait and landscape sizes. Tests use generated images and deterministic randomness without production debug hooks.
+Browser coverage includes starter gameplay, PNG/JPEG/WebP uploads, invalid files, drag-and-drop, real win/stalemate transitions, replay/retry, and mobile touch/dialog behavior at portrait and landscape sizes. Resume is available only for paused in-progress gameplay; Escape from a terminal dialog returns to the menu without offering Resume, and starter navigation scrolls only when a different starter becomes active. Tests use generated images and deterministic randomness without production debug hooks.
 
 To run the same checks locally:
 

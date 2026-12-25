@@ -4,6 +4,7 @@
  */
 export class SoundEngine {
   private ctx: AudioContext | null = null;
+  private masterGain: GainNode | null = null;
   private muted = false;
   private lastPopAt = 0;
 
@@ -13,10 +14,13 @@ export class SoundEngine {
 
   setMuted(muted: boolean): void {
     this.muted = muted;
+    if (this.ctx && this.masterGain) {
+      this.masterGain.gain.setValueAtTime(muted ? 0 : 1, this.ctx.currentTime);
+    }
   }
 
   toggleMute(): boolean {
-    this.muted = !this.muted;
+    this.setMuted(!this.muted);
     return this.muted;
   }
 
@@ -33,6 +37,9 @@ export class SoundEngine {
     }
     if (!this.ctx) {
       this.ctx = new AudioCtx();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.setValueAtTime(this.muted ? 0 : 1, this.ctx.currentTime);
+      this.masterGain.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume().catch(() => {});
@@ -47,7 +54,7 @@ export class SoundEngine {
     volume: number,
     delaySec = 0,
   ): void {
-    if (this.muted || !this.ctx || this.ctx.state !== 'running') {
+    if (this.muted || !this.ctx || !this.masterGain || this.ctx.state !== 'running') {
       return;
     }
     const now = this.ctx.currentTime + delaySec;
@@ -65,7 +72,7 @@ export class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.masterGain);
     osc.start(now);
     osc.stop(now + durationSec + 0.02);
   }

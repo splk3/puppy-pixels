@@ -348,7 +348,7 @@ export class HudController {
   }
 
   private syncDialogs(state: GameStats['state']): void {
-    this.btnResumeMenu.classList.toggle('hidden', !this.engine.hasActiveLevel());
+    this.btnResumeMenu.classList.toggle('hidden', !this.engine.canResumeGame());
 
     if (state === 'MENU') {
       this.closeDialogIfOpen(this.winDialog);
@@ -398,10 +398,13 @@ export class HudController {
         const isActive = btn.dataset.starterBtn === activeStarterId;
         btn.classList.toggle('ring-2', isActive);
         btn.classList.toggle('ring-white/80', isActive);
-        if (isActive) {
-          btn.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-        }
       });
+  }
+
+  private scrollStarterIntoView(id: StarterId): void {
+    const button = [...this.starterNav.querySelectorAll<HTMLButtonElement>('[data-starter-btn]')]
+      .find((candidate) => candidate.dataset.starterBtn === id);
+    button?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }
 
   private recordStarterWin(starterId: StarterId): void {
@@ -432,6 +435,7 @@ export class HudController {
     this.selectionGeneration++;
     const def =
       STARTER_DEFINITIONS.find((d) => d.id === id) ?? STARTER_DEFINITIONS[0];
+    const previousStarterId = this.engine.currentLevel?.starterId ?? null;
     this.lastStarterId = def.id;
     const seriesChanged = this.selectedSeries !== def.series;
     this.selectedSeries = def.series;
@@ -441,6 +445,9 @@ export class HudController {
     }
     const level = this.getStarterLevel(def.id);
     this.engine.loadLevel(level);
+    if (previousStarterId !== def.id) {
+      this.scrollStarterIntoView(def.id);
+    }
     this.showToast(`${level.name} — tap puppies below!`);
   }
 
@@ -541,11 +548,9 @@ export class HudController {
 
     // Allow Escape / back gesture on MENU only if a level is active to resume
     this.menuDialog.addEventListener('cancel', (event) => {
-      if (this.engine.hasActiveLevel()) {
-        event.preventDefault();
+      event.preventDefault();
+      if (this.engine.canResumeGame()) {
         this.engine.resumeGame();
-      } else {
-        event.preventDefault();
       }
     });
     this.winDialog.addEventListener('cancel', (event) => {

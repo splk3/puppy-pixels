@@ -1,6 +1,47 @@
 import { expect, tapQueue, test, upload } from './helpers';
 import { computePlayfieldLayout } from '../src/renderer/layout';
 
+test('accessible queue buttons track the board and deploy from the keyboard', async ({ healthyPage: page }) => {
+  await upload(page, 'image/png', true);
+
+  const description = page.locator('#board-status-description');
+  await expect(description).toContainText('Puzzle: fixture.');
+  await expect(description).toContainText('Queue slot 1: palette color');
+  await expect(description).toContainText('capacity pixels remaining');
+  await expect(description).toContainText('Exposed target colors:');
+
+  const queue = page.locator('#accessible-queue-controls');
+  const firstButton = queue.getByRole('button').first();
+  await expect(queue.getByRole('button')).toHaveCount(6);
+  await expect(firstButton).toBeEnabled();
+  expect(await firstButton.getAttribute('aria-label')).toMatch(
+    /palette color \d+, .+ \(#[0-9A-F]{6}\).* \d+ of \d+ capacity pixels remaining\./,
+  );
+
+  await firstButton.focus();
+  await expect(firstButton).toBeFocused();
+  await expect.poll(() => queue.evaluate((element) => getComputedStyle(element).clipPath)).toBe('none');
+  await firstButton.press('Enter');
+  await expect(page.locator('#board-status-announcements')).toContainText('Queue updated:');
+
+  await page.evaluate(() => {
+    for (let index = 0; index < 6; index++) {
+      const button = document.getElementById(`accessible-queue-${index}`) as HTMLButtonElement;
+      button.click();
+    }
+  });
+  await expect.poll(() => queue.locator('button[aria-disabled="true"]').count()).toBe(6);
+  expect(await firstButton.evaluate((button: HTMLButtonElement) => button.disabled)).toBe(false);
+  await expect(firstButton).toBeFocused();
+
+  await page.locator('#btn-menu').click();
+  await expect(page.locator('#menu-dialog')).toBeVisible();
+  await expect(queue.locator('button')).toHaveCount(6);
+  for (const button of await queue.locator('button').all()) {
+    await expect(button).toBeDisabled();
+  }
+});
+
 test('allows zoom outside the canvas while preserving touch controls', async ({ healthyPage: page }) => {
   const viewport = await page.locator('meta[name="viewport"]').getAttribute('content');
   expect(viewport).not.toMatch(/maximum-scale|user-scalable\s*=\s*no/i);
