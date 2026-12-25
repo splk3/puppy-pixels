@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1e1b4b" />
+    <meta
+      name="description"
+      content="48×48 pixel-munching puppy puzzle game — tap queued puppies to lick matching outer-edge pixels!"
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Puppy Pixels" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="./icons/icon-192.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./icons/apple-touch-icon.png"
+    />
+    <title>Puppy Pixels</title>
+  </head>
+  <body class="bg-indigo-950 text-white select-none">
+    <div
+      id="app"
+      class="flex h-[100dvh] w-full flex-col overflow-hidden bg-indigo-950"
+    >
+      <!-- Compact Mobile-First Top HUD -->
+      <header
+        class="safe-pt z-10 flex shrink-0 items-center justify-between gap-1 border-b border-indigo-400/20 bg-indigo-950/90 px-2 pb-2 backdrop-blur-md"
+      >
+        <div class="flex min-w-0 flex-1 items-center gap-1">
+          <button
+            id="btn-menu"
+            type="button"
+            aria-label="Open menu"
+            class="flex h-9 shrink-0 items-center gap-1 rounded-xl border border-indigo-300/35 bg-indigo-800/90 px-2 text-xs font-extrabold tracking-wide text-white shadow-sm transition hover:bg-indigo-700 active:scale-95"
+          >
+            <svg
+              class="h-4 w-4 shrink-0 text-amber-200"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            <span class="hidden sm:inline">Menu</span>
+          </button>
+
+          <nav
+            id="starter-nav"
+            aria-label="Starter puppies"
+            class="no-scrollbar touch-pan-x flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-0.5"
+          ></nav>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-1">
+          <div
+            class="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-indigo-300/25 bg-slate-950/70 px-2 text-[11px] font-bold tabular-nums"
+          >
+            <span
+              title="Pixels remaining"
+              class="inline-flex items-center gap-1 text-pink-200"
+            >
+              <span
+                class="inline-block h-2 w-2 rounded-[2px] bg-pink-400"
+                aria-hidden="true"
+              ></span>
+              <span class="sr-only">Pixels remaining: </span>
+              <span id="hud-pixels">0</span>
+            </span>
+            <span class="text-indigo-500/80" aria-hidden="true">|</span>
+            <span
+              title="Puppies remaining in deck and queue"
+              class="inline-flex items-center gap-0.5 text-amber-200"
+            >
+              <span aria-hidden="true">🐶</span>
+              <span class="sr-only">Puppies remaining in deck and queue: </span>
+              <span id="hud-deck">0</span>
+            </span>
+          </div>
+
+          <button
+            id="btn-upload-hud"
+            type="button"
+            aria-label="Upload photo"
+            class="flex h-9 shrink-0 items-center gap-1 rounded-xl border border-pink-300/45 bg-gradient-to-br from-pink-500 to-rose-500 px-2 text-xs font-extrabold text-white shadow-sm transition active:scale-95"
+          >
+            <svg
+              class="h-4 w-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"
+              />
+              <circle cx="12" cy="12.5" r="3.2" />
+            </svg>
+            <span class="hidden sm:inline">Upload</span>
+          </button>
+
+          <button
+            id="btn-mute"
+            type="button"
+            aria-label="Mute sound"
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-indigo-300/35 bg-indigo-800/90 text-white shadow-sm transition hover:bg-indigo-700 active:scale-95"
+          >
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M11 5 6 9H3v6h3l5 4z" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.5a9.5 9.5 0 0 1 0 13" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Hidden File Input (PNG / JPG / WebP) -->
+      <input
+        id="file-input"
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        class="sr-only"
+      />
+
+      <!-- Unified Canvas Playfield -->
+      <main
+        id="playfield"
+        class="safe-pb relative min-h-0 flex-1 w-full touch-none"
+      >
+        <canvas
+          id="game-canvas"
+          role="img"
+          aria-label="Puppy Pixels puzzle board"
+          aria-describedby="board-status-description"
+          class="block h-full w-full touch-none"
+        ></canvas>
+
+        <p id="board-status-description" class="sr-only"></p>
+        <p
+          id="board-status-announcements"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          class="sr-only"
+        ></p>
+        <div
+          id="accessible-queue-controls"
+          class="accessible-queue-controls"
+          role="group"
+          aria-label="Queue puppies"
+        >
+          <button
+            id="accessible-queue-0"
+            type="button"
+            aria-keyshortcuts="1"
+            aria-controls="game-canvas"
+          ></button>
+          <button
+            id="accessible-queue-1"
+            type="button"
+            aria-keyshortcuts="2"
+            aria-controls="game-canvas"
+          ></button>
+          <button
+            id="accessible-queue-2"
+            type="button"
+            aria-keyshortcuts="3"
+            aria-controls="game-canvas"
+          ></button>
+          <button
+            id="accessible-queue-3"
+            type="button"
+            aria-keyshortcuts="4"
+            aria-controls="game-canvas"
+          ></button>
+          <button
+            id="accessible-queue-4"
+            type="button"
+            aria-keyshortcuts="5"
+            aria-controls="game-canvas"
+          ></button>
+          <button
+            id="accessible-queue-5"
+            type="button"
+            aria-keyshortcuts="6"
+            aria-controls="game-canvas"
+          ></button>
+        </div>
+
+        <!-- Drag & Drop Upload Overlay -->
+        <div
+          id="drop-overlay"
+          class="pointer-events-none absolute inset-3 hidden items-center justify-center rounded-3xl border-4 border-dashed border-pink-300 bg-indigo-950/85 text-center backdrop-blur-sm"
+        >
+          <div class="px-6">
+            <p class="text-4xl">🐶📷</p>
+            <p class="mt-2 text-lg font-black text-pink-200">
+              Drop your photo to play!
+            </p>
+            <p class="mt-1 text-xs font-semibold text-indigo-200">
+              PNG, JPG, or WebP
+            </p>
+          </div>
+        </div>
+
+        <!-- Transient Toast Message -->
+        <div
+          id="toast"
+          role="status"
+          aria-live="polite"
+          class="pointer-events-none fixed left-1/2 top-16 z-50 max-w-[92vw] -translate-x-1/2 truncate whitespace-nowrap rounded-full border border-pink-300/40 bg-slate-950/92 px-4 py-1.5 text-xs font-bold text-pink-100 opacity-0 shadow-lg transition-opacity duration-200"
+        ></div>
+      </main>
+    </div>
+
+    <!-- Native Modal: MENU (Starter Selector + Upload Photo) -->
+    <dialog id="menu-dialog" aria-labelledby="menu-title">
+      <div
+        class="flex max-h-[90dvh] w-full flex-col gap-4 overflow-y-auto rounded-3xl border border-indigo-300/30 bg-gradient-to-b from-indigo-900 to-slate-950 p-5 shadow-2xl"
+      >
+        <div
+          id="dialog-toast"
+          role="status"
+          aria-live="polite"
+          class="pointer-events-none mx-auto max-w-full truncate whitespace-nowrap rounded-full border border-pink-300/40 bg-slate-950/95 px-4 py-1.5 text-center text-xs font-bold text-pink-100 opacity-0 shadow-lg transition-opacity duration-200 empty:hidden"
+        ></div>
+        <div class="text-center">
+          <p
+            class="text-xs font-black uppercase tracking-[0.2em] text-pink-300"
+          >
+            48×48 Pixel Muncher
+          </p>
+          <h1
+            id="menu-title"
+            class="mt-1 bg-gradient-to-r from-amber-200 via-pink-200 to-sky-200 bg-clip-text text-3xl font-black tracking-tight text-transparent"
+          >
+            Puppy Pixels
+          </h1>
+          <p class="mt-1 text-xs font-medium text-indigo-200/85">
+            Tap queued puppies to send them in. They lick matching outer-edge
+            pixels until full!
+          </p>
+        </div>
+
+        <!-- Series Selector Chips -->
+        <div
+          id="series-tabs"
+          role="tablist"
+          aria-label="Puppy series"
+          class="flex flex-wrap justify-center gap-1.5 rounded-2xl bg-slate-950/60 p-1.5"
+        ></div>
+
+        <p
+          id="series-heading"
+          class="text-center text-xs font-black uppercase tracking-[0.14em] text-amber-200/95"
+        ></p>
+
+        <!-- Live Procedural Starter Cards -->
+        <div id="starter-grid" class="grid grid-cols-3 gap-2 sm:gap-2.5"></div>
+
+        <!-- Custom Upload Dropzone / Button -->
+        <button
+          id="btn-upload-menu"
+          type="button"
+          class="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-pink-300/50 bg-pink-500/15 px-4 py-3 text-sm font-extrabold text-pink-100 transition hover:bg-pink-500/25 active:scale-[0.98]"
+        >
+          <span class="text-lg">📷</span>
+          <span>Upload Photo (PNG / JPG / WebP)</span>
+        </button>
+
+        <button
+          id="btn-resume-menu"
+          type="button"
+          class="hidden w-full rounded-2xl border border-indigo-300/30 bg-indigo-800/70 px-4 py-2.5 text-sm font-extrabold text-indigo-100 transition hover:bg-indigo-700/80 active:scale-[0.98]"
+        >
+          Resume Current Puzzle
+        </button>
+
+        <!-- Progressive Web App Install Action (shown only when installable) -->
+        <button
+          id="btn-install-pwa"
+          type="button"
+          class="hidden w-full items-center justify-center gap-2 rounded-2xl border border-amber-300/45 bg-amber-400/15 px-4 py-2.5 text-xs font-extrabold text-amber-100 transition hover:bg-amber-400/25 active:scale-[0.98]"
+        >
+          <svg
+            class="h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 21h14" />
+          </svg>
+          <span>Install Puppy Pixels App</span>
+        </button>
+
+        <!-- iOS Safari Install Tip (shown only on iOS Safari outside standalone mode) -->
+        <p
+          id="ios-install-hint"
+          class="hidden rounded-2xl border border-indigo-300/25 bg-slate-950/60 px-3 py-2 text-center text-[11px] font-semibold text-indigo-200"
+        >
+          Install as an app: tap
+          <span class="font-extrabold text-amber-200">Share</span> then
+          <span class="font-extrabold text-amber-200">Add to Home Screen</span>.
+        </p>
+      </div>
+    </dialog>
+
+    <!-- Native Modal: WIN -->
+    <dialog id="win-dialog" aria-labelledby="win-title">
+      <div
+        class="flex w-full flex-col items-center gap-4 rounded-3xl border border-amber-300/45 bg-gradient-to-b from-indigo-900 to-slate-950 p-6 text-center shadow-2xl"
+      >
+        <div class="text-5xl">🎉🐶</div>
+        <div>
+          <h1 id="win-title" class="text-2xl font-black text-amber-200">
+            All Pixels Cleared!
+          </h1>
+          <p
+            id="win-subtitle"
+            class="mt-1 text-xs font-semibold text-indigo-200"
+          ></p>
+        </div>
+
+        <div
+          class="grid w-full grid-cols-3 gap-2 rounded-2xl bg-slate-950/60 p-3 text-center"
+        >
+          <div>
+            <p class="text-[10px] font-bold uppercase text-indigo-300">
+              Pixels
+            </p>
+            <p
+              id="win-pixels"
+              class="text-lg font-black tabular-nums text-pink-300"
+            >
+              0
+            </p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase text-indigo-300">
+              Puppies
+            </p>
+            <p
+              id="win-puppies"
+              class="text-lg font-black tabular-nums text-amber-300"
+            >
+              0
+            </p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase text-indigo-300">Time</p>
+            <p
+              id="win-time"
+              class="text-lg font-black tabular-nums text-sky-300"
+            >
+              0s
+            </p>
+          </div>
+        </div>
+
+        <div class="flex w-full flex-col gap-2">
+          <button
+            id="btn-win-next"
+            type="button"
+            autofocus
+            class="w-full rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-3 text-sm font-black text-indigo-950 shadow-md transition active:scale-[0.98]"
+          >
+            Next Starter Puppy
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              id="btn-win-replay"
+              type="button"
+              class="rounded-2xl border border-indigo-300/30 bg-indigo-800/70 px-3 py-2.5 text-xs font-extrabold text-white transition active:scale-[0.98]"
+            >
+              Play Again
+            </button>
+            <button
+              id="btn-win-menu"
+              type="button"
+              class="rounded-2xl border border-pink-300/35 bg-pink-500/20 px-3 py-2.5 text-xs font-extrabold text-pink-100 transition active:scale-[0.98]"
+            >
+              Menu / Upload
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Native Modal: GAME OVER -->
+    <dialog id="gameover-dialog" aria-labelledby="gameover-title">
+      <div
+        class="flex w-full flex-col items-center gap-4 rounded-3xl border border-rose-400/45 bg-gradient-to-b from-indigo-950 to-slate-950 p-6 text-center shadow-2xl"
+      >
+        <div class="text-5xl">😅💦</div>
+        <div>
+          <h1 id="gameover-title" class="text-2xl font-black text-rose-300">
+            Puppies Stuck!
+          </h1>
+          <p class="mt-1 text-xs font-medium text-indigo-200">
+            All 6 active slots are full with no matching pixels exposed on the
+            outer perimeter.
+          </p>
+        </div>
+
+        <div class="w-full rounded-2xl bg-slate-950/60 p-3">
+          <p class="text-[10px] font-bold uppercase text-indigo-300">
+            Progress Cleared
+          </p>
+          <p
+            id="gameover-progress"
+            class="mt-0.5 text-2xl font-black tabular-nums text-amber-300"
+          >
+            0%
+          </p>
+          <div
+            class="mt-2 h-2 w-full overflow-hidden rounded-full bg-indigo-950"
+          >
+            <div
+              id="gameover-bar"
+              class="h-full rounded-full bg-gradient-to-r from-pink-400 to-amber-300 transition-all"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <div class="flex w-full flex-col gap-2">
+          <button
+            id="btn-gameover-retry"
+            type="button"
+            autofocus
+            class="w-full rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 px-4 py-3 text-sm font-black text-white shadow-md transition active:scale-[0.98]"
+          >
+            Retry Same Puzzle
+          </button>
+          <button
+            id="btn-gameover-menu"
+            type="button"
+            class="w-full rounded-2xl border border-indigo-300/30 bg-indigo-800/70 px-4 py-2.5 text-xs font-extrabold text-indigo-100 transition active:scale-[0.98]"
+          >
+            Choose Another Puzzle
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
