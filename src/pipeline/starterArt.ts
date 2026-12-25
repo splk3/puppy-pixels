@@ -37,15 +37,20 @@ import {
   buildBellyCorgi,
   buildBubblePoodle,
   buildConeCorgi,
+  buildDaisyCorgi,
   buildDinoCorgi,
   buildDonutFrenchie,
   buildElfPoodle,
   buildFrogPug,
+  buildGhostPoodle,
   buildGingerPug,
+  buildJackolanternHusky,
   buildLatteShiba,
+  buildLavenderBeagle,
   buildLeafBeagle,
   buildMintchipFrenchie,
   buildMoonHusky,
+  buildMummyPug,
   buildNapCorgi,
   buildBlanketPoodle,
   buildBasketBeagle,
@@ -59,15 +64,22 @@ import {
   buildPumpkinBeagle,
   buildRamenCorgi,
   buildReindeerRetriever,
+  buildRoseFrenchie,
+  buildSakuraShiba,
   buildSandwichPug,
   buildSantaCorgi,
   buildSharkHusky,
+  buildSkeletonDalmatian,
   buildSnowSamoyed,
   buildSnowyHusky,
   buildSplitDachshund,
   buildSundaeSamoyed,
+  buildSunflowerGolden,
   buildSwirlPoodle,
+  buildTulipPoodle,
   buildUnicornPoodle,
+  buildVampireCorgi,
+  buildWitchFrenchie,
   buildYarnFrenchie,
 } from './seriesArtThemed';
 
@@ -85,6 +97,8 @@ export const SERIES_DEFINITIONS: readonly SeriesDefinition[] = [
   { id: 'playful', label: 'Playful Puppies', shortLabel: 'Playful', emoji: '🎾' },
   { id: 'sleepy', label: 'Sleepy Puppies', shortLabel: 'Sleepy', emoji: '😴' },
   { id: 'ice-cream', label: 'Ice Cream Puppies', shortLabel: 'Ice Cream', emoji: '🍦' },
+  { id: 'flower', label: 'Flower Puppies', shortLabel: 'Flowers', emoji: '🌸' },
+  { id: 'halloween', label: 'Halloween Puppies', shortLabel: 'Halloween', emoji: '🎃' },
 ];
 
 export const STARTER_DEFINITIONS: readonly StarterDefinition[] = [
@@ -159,6 +173,22 @@ export const STARTER_DEFINITIONS: readonly StarterDefinition[] = [
   { id: 'split-dachshund', series: 'ice-cream', name: 'Split Doxie', shortLabel: 'Split', subtitle: 'Banana-split lounger', accentHex: '#facc15' },
   { id: 'sandwich-pug', series: 'ice-cream', name: 'Sandwich Pug', shortLabel: 'Sammy', subtitle: 'Cookie-cream peek', accentHex: '#92400e' },
   { id: 'mintchip-frenchie', series: 'ice-cream', name: 'Mint Chip Pup', shortLabel: 'Mintchip', subtitle: 'Sundae wafer friend', accentHex: '#6ee7b7' },
+
+  // Flower Puppies
+  { id: 'daisy-corgi', series: 'flower', name: 'Daisy Corgi', shortLabel: 'Daisy', subtitle: 'Rolling in a daisy meadow', accentHex: '#22c55e' },
+  { id: 'sunflower-golden', series: 'flower', name: 'Sunny Golden', shortLabel: 'Sunflower', subtitle: 'Peeking through a sunflower', accentHex: '#eab308' },
+  { id: 'tulip-poodle', series: 'flower', name: 'Tulip Poodle', shortLabel: 'Tulip', subtitle: 'Popping out of a tulip cup', accentHex: '#e11d48' },
+  { id: 'sakura-shiba', series: 'flower', name: 'Sakura Shiba', shortLabel: 'Sakura', subtitle: 'Tumbling in cherry blossoms', accentHex: '#f472b6' },
+  { id: 'rose-frenchie', series: 'flower', name: 'Rose Frenchie', shortLabel: 'Rosie', subtitle: 'Holding a rose in its mouth', accentHex: '#f43f5e' },
+  { id: 'lavender-beagle', series: 'flower', name: 'Crown Beagle', shortLabel: 'Crown', subtitle: 'Wearing a blooming wreath', accentHex: '#a855f7' },
+
+  // Halloween Puppies
+  { id: 'vampire-corgi', series: 'halloween', name: 'Count Corgi', shortLabel: 'Dracula', subtitle: 'Cape, fangs & bat friends', accentHex: '#dc2626' },
+  { id: 'ghost-poodle', series: 'halloween', name: 'Boo Poodle', shortLabel: 'Ghosty', subtitle: 'Sheet-ghost trick-or-treater', accentHex: '#a855f7' },
+  { id: 'witch-frenchie', series: 'halloween', name: 'Brew Frenchie', shortLabel: 'Witchy', subtitle: 'Pointy hat & bubbling cauldron', accentHex: '#22c55e' },
+  { id: 'mummy-pug', series: 'halloween', name: 'Mummy Pug', shortLabel: 'Mummy', subtitle: 'Bandage-wrapped candy buddy', accentHex: '#f59e0b' },
+  { id: 'skeleton-dalmatian', series: 'halloween', name: 'Bony Spots', shortLabel: 'Bones', subtitle: 'Glow-in-the-dark skeleton hoodie', accentHex: '#38bdf8' },
+  { id: 'jackolantern-husky', series: 'halloween', name: 'Lantern Husky', shortLabel: 'Lantern', subtitle: 'Popping out of a carved pumpkin', accentHex: '#f97316' },
 ];
 
 const ART_BUILDERS: Record<StarterId, () => StarterPixelArt> = {
@@ -225,6 +255,20 @@ const ART_BUILDERS: Record<StarterId, () => StarterPixelArt> = {
   'split-dachshund': buildSplitDachshund,
   'sandwich-pug': buildSandwichPug,
   'mintchip-frenchie': buildMintchipFrenchie,
+  // Flower
+  'daisy-corgi': buildDaisyCorgi,
+  'sunflower-golden': buildSunflowerGolden,
+  'tulip-poodle': buildTulipPoodle,
+  'sakura-shiba': buildSakuraShiba,
+  'rose-frenchie': buildRoseFrenchie,
+  'lavender-beagle': buildLavenderBeagle,
+  // Halloween
+  'vampire-corgi': buildVampireCorgi,
+  'ghost-poodle': buildGhostPoodle,
+  'witch-frenchie': buildWitchFrenchie,
+  'mummy-pug': buildMummyPug,
+  'skeleton-dalmatian': buildSkeletonDalmatian,
+  'jackolantern-husky': buildJackolanternHusky,
 };
 
 /**
@@ -296,6 +340,20 @@ const BONUS_COLORS: Record<StarterId, readonly [RawRgb, RawRgb]> = {
   'split-dachshund': [rgb(34, 197, 94), rgb(147, 51, 234)],   // mint leaf + berry purple
   'sandwich-pug': [rgb(34, 197, 94), rgb(147, 51, 234)],      // mint chip + berry purple
   'mintchip-frenchie': [rgb(56, 189, 248), rgb(250, 204, 21)], // ice sky + vanilla gold
+  // Flower
+  'daisy-corgi': [rgb(56, 189, 248), rgb(147, 51, 234)],       // sky blue + lavender
+  'sunflower-golden': [rgb(244, 114, 182), rgb(147, 51, 234)], // petal pink + berry purple
+  'tulip-poodle': [rgb(249, 115, 22), rgb(56, 189, 248)],      // marigold orange + sky blue
+  'sakura-shiba': [rgb(34, 197, 94), rgb(124, 58, 237)],       // meadow green + iris purple
+  'rose-frenchie': [rgb(56, 189, 248), rgb(249, 115, 22)],     // sky blue + marigold
+  'lavender-beagle': [rgb(244, 114, 182), rgb(250, 204, 21)],  // petal pink + daisy gold
+  // Halloween
+  'vampire-corgi': [rgb(34, 197, 94), rgb(56, 189, 248)],      // slime green + moonlight cyan
+  'ghost-poodle': [rgb(250, 204, 21), rgb(147, 51, 234)],      // lantern gold + haunted plum
+  'witch-frenchie': [rgb(56, 189, 248), rgb(248, 250, 252)],   // spell cyan + ghost mist
+  'mummy-pug': [rgb(132, 204, 22), rgb(56, 189, 248)],         // eerie lime + spectral blue
+  'skeleton-dalmatian': [rgb(250, 204, 21), rgb(147, 51, 234)], // candle gold + spooky violet
+  'jackolantern-husky': [rgb(244, 114, 182), rgb(56, 189, 248)], // candy pink + autumn sky
 };
 
 /**

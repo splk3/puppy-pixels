@@ -1,8 +1,10 @@
 import { GRID_SIZE } from '../types';
 import type { RawRgb } from './quantizePixels';
 import {
+  BONE_SM,
   BUBBLE_SM,
   CLOUD_SM,
+  DAISY,
   EYE_5X5,
   HEART_SM,
   LEAF_SM,
@@ -76,7 +78,6 @@ export function buildSantaCorgi(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildReindeerRetriever(): StarterPixelArt {
   // 0: Winter Sky, 1: Santa Red, 2: Snow White, 3: Retriever Gold, 4: Cocoa Antler, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -128,7 +129,6 @@ export function buildReindeerRetriever(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildSnowyHusky(): StarterPixelArt {
   // 0: Frost Indigo, 1: Santa Red, 2: Snow White, 3: Ice Blue, 4: Holly Green, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -181,7 +181,6 @@ export function buildSnowyHusky(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildGingerPug(): StarterPixelArt {
   // 0: Candy Mint, 1: Santa Red, 2: Snow White, 3: Pug Fawn, 4: Ginger Gold, 5: Charcoal Ink
   const palette: readonly RawRgb[] = [
@@ -236,7 +235,6 @@ export function buildGingerPug(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildElfPoodle(): StarterPixelArt {
   // 0: Berry Plum, 1: Santa Red, 2: Snow White, 3: Cotton Pink, 4: Holly Green, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -283,7 +281,6 @@ export function buildElfPoodle(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildPresentFrenchie(): StarterPixelArt {
   // 0: Holiday Gold, 1: Santa Red, 2: Snow White, 3: Frenchie Violet, 4: Ribbon Green, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -332,7 +329,6 @@ export function buildPresentFrenchie(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 // ============================================================================
 // FOOD PUPPIES (6 Puppies — in cups/bowls or on piles of food!)
 // ============================================================================
@@ -392,7 +388,6 @@ export function buildLatteShiba(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildRamenCorgi(): StarterPixelArt {
   // 0: Soft Sky, 1: Bowl Crimson, 2: Noodle Gold, 3: Corgi Orange, 4: Cream White, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -442,7 +437,6 @@ export function buildRamenCorgi(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildDonutFrenchie(): StarterPixelArt {
   // 0: Mint Cream, 1: Frosting Pink, 2: Dough Gold, 3: Vanilla Cream, 4: Frenchie Purple, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -494,7 +488,6 @@ export function buildDonutFrenchie(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildSundaeSamoyed(): StarterPixelArt {
   // 0: Pastel Cyan, 1: Ice Cream White, 2: Waffle Gold, 3: Cherry Red, 4: Berry Pink, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -543,7 +536,6 @@ export function buildSundaeSamoyed(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildPancakeDachshund(): StarterPixelArt {
   // 0: Berry Sky, 1: Pancake Gold, 2: Cream Butter, 3: Berry Red, 4: Syrup Brown, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -593,7 +585,6 @@ export function buildPancakeDachshund(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildPizzaPug(): StarterPixelArt {
   // 0: Pizzeria Teal, 1: Cheese Gold, 2: Pepperoni Red, 3: Pug Fawn, 4: Cream White, 5: Ink Charcoal
   const palette: readonly RawRgb[] = [
@@ -642,7 +633,6 @@ export function buildPizzaPug(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 // ============================================================================
 // COSTUME PUPPIES (6 Puppies — adorable full costumes!)
 // ============================================================================
@@ -698,7 +688,6 @@ export function buildDinoCorgi(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildFrogPug(): StarterPixelArt {
   // 0: Lily Sky, 1: Frog Lime, 2: Pug Fawn, 3: Cheek Pink, 4: Eye White, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -748,7 +737,6 @@ export function buildFrogPug(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildSharkHusky(): StarterPixelArt {
   // 0: Deep Ocean, 1: Shark Blue, 2: Husky Ice, 3: White Teeth, 4: Coral Blush, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -798,7 +786,6 @@ export function buildSharkHusky(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildUnicornPoodle(): StarterPixelArt {
   // 0: Lavender Sky, 1: Pearl White, 2: Cotton Pink, 3: Horn Gold, 4: Aqua Mane, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -849,7 +836,6 @@ export function buildUnicornPoodle(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildPumpkinBeagle(): StarterPixelArt {
   // 0: Twilight Purple, 1: Pumpkin Orange, 2: Stem Green, 3: Cream Face, 4: Glow Gold, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -897,7 +883,6 @@ export function buildPumpkinBeagle(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildPandaShiba(): StarterPixelArt {
   // 0: Bamboo Mint, 1: Panda White, 2: Shiba Amber, 3: Cheek Pink, 4: Bamboo Green, 5: Panda Black
   const palette: readonly RawRgb[] = [
@@ -1012,7 +997,6 @@ export function buildBellyCorgi(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildBallRetriever(): StarterPixelArt {
   // 0: Sky Blue, 1: Golden Pup, 2: Tennis Lime, 3: Cream, 4: Coral Tongue, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -1058,7 +1042,6 @@ export function buildBallRetriever(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildLeafBeagle(): StarterPixelArt {
   // 0: Autumn Cream, 1: Leaf Orange, 2: Crimson Leaf, 3: Beagle Brown, 4: Gold Leaf, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -1103,7 +1086,6 @@ export function buildLeafBeagle(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildBubblePoodle(): StarterPixelArt {
   // 0: Bath Teal, 1: Cotton Pink, 2: Bubble White, 3: Foam Blue, 4: Duck Gold, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -1151,7 +1133,6 @@ export function buildBubblePoodle(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildYarnFrenchie(): StarterPixelArt {
   // 0: Cozy Cream, 1: Frenchie Purple, 2: Yarn Pink, 3: Yarn Gold, 4: Mint Rug, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -1200,7 +1181,6 @@ export function buildYarnFrenchie(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildSnowSamoyed(): StarterPixelArt {
   // 0: Winter Sky, 1: Snow White, 2: Ice Blue, 3: Scarf Red, 4: Berry Pink, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -1257,7 +1237,6 @@ export function buildSnowSamoyed(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 // ============================================================================
 // SLEEPY PUPPIES (6 Cozy Sleeping / Yawning Puppies)
 // ============================================================================
@@ -1317,7 +1296,6 @@ export function buildNapCorgi(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildBlanketPoodle(): StarterPixelArt {
   // 0: Bedroom Indigo, 1: Cotton Pink, 2: Cream Sheet, 3: Quilt Gold, 4: Quilt Cyan, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -1369,7 +1347,6 @@ export function buildBlanketPoodle(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildYawnPug(): StarterPixelArt {
   // 0: Dusk Teal, 1: Pug Fawn, 2: Pajama Blue, 3: Cream White, 4: Yawn Pink, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -1422,7 +1399,6 @@ export function buildYawnPug(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildMoonHusky(): StarterPixelArt {
   // 0: Twilight Indigo, 1: Moon Gold, 2: Husky Ice, 3: Snow White, 4: Nebula Violet, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -1470,7 +1446,6 @@ export function buildMoonHusky(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildBasketBeagle(): StarterPixelArt {
   // 0: Warm Cream, 1: Basket Gold, 2: Beagle Brown, 3: Cushion Mint, 4: Dream Pink, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -1521,7 +1496,6 @@ export function buildBasketBeagle(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildTeddyShiba(): StarterPixelArt {
   // 0: Soft Lavender, 1: Shiba Amber, 2: Cream White, 3: Teddy Brown, 4: Sleepy Pink, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -1577,7 +1551,6 @@ export function buildTeddyShiba(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 // ============================================================================
 // ICE CREAM PUPPIES (6 Puppies eating or sitting in/on ice cream!)
 // ============================================================================
@@ -1731,7 +1704,6 @@ export function buildSwirlPoodle(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildPopsicleShiba(): StarterPixelArt {
   // 0: Fresh Mint, 1: Shiba Amber, 2: Cream White, 3: Pop Crimson, 4: Pop Pink, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -1779,7 +1751,6 @@ export function buildPopsicleShiba(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildSplitDachshund(): StarterPixelArt {
   // 0: Soft Sky, 1: Banana Gold, 2: Cream White, 3: Berry Pink, 4: Choco Brown, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -1832,7 +1803,6 @@ export function buildSplitDachshund(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildSandwichPug(): StarterPixelArt {
   // 0: Soft Sky, 1: Cookie Brown, 2: Cream Filling, 3: Pug Fawn, 4: Cheek Pink, 5: Choco Ink
   const palette: readonly RawRgb[] = [
@@ -1883,7 +1853,6 @@ export function buildSandwichPug(): StarterPixelArt {
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }
-
 export function buildMintchipFrenchie(): StarterPixelArt {
   // 0: Berry Pink, 1: Mint Chip, 2: Frenchie Purple, 3: Cream Cup, 4: Choco Brown, 5: Deep Ink
   const palette: readonly RawRgb[] = [
@@ -1936,6 +1905,923 @@ export function buildMintchipFrenchie(): StarterPixelArt {
   fg.set(23.5, 9.5, BRN);
 
   fg.addOuterOutline(INK);
+  bg.blit(fg);
+  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+}
+
+// ============================================================================
+// FLOWER PUPPIES (6 Puppies with flowers or rolling in flowers!)
+// ============================================================================
+
+export function buildDaisyCorgi(): StarterPixelArt {
+  // 0: Meadow Green, 1: Corgi Orange, 2: Daisy White, 3: Sunny Gold, 4: Petal Pink, 5: Deep Ink
+  const palette: readonly RawRgb[] = [
+    rgb(34, 197, 94),   // #22c55e
+    rgb(249, 115, 22),  // #f97316
+    rgb(255, 251, 235), // #fffbeb
+    rgb(250, 204, 21),  // #facc15
+    rgb(244, 114, 182), // #f472b6
+    rgb(23, 21, 59),    // #17153b
+  ];
+  const GRN = 0, ORG = 1, WHT = 2, GLD = 3, PNK = 4, INK = 5;
+
+  const bg = new PixelCanvas();
+  bg.fill(GRN);
+  // Scattered daisies and cheerful pink buds across the meadow (outer 2px kept clear)
+  bg.stamp(3, 4, DAISY, { '#': WHT, C: WHT, Y: GLD });
+  bg.stamp(39, 4, DAISY, { '#': WHT, C: WHT, Y: GLD });
+  bg.stamp(3, 18, DAISY, { '#': WHT, C: WHT, Y: GLD });
+  bg.stamp(39, 20, DAISY, { '#': WHT, C: WHT, Y: GLD });
+  bg.stamp(3, 33, DAISY, { '#': WHT, C: WHT, Y: GLD });
+  bg.stamp(39, 34, DAISY, { '#': WHT, C: WHT, Y: GLD });
+  bg.stamp(20, 4, SPARKLE_SM, { '#': GLD });
+  bg.stamp(32, 9, HEART_SM, { '#': PNK });
+  bg.stamp(8, 12, HEART_SM, { '#': PNK });
+  // Crisp daisy flower clusters with plump golden centers
+  for (const [fx, fy] of [[10, 40], [37, 40], [12, 8], [34, 30]]) {
+    bg.circle(fx - 1.5, fy, 1.3, WHT);
+    bg.circle(fx + 1.5, fy, 1.3, WHT);
+    bg.circle(fx, fy - 1.5, 1.3, WHT);
+    bg.circle(fx, fy + 1.5, 1.3, WHT);
+    bg.circle(fx, fy, 1.4, GLD);
+  }
+  bg.rect(0, 44, 48, 4, WHT);
+
+  const fg = new PixelCanvas();
+  // Happy Corgi rolling playfully belly-up in the daisy meadow!
+  fg.rotEllipse(24, 31.5, 12.2, 8.2, -0.14, ORG);
+  fg.rotEllipse(24, 31.5, 7.6, 5.2, -0.14, WHT);
+
+  // 4 kicked-up playful paws with cute pink paw pads
+  const pawCoords: ReadonlyArray<readonly [number, number, number]> = [
+    [13.5, 25.5, -0.5],
+    [15.5, 39.2, 0.3],
+    [32.5, 24.5, 0.5],
+    [32.8, 38.2, -0.3],
+  ];
+  for (const [px, py, ang] of pawCoords) {
+    fg.rotEllipse(px, py, 3.0, 2.3, ang, WHT);
+    fg.circle(px, py, 1.1, PNK);
+  }
+  // Stubby wagging tail tuft
+  fg.rotEllipse(36.2, 30.8, 2.8, 2.0, -0.3, ORG);
+  fg.circle(37.6, 30.2, 1.3, WHT);
+
+  // Slightly tilted smiling Corgi head with pointy ears tucked up-left
+  fg.poly([[12.5, 17.5], [10.5, 7.5], [17.5, 11], [19.5, 15]], ORG);
+  fg.poly([[27.5, 15], [32.5, 6.8], [33.5, 15.5], [29.5, 18.5]], ORG);
+  fg.poly([[13.5, 16], [12.3, 10.5], [16.5, 12.8]], PNK);
+  fg.poly([[28.6, 15], [31.2, 10.2], [31.8, 15.2]], PNK);
+  fg.rotEllipse(23, 18.2, 9.6, 7.6, -0.08, ORG);
+  fg.ellipse(23.2, 21.0, 6.2, 3.8, WHT);
+  fg.stamp(16, 14.5, EYE_5X5, { '#': INK, W: WHT });
+  fg.stamp(25.8, 14, EYE_5X5, { '#': INK, W: WHT });
+  fg.ellipse(14.8, 20.2, 1.7, 1.0, PNK);
+  fg.ellipse(30.6, 19.4, 1.7, 1.0, PNK);
+  fg.roundRect(21.6, 18.6, 3.2, 2.0, 0.9, INK);
+  fg.set(22.2, 18.6, WHT);
+  fg.arc(21.0, 21.3, 1.8, 1.1, 0.15, Math.PI - 0.1, INK);
+  fg.arc(25.3, 21.1, 1.8, 1.1, 0.1, Math.PI - 0.15, INK);
+  fg.roundRect(21.8, 22.0, 2.8, 2.3, 1.0, PNK);
+
+  fg.addOuterOutline(INK);
+
+  // Foreground daisies nestled right against the rolling Corgi's flank
+  const daisiesFg = new PixelCanvas();
+  for (const [fx, fy] of [[10, 32], [23, 41], [37, 25]]) {
+    daisiesFg.circle(fx - 1.6, fy, 1.3, WHT);
+    daisiesFg.circle(fx + 1.6, fy, 1.3, WHT);
+    daisiesFg.circle(fx, fy - 1.6, 1.3, WHT);
+    daisiesFg.circle(fx, fy + 1.6, 1.3, WHT);
+    daisiesFg.circle(fx, fy, 1.4, GLD);
+  }
+  daisiesFg.addOuterOutline(INK);
+  fg.blit(daisiesFg);
+
+  bg.blit(fg);
+  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+}
+
+export function buildSunflowerGolden(): StarterPixelArt {
+  // 0: Clear Sky, 1: Sunflower Yellow, 2: Golden Caramel, 3: Cream Muzzle, 4: Leaf Green, 5: Deep Ink
+  const palette: readonly RawRgb[] = [
+    rgb(56, 189, 248),  // #38bdf8
+    rgb(250, 204, 21),  // #facc15
+    rgb(180, 83, 9),    // #b45309
+    rgb(255, 251, 235), // #fffbeb
+    rgb(22, 163, 74),   // #16a34a
+    rgb(23, 21, 59),    // #17153b
+  ];
+  const SKY = 0, GLD = 1, CAR = 2, CRM = 3, GRN = 4, INK = 5;
+
+  const bg = new PixelCanvas();
+  bg.fill(SKY);
+  bg.stamp(3, 5, SPARKLE_LG, { '#': CRM });
+  bg.stamp(39, 5, SPARKLE_LG, { '#': CRM });
+  bg.stamp(4, 21, SPARKLE_SM, { '#': GLD });
+  bg.stamp(40, 21, SPARKLE_SM, { '#': GLD });
+  bg.stamp(5, 34, SPARKLE_SM, { '#': CRM });
+  bg.stamp(39, 34, SPARKLE_SM, { '#': CRM });
+  bg.rect(0, 44, 48, 4, GRN);
+
+  const fg = new PixelCanvas();
+  // Sturdy sunflower stem & two lush sweeping leaves
+  fg.rect(21.5, 31, 4, 14, GRN);
+  fg.rotEllipse(14.5, 39.5, 6.8, 3.0, 0.35, GRN);
+  fg.rotEllipse(32.5, 39.5, 6.8, 3.0, -0.35, GRN);
+
+  // Giant blooming ring of 12 sunny sunflower petals framing the Golden's face!
+  const petalCount = 12;
+  for (let i = 0; i < petalCount; i++) {
+    const a = (i / petalCount) * Math.PI * 2;
+    const px = 23.5 + Math.cos(a) * 12.2;
+    const py = 20.5 + Math.sin(a) * 12.0;
+    fg.rotEllipse(px, py, 5.2, 2.8, a, GLD);
+  }
+  // Golden disk ring backing behind face
+  fg.circle(23.5, 20.5, 10.2, GLD);
+  fg.addOuterOutline(INK);
+
+  // Warm Golden Retriever face peeking happily right out of the center!
+  const face = new PixelCanvas();
+  face.rotEllipse(14.5, 22.8, 3.6, 6.2, 0.2, CAR);
+  face.rotEllipse(32.5, 22.8, 3.6, 6.2, -0.2, CAR);
+  face.ellipse(23.5, 20.0, 9.2, 8.2, CAR);
+  face.ellipse(23.5, 23.2, 6.2, 4.0, CRM);
+  face.stamp(16.2, 16.5, EYE_5X5, { '#': INK, W: CRM });
+  face.stamp(26.2, 16.5, EYE_5X5, { '#': INK, W: CRM });
+  face.roundRect(21.8, 21.0, 3.6, 2.3, 1.0, INK);
+  face.set(22.5, 21.0, CRM);
+  face.arc(21.2, 24.0, 2.0, 1.2, 0.15, Math.PI - 0.1, INK);
+  face.arc(25.8, 24.0, 2.0, 1.2, 0.1, Math.PI - 0.15, INK);
+  face.addOuterOutline(INK);
+  fg.blit(face);
+
+  bg.blit(fg);
+  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+}
+
+export function buildTulipPoodle(): StarterPixelArt {
+  // 0: Spring Periwinkle, 1: Tulip Crimson, 2: Fluffy White, 3: Stem Green, 4: Pollen Gold, 5: Deep Ink
+  const palette: readonly RawRgb[] = [
+    rgb(129, 140, 248), // #818cf8
+    rgb(225, 29, 72),   // #e11d48
+    rgb(255, 251, 235), // #fffbeb
+    rgb(34, 197, 94),   // #22c55e
+    rgb(250, 204, 21),  // #facc15
+    rgb(23, 21, 59),    // #17153b
+  ];
+  const PERI = 0, RED = 1, WHT = 2, GRN = 3, GLD = 4, INK = 5;
+
+  const bg = new PixelCanvas();
+  bg.fill(PERI);
+  bg.stamp(3, 5, SPARKLE_LG, { '#': GLD });
+  bg.stamp(39, 5, HEART_SM, { '#': RED });
+  bg.stamp(4, 20, SPARKLE_SM, { '#': GLD });
+  bg.stamp(40, 20, SPARKLE_SM, { '#': GLD });
+  bg.stamp(4, 34, HEART_SM, { '#': RED });
+  bg.stamp(39, 34, SPARKLE_LG, { '#': GLD });
+  bg.rect(0, 44, 48, 4, GRN);
+
+  const fg = new PixelCanvas();
+  // Tulip stem & twin sweeping green leaves
+  fg.rect(21.5, 36, 4, 9, GRN);
+  fg.rotEllipse(13.5, 38.5, 7.6, 3.2, 0.48, GRN);
+  fg.rotEllipse(33.5, 38.5, 7.6, 3.2, -0.48, GRN);
+
+  // Fluffy white Poodle popping cheerfully out of the tulip cup!
+  // Curly cloud ears & fluffy crown puffs (raised so full smile stays clear!)
+  for (const [cx, cy, r] of [
+    [13.5, 17.8, 3.8],
+    [12.5, 21.8, 3.2],
+    [33.5, 17.8, 3.8],
+    [34.5, 21.8, 3.2],
+    [18.5, 9.6, 3.3],
+    [23.5, 8.2, 3.8],
+    [28.5, 9.6, 3.3],
+  ]) {
+    fg.circle(cx, cy, r, WHT);
+  }
+  fg.ellipse(23.5, 17.4, 9.2, 7.6, WHT);
+  fg.stamp(16.2, 14.0, EYE_5X5, { '#': INK, W: WHT });
+  fg.stamp(26.5, 14.0, EYE_5X5, { '#': INK, W: WHT });
+  fg.roundRect(22.0, 17.8, 3.2, 2.0, 0.9, INK);
+  fg.set(22.6, 17.8, WHT);
+  fg.arc(21.4, 20.5, 1.8, 1.1, 0.15, Math.PI - 0.1, INK);
+  fg.arc(25.7, 20.5, 1.8, 1.1, 0.1, Math.PI - 0.15, INK);
+
+  // Cute golden flower hairpiece perched on the Poodle's curly head
+  fg.circle(28.5, 8.8, 2.2, GLD);
+  fg.circle(26.8, 7.6, 1.3, GLD);
+  fg.circle(30.2, 7.6, 1.3, GLD);
+  fg.circle(28.5, 8.8, 0.9, RED);
+
+  fg.addOuterOutline(INK);
+
+  // Giant scalloped 3-lobe crimson tulip cup cradling the Poodle
+  const cup = new PixelCanvas();
+  cup.ellipse(23.5, 32.5, 11.4, 7.2, RED);
+  cup.poly([[12.2, 31], [13.5, 24.5], [19.0, 27.8], [23.5, 24.2], [28.0, 27.8], [33.5, 24.5], [34.8, 31]], RED);
+  // Subtle crisp petal sheen curved highlights in gold
+  cup.arc(20.0, 32.0, 4.5, 5.2, Math.PI * 0.78, Math.PI * 1.18, GLD, 1);
+  cup.arc(27.0, 32.0, 4.5, 5.2, -Math.PI * 0.18, Math.PI * 0.22, GLD, 1);
+  cup.addOuterOutline(INK);
+  fg.blit(cup);
+
+  // Two cute fluffy white paws resting right over the crimson tulip rim (with toe dividers!)
+  const paws = new PixelCanvas();
+  paws.ellipse(17.5, 26.2, 2.8, 1.9, WHT);
+  paws.ellipse(29.5, 26.2, 2.8, 1.9, WHT);
+  paws.addOuterOutline(INK);
+  paws.set(16.5, 27.2, INK);
+  paws.set(18.5, 27.2, INK);
+  paws.set(28.5, 27.2, INK);
+  paws.set(30.5, 27.2, INK);
+  fg.blit(paws);
+
+  bg.blit(fg);
+  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+}
+
+export function buildSakuraShiba(): StarterPixelArt {
+  // 0: Mint Breeze, 1: Sakura Pink, 2: Shiba Amber, 3: Blossom Cream, 4: Petal Rose, 5: Deep Ink
+  const palette: readonly RawRgb[] = [
+    rgb(45, 212, 191),  // #2dd4bf
+    rgb(244, 114, 182), // #f472b6
+    rgb(245, 158, 11),  // #f59e0b
+    rgb(255, 251, 235), // #fffbeb
+    rgb(190, 24, 93),   // #be185d
+    rgb(23, 21, 59),    // #17153b
+  ];
+  const MNT = 0, PNK = 1, AMB = 2, CRM = 3, ROS = 4, INK = 5;
+
+  const drawSakura = (canvas: PixelCanvas, cx: number, cy: number, r: number): void => {
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + (i / 5) * Math.PI * 2;
+      canvas.circle(cx + Math.cos(a) * r * 0.9, cy + Math.sin(a) * r * 0.9, r * 0.72, PNK);
+    }
+    canvas.circle(cx, cy, Math.min(1.6, r * 0.44), ROS);
+  };
+
+  const bg = new PixelCanvas();
+  bg.fill(MNT);
+  // Drifting sakura blossoms & rose petals across the mint breeze sky
+  drawSakura(bg, 8, 9, 2.6);
+  drawSakura(bg, 38, 10, 2.5);
+  drawSakura(bg, 7, 22, 2.2);
+  drawSakura(bg, 40, 24, 2.2);
+  bg.rotEllipse(16, 6, 2.2, 1.1, 0.5, PNK);
+  bg.rotEllipse(31, 7, 2.2, 1.1, -0.4, ROS);
+  bg.stamp(3, 14, SPARKLE_SM, { '#': CRM });
+  bg.stamp(41, 16, SPARKLE_SM, { '#': CRM });
+  bg.rect(0, 44, 48, 4, PNK);
+
+  const fg = new PixelCanvas();
+  // Lush back pile of pink cherry blossoms
+  drawSakura(fg, 10, 35, 4.6);
+  drawSakura(fg, 37, 35, 4.6);
+  drawSakura(fg, 18, 39, 4.4);
+  drawSakura(fg, 29, 39, 4.4);
+
+  // Joyful tumbling/rolling Shiba Inu nestled in the blossom pile
+  fg.rotEllipse(23.5, 31.5, 10.6, 7.6, 0.16, AMB);
+  fg.rotEllipse(23.5, 32.2, 6.2, 4.6, 0.16, CRM);
+  // Kicked playful paw peeking up on the right
+  fg.rotEllipse(32.5, 29.0, 3.0, 2.2, -0.5, CRM);
+
+  // Pointy Shiba ears & tilted joyful face
+  fg.poly([[12.5, 19.5], [10.8, 9.2], [17.8, 12.2], [19.8, 16.5]], AMB);
+  fg.poly([[27.0, 16.8], [32.0, 8.8], [33.2, 18.2], [29.5, 20.5]], AMB);
+  fg.poly([[13.5, 17.8], [12.5, 12.0], [16.8, 14.0]], CRM);
+  fg.poly([[28.2, 16.5], [30.8, 11.8], [31.6, 17.4]], CRM);
+  fg.rotEllipse(22.8, 20.5, 9.8, 7.8, 0.12, AMB);
+  fg.rotEllipse(22.5, 23.6, 6.6, 4.0, 0.12, CRM);
+  fg.stamp(15.6, 17.0, EYE_5X5, { '#': INK, W: CRM });
+  fg.stamp(25.8, 18.0, EYE_5X5, { '#': INK, W: CRM });
+  fg.roundRect(21.2, 21.8, 3.2, 2.0, 0.9, INK);
+  fg.set(21.8, 21.8, CRM);
+  fg.arc(20.6, 24.4, 1.8, 1.1, 0.15, Math.PI - 0.1, INK);
+  fg.arc(24.9, 24.8, 1.8, 1.1, 0.1, Math.PI - 0.15, INK);
+  fg.ellipse(14.5, 22.2, 1.7, 1.0, ROS);
+  fg.ellipse(29.8, 23.2, 1.7, 1.0, ROS);
+  // Tiny sakura tucked happily behind Shiba's left ear
+  drawSakura(fg, 14.8, 13.0, 2.1);
+
+  fg.addOuterOutline(INK);
+
+  // Foreground sakura blossoms overlapping the pup's lower paws so it rolls INSIDE them!
+  const sakuraFg = new PixelCanvas();
+  drawSakura(sakuraFg, 13.0, 39.0, 3.5);
+  drawSakura(sakuraFg, 24.0, 40.5, 3.6);
+  drawSakura(sakuraFg, 35.0, 38.8, 3.5);
+  sakuraFg.addOuterOutline(INK);
+  fg.blit(sakuraFg);
+
+  bg.blit(fg);
+  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+}
+
+export function buildRoseFrenchie(): StarterPixelArt {
+  // 0: Buttercup Gold, 1: Frenchie Lilac, 2: Cream Tux, 3: Rose Red, 4: Rose Leaf, 5: Deep Ink
+  const palette: readonly RawRgb[] = [
+    rgb(253, 224, 71),  // #fde047
+    rgb(147, 51, 234),  // #9333ea
+    rgb(255, 251, 235), // #fffbeb
+    rgb(225, 29, 72),   // #e11d48
+    rgb(22, 163, 74),   // #16a34a
+    rgb(23, 21, 59),    // #17153b
+  ];
+  const GLD = 0, PRP = 1, CRM = 2, RED = 3, GRN = 4, INK = 5;
+
+  const bg = new PixelCanvas();
+  bg.fill(GLD);
+  bg.stamp(3, 5, HEART_SM, { '#': RED });
+  bg.stamp(39, 5, SPARKLE_LG, { '#': CRM });
+  bg.stamp(3, 21, SPARKLE_SM, { '#': CRM });
+  bg.stamp(39, 34, HEART_SM, { '#': RED });
+  bg.stamp(4, 34, HEART_SM, { '#': RED });
+  bg.rect(0, 44, 48, 4, CRM);
+
+  const fg = new PixelCanvas();
+  // Cute bat-eared purple Frenchie slightly left-centered to frame the rose!
+  fg.ellipse(20.5, 36.2, 10.6, 8.8, PRP);
+  fg.ellipse(20.5, 37.5, 5.2, 6.2, CRM);
+  // Tall rounded bat ears with cream inner ears
+  fg.rotEllipse(11.5, 12.2, 4.4, 7.2, -0.22, PRP);
+  fg.rotEllipse(29.5, 12.2, 4.4, 7.2, 0.22, PRP);
+  fg.rotEllipse(12.0, 12.6, 2.2, 4.8, -0.22, CRM);
+  fg.rotEllipse(29.0, 12.6, 2.2, 4.8, 0.22, CRM);
+  // Head & sweet cream snout
+  fg.roundRect(10.5, 14, 20, 15.2, 6.8, PRP);
+  fg.ellipse(20.5, 24.4, 7.0, 4.2, CRM);
+  fg.stamp(13.2, 18.2, EYE_5X5, { '#': INK, W: CRM });
+  fg.stamp(23.2, 18.2, EYE_5X5, { '#': INK, W: CRM });
+  fg.ellipse(12.2, 23.8, 1.8, 1.1, RED);
+  fg.ellipse(28.8, 23.8, 1.8, 1.1, RED);
+  fg.roundRect(19.0, 22.0, 3.2, 2.0, 0.9, INK);
+  fg.set(19.6, 22.0, CRM);
+  fg.arc(18.4, 25.0, 1.8, 1.1, 0.15, Math.PI - 0.1, INK);
+  fg.arc(22.6, 25.0, 1.8, 1.1, 0.1, Math.PI - 0.15, INK);
+  fg.addOuterOutline(INK);
+
+  // Separate outlined rose layer held neatly across Frenchie's mouth!
+  const rose = new PixelCanvas();
+  // Long sturdy green stem angled slightly upward-right
+  rose.line(17, 26.8, 35.5, 25.0, GRN, 2.6);
+  // Two crisp green rose leaves & green calyx under bloom
+  rose.rotEllipse(28.5, 29.5, 4.2, 2.1, 0.55, GRN);
+  rose.rotEllipse(27.5, 22.5, 3.8, 1.9, -0.55, GRN);
+  rose.circle(35.0, 26.2, 2.6, GRN);
+  // Plump layered crimson rose bloom with spiral petal crease!
+  rose.circle(36.8, 23.2, 5.2, RED);
+  rose.circle(34.5, 21.8, 2.6, RED);
+  rose.circle(39.0, 21.8, 2.6, RED);
+  rose.addOuterOutline(INK);
+  // Crisp rose petal folds (two gentle curved creases instead of a smiley!)
+  rose.line(35.0, 22.8, 38.6, 22.0, INK);
+  rose.line(35.4, 24.4, 38.2, 24.0, INK);
+  rose.line(36.2, 20.4, 37.8, 21.2, INK);
+  rose.set(34.5, 20.4, CRM);
+  fg.blit(rose);
+
+  bg.blit(fg);
+  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+}
+
+export function buildLavenderBeagle(): StarterPixelArt {
+  // 0: Pastel Sky, 1: Cocoa Brown, 2: Snow White, 3: Lavender Bloom, 4: Meadow Leaf, 5: Deep Ink
+  const palette: readonly RawRgb[] = [
+    rgb(125, 211, 252), // #7dd3fc
+    rgb(146, 64, 14),   // #92400e
+    rgb(255, 251, 235), // #fffbeb
+    rgb(147, 51, 234),  // #9333ea
+    rgb(22, 163, 74),   // #16a34a
+    rgb(23, 21, 59),    // #17153b
+  ];
+  const SKY = 0, BRN = 1, WHT = 2, PRP = 3, GRN = 4, INK = 5;
+
+  const bg = new PixelCanvas();
+  bg.fill(SKY);
+  bg.stamp(16, 3, CLOUD_SM, { '#': WHT });
+  bg.stamp(3, 5, SPARKLE_LG, { '#': WHT });
+  bg.stamp(39, 5, SPARKLE_LG, { '#': WHT });
+
+  // Vertical lavender stalks flanking both sides (outer 2px columns stay clean sky!)
+  const stalks = [6, 10, 38, 42];
+  for (const sx of stalks) {
+    bg.line(sx, 26, sx, 44, GRN, 1.5);
+    bg.ellipse(sx, 25, 2.0, 4.6, PRP);
+    bg.circle(sx, 20, 1.3, PRP);
+    bg.set(sx - 1, 24, WHT);
+    bg.set(sx + 1, 27, WHT);
+  }
+  bg.rect(0, 44, 48, 4, GRN);
+
+  const fg = new PixelCanvas();
+  // Sweet front-facing tricolor Beagle body with white chest & brown patches
+  fg.ellipse(24, 36.5, 11.2, 8.8, BRN);
+  fg.ellipse(24, 37.8, 6.2, 6.8, WHT);
+
+  // Floppy cocoa-brown Beagle ears framing the face
+  fg.rotEllipse(12.2, 23.8, 4.2, 8.2, 0.18, BRN);
+  fg.rotEllipse(35.8, 23.8, 4.2, 8.2, -0.18, BRN);
+
+  // Head with brown cap and iconic wide white Beagle blaze & muzzle
+  fg.ellipse(24, 20.5, 10.6, 8.8, BRN);
+  fg.ellipse(24, 24.4, 7.2, 4.8, WHT);
+  fg.roundRect(21.4, 13.0, 5.2, 9.5, 2.2, WHT);
+  fg.stamp(16.2, 18.2, EYE_5X5, { '#': INK, W: WHT });
+  fg.stamp(27.0, 18.2, EYE_5X5, { '#': INK, W: WHT });
+  fg.roundRect(22.2, 22.4, 3.6, 2.2, 1.0, INK);
+  fg.set(22.9, 22.4, WHT);
+  fg.arc(21.6, 25.4, 2.0, 1.2, 0.15, Math.PI - 0.1, INK);
+  fg.arc(26.2, 25.4, 2.0, 1.2, 0.1, Math.PI - 0.15, INK);
+  fg.addOuterOutline(INK);
+
+  // Lush blooming lavender-and-daisy flower crown sitting right across the Beagle's brow!
+  const crown = new PixelCanvas();
+  // Woven leafy green garland base
+  crown.arc(24, 15.2, 9.2, 2.6, Math.PI + 0.25, Math.PI * 2 - 0.25, GRN, 3.2);
+  // Crisp green leaf tips peeking out both ends
+  crown.rotEllipse(14.0, 13.5, 2.8, 1.5, -0.5, GRN);
+  crown.rotEllipse(34.0, 13.5, 2.8, 1.5, 0.5, GRN);
+  // Alternating symmetric lavender blooms & crisp white daisy florets across the crown
+  crown.circle(16.5, 12.6, 2.1, PRP);
+  crown.set(16.5, 12.6, WHT);
+  crown.circle(31.5, 12.6, 2.1, PRP);
+  crown.set(31.5, 12.6, WHT);
+  for (const [dx, dy] of [[20.2, 11.2], [27.8, 11.2]]) {
+    crown.set(dx - 1, dy, WHT);
+    crown.set(dx + 1, dy, WHT);
+    crown.set(dx, dy - 1, WHT);
+    crown.set(dx, dy + 1, WHT);
+    crown.set(dx, dy, PRP);
+  }
+  crown.circle(24.0, 11.6, 2.4, PRP);
+  crown.set(24.0, 11.6, WHT);
+  crown.addOuterOutline(INK);
+  fg.blit(crown);
+
+  bg.blit(fg);
+  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+}
+
+// ============================================================================
+// HALLOWEEN PUPPIES (6 Spooky-cute puppies in costumes, props & scenes!)
+// ============================================================================
+
+export function buildVampireCorgi(): StarterPixelArt {
+  // 0: Twilight Violet, 1: Corgi Orange, 2: Moon Cream, 3: Vampire Crimson, 4: Gold Clasp, 5: Midnight Ink
+  const palette: readonly RawRgb[] = [
+    rgb(76, 29, 149),   // #4c1d95
+    rgb(249, 115, 22),  // #f97316
+    rgb(255, 251, 235), // #fffbeb
+    rgb(220, 38, 38),   // #dc2626
+    rgb(250, 204, 21),  // #facc15
+    rgb(23, 21, 59),    // #17153b
+  ];
+  const VIO = 0, ORG = 1, CRM = 2, RED = 3, GLD = 4, INK = 5;
+
+  const drawBat = (canvas: PixelCanvas, cx: number, cy: number): void => {
+    canvas.poly([[cx - 5, cy - 1], [cx - 2, cy - 2], [cx - 1, cy + 1], [cx - 4, cy + 2]], INK);
+    canvas.poly([[cx + 5, cy - 1], [cx + 2, cy - 2], [cx + 1, cy + 1], [cx + 4, cy + 2]], INK);
+    canvas.ellipse(cx, cy, 1.5, 1.4, INK);
+    canvas.set(cx - 1, cy - 2, INK);
+    canvas.set(cx + 1, cy - 2, INK);
+  };
+
+  const bg = new PixelCanvas();
+  bg.fill(VIO);
+  // Glowing harvest moon in upper-right corner (outer 2px kept clear)
+  bg.circle(38, 9, 4.4, CRM);
+  bg.circle(36.2, 8.2, 3.6, VIO); // crisp crescent moon!
+  bg.stamp(3, 5, SPARKLE_LG, { '#': GLD });
+  bg.stamp(3, 21, SPARKLE_SM, { '#': GLD });
+  bg.stamp(40, 22, SPARKLE_LG, { '#': GLD });
+  bg.stamp(23, 4, SPARKLE_SM, { '#': GLD });
+  bg.stamp(4, 34, SPARKLE_SM, { '#': GLD });
+  bg.stamp(40, 35, SPARKLE_SM, { '#': GLD });
+  drawBat(bg, 10, 5.5);
+  drawBat(bg, 38.5, 16.5);
+  bg.rect(0, 44, 48, 4, CRM);
+
+  const fg = new PixelCanvas();
+  // Dramatic popped Dracula cape & sweeping wings
+  fg.poly([[6, 44], [9, 26], [14, 15], [33, 15], [38, 26], [41, 44]], INK);
+  // Vivid crimson inner collar lining flaring up behind head
+  fg.poly([[11, 25], [14, 14], [23.5, 22], [33, 14], [36, 25], [33, 42], [14, 42]], RED);
+  // Black outer vampire cape shoulders wrapping chest sides
+  fg.poly([[8, 44], [12, 28], [17, 30], [16, 44]], INK);
+  fg.poly([[39, 44], [35, 28], [30, 30], [31, 44]], INK);
+
+  // Cute front-facing Corgi body with cream tuxedo belly
+  fg.ellipse(23.5, 36.5, 7.6, 7.4, ORG);
+  fg.ellipse(23.5, 38.0, 4.8, 5.8, CRM);
+  // Golden vampire cape clasp medallion right at the neck!
+  fg.line(18, 29.8, 29, 29.8, INK, 2);
+  fg.circle(23.5, 29.8, 2.5, GLD);
+  fg.set(23.5, 29.8, RED);
+
+  // Pointy Corgi ears & cheerful head
+  fg.poly([[14, 19], [12, 8], [19, 12], [20, 16]], ORG);
+  fg.poly([[33, 19], [35, 8], [28, 12], [27, 16]], ORG);
+  fg.poly([[15, 17.5], [14, 11.2], [18, 13.5]], RED);
+  fg.poly([[32, 17.5], [33, 11.2], [29, 13.5]], RED);
+  fg.ellipse(23.5, 20.8, 9.6, 7.8, ORG);
+  fg.ellipse(23.5, 23.6, 6.4, 3.9, CRM);
+  fg.stamp(16.2, 17.2, EYE_5X5, { '#': INK, W: CRM });
+  fg.stamp(26.2, 17.2, EYE_5X5, { '#': INK, W: CRM });
+  fg.roundRect(21.9, 21.4, 3.2, 2.0, 0.9, INK);
+  fg.set(22.5, 21.4, CRM);
+  // Cheeky vampire grin with two crisp white fangs clearly inside the dark mouth!
+  fg.roundRect(19.0, 24.4, 9.0, 2.8, 0.8, INK);
+  fg.line(21.0, 24.6, 21.0, 26.8, CRM, 1);
+  fg.line(26.0, 24.6, 26.0, 26.8, CRM, 1);
+  fg.set(23.5, 25.6, RED); // tiny tongue peek between fangs
+
+  fg.addOuterOutline(INK);
+  bg.blit(fg);
+  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+}
+
+export function buildGhostPoodle(): StarterPixelArt {
+  // 0: Haunted Blue, 1: Ghost White, 2: Pumpkin Orange, 3: Candy Pink, 4: Eerie Lime, 5: Deep Ink
+  const palette: readonly RawRgb[] = [
+    rgb(37, 99, 235),   // #2563eb
+    rgb(248, 250, 252), // #f8fafc
+    rgb(249, 115, 22),  // #f97316
+    rgb(244, 114, 182), // #f472b6
+    rgb(132, 204, 22),  // #84cc16
+    rgb(23, 21, 59),    // #17153b
+  ];
+  const BLU = 0, WHT = 1, ORG = 2, PNK = 3, LIM = 4, INK = 5;
+
+  const bg = new PixelCanvas();
+  bg.fill(BLU);
+  bg.stamp(3, 5, SPARKLE_LG, { '#': LIM });
+  bg.stamp(39, 5, HEART_SM, { '#': PNK });
+  bg.stamp(4, 19, HEART_SM, { '#': PNK });
+  bg.stamp(40, 19, SPARKLE_LG, { '#': LIM });
+  bg.stamp(4, 33, SPARKLE_SM, { '#': LIM });
+  bg.stamp(39, 34, HEART_SM, { '#': PNK });
+  bg.rect(0, 44, 48, 4, LIM);
+
+  const fg = new PixelCanvas();
+  // Cute draped sheet-ghost Poodle costume with fluffy curly crown & ears poking out!
+  fg.circle(17.5, 11.2, 3.4, WHT);
+  fg.circle(22.0, 9.8, 3.9, WHT);
+  fg.circle(26.5, 11.2, 3.4, WHT);
+  // Draped ghost ears bulging on sides
+  fg.rotEllipse(11.5, 22.5, 4.0, 6.2, 0.25, WHT);
+  fg.rotEllipse(32.5, 22.5, 4.0, 6.2, -0.25, WHT);
+  // Main floating sheet body + wavy scalloped bottom hem
+  fg.ellipse(22.0, 22.0, 9.6, 10.2, WHT);
+  fg.roundRect(11.5, 21.5, 21.0, 17.5, 6, WHT);
+  fg.circle(14.5, 39.2, 3.2, WHT);
+  fg.circle(22.0, 39.8, 3.5, WHT);
+  fg.circle(29.5, 39.2, 3.2, WHT);
+
+  // Cute ghost eye cutouts, rosy cheeks & tiny "boo!" mouth
+  fg.stamp(15.2, 18.0, EYE_5X5, { '#': INK, W: WHT });
+  fg.stamp(24.5, 18.0, EYE_5X5, { '#': INK, W: WHT });
+  fg.ellipse(14.2, 24.0, 1.8, 1.1, PNK);
+  fg.ellipse(29.8, 24.0, 1.8, 1.1, PNK);
+  fg.roundRect(20.6, 22.4, 2.8, 1.9, 0.8, INK);
+  fg.circle(22.0, 26.2, 1.7, INK);
+  fg.set(22.0, 26.4, PNK);
+
+  // Soft short bedsheet pleats at the scalloped hem
+  fg.line(16.5, 36.2, 16.5, 39.0, INK, 1);
+  fg.line(27.5, 36.2, 27.5, 39.0, INK, 1);
+  fg.addOuterOutline(INK);
+
+  // Bright orange jack-o'-lantern trick-or-treat candy bucket held on the right!
+  const bucket = new PixelCanvas();
+  // Curved black handle
+  bucket.arc(34.8, 28.5, 4.8, 4.6, Math.PI, Math.PI * 2, INK, 1.5);
+  // Overflowing colorful Halloween candy mound clearly visible above the rim!
+  bucket.circle(32.8, 27.6, 2.0, PNK);
+  bucket.circle(35.6, 26.8, 2.1, LIM);
+  bucket.circle(38.2, 27.8, 1.8, WHT);
+  // Plump pumpkin bucket body
+  bucket.ellipse(34.8, 34.0, 6.2, 5.2, ORG);
+  bucket.addOuterOutline(INK);
+  // Carved mini jack-o'-lantern face on bucket
+  bucket.set(32.8, 32.5, INK);
+  bucket.set(36.8, 32.5, INK);
+  bucket.line(32.3, 35.5, 37.3, 35.5, INK, 1);
+  bucket.set(33.8, 36.2, INK);
+  bucket.set(35.8, 36.2, INK);
+  fg.blit(bucket);
+
+  // Cute white ghost paw gripping the left side of the handle (leaving candy visible!)
+  const paw = new PixelCanvas();
+  paw.ellipse(28.6, 30.2, 2.3, 1.9, WHT);
+  paw.addOuterOutline(INK);
+  fg.blit(paw);
+
+  bg.blit(fg);
+  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+}
+
+export function buildWitchFrenchie(): StarterPixelArt {
+  // 0: Potion Plum, 1: Frenchie Fawn, 2: Potion Slime, 3: Buckle Gold, 4: Hat Crimson, 5: Cauldron Ink
+  const palette: readonly RawRgb[] = [
+    rgb(147, 51, 234),  // #9333ea
+    rgb(245, 194, 128), // #f5c280
+    rgb(34, 197, 94),   // #22c55e
+    rgb(250, 204, 21),  // #facc15
+    rgb(225, 29, 72),   // #e11d48
+    rgb(23, 21, 59),    // #17153b
+  ];
+  const PLM = 0, FWN = 1, GRN = 2, GLD = 3, RED = 4, INK = 5;
+
+  const bg = new PixelCanvas();
+  bg.fill(PLM);
+  bg.stamp(3, 5, SPARKLE_LG, { '#': GLD });
+  bg.stamp(39, 5, SPARKLE_LG, { '#': GLD });
+  bg.stamp(4, 34, HEART_SM, { '#': RED });
+  bg.stamp(39, 34, HEART_SM, { '#': RED });
+  bg.stamp(22, 3, SPARKLE_SM, { '#': GLD });
+  // Rising glowing green potion bubbles clearly separated from bat ears!
+  bg.stamp(4, 10, BUBBLE_SM, { '#': GRN, W: GLD });
+  bg.stamp(39, 10, BUBBLE_SM, { '#': GRN, W: GLD });
+  bg.circle(8, 27, 2.0, GRN);
+  bg.circle(39, 27, 2.1, GRN);
+  bg.rect(0, 44, 48, 4, GRN);
+
+  const fg = new PixelCanvas();
+  // Cute bat-eared fawn Frenchie peeking beneath witch hat
+  fg.rotEllipse(12.2, 18.0, 4.2, 6.4, -0.25, FWN);
+  fg.rotEllipse(34.8, 18.0, 4.2, 6.4, 0.25, FWN);
+  fg.rotEllipse(12.8, 18.4, 2.0, 4.2, -0.25, RED);
+  fg.rotEllipse(34.2, 18.4, 2.0, 4.2, 0.25, RED);
+  fg.roundRect(13.5, 16.5, 20, 14.5, 6.5, FWN);
+  fg.stamp(16.2, 20.4, EYE_5X5, { '#': INK, W: GLD });
+  fg.stamp(26.2, 20.4, EYE_5X5, { '#': INK, W: GLD });
+  fg.ellipse(15.2, 25.8, 1.8, 1.1, RED);
+  fg.ellipse(31.8, 25.8, 1.8, 1.1, RED);
+  fg.roundRect(21.8, 24.4, 3.4, 2.1, 0.9, INK);
+  fg.arc(21.2, 27.2, 1.9, 1.1, 0.15, Math.PI - 0.1, INK);
+  fg.arc(25.8, 27.2, 1.9, 1.1, 0.1, Math.PI - 0.15, INK);
+  fg.addOuterOutline(INK);
+
+  // Tall crooked witch hat with crimson band & bright gold buckle!
+  const hat = new PixelCanvas();
+  hat.poly([[14, 16.5], [22, 4.0], [29.5, 3.5], [32, 7.5], [27.5, 7.8], [33, 16.5]], INK);
+  hat.ellipse(23.5, 16.8, 12.6, 2.8, INK);
+  hat.rect(15.2, 13.0, 16.6, 2.8, RED);
+  hat.roundRect(21.0, 12.4, 5.0, 4.0, 0.8, GLD);
+  hat.rect(22.4, 13.5, 2.2, 1.8, INK);
+  hat.addOuterOutline(GRN); // subtle witchy rim glow!
+  fg.blit(hat);
+
+  // Plump bubbling potion cauldron right in front of Frenchie!
+  const cauldron = new PixelCanvas();
+  cauldron.ellipse(23.5, 37.5, 10.6, 7.2, INK);
+  // Glowing green bubbling potion foaming over the rim
+  cauldron.ellipse(23.5, 31.2, 9.2, 2.8, GRN);
+  cauldron.circle(17.5, 30.2, 2.4, GRN);
+  cauldron.circle(23.5, 29.5, 2.8, GRN);
+  cauldron.circle(29.5, 30.2, 2.3, GRN);
+  cauldron.circle(20.5, 33.0, 1.7, GRN);
+  cauldron.set(22.8, 28.8, GLD);
+  cauldron.set(28.8, 29.5, GLD);
+  cauldron.addOuterOutline(GRN);
+  fg.blit(cauldron);
+
+  // Cute fawn paws gripping both sides of the cauldron rim
+  const paws = new PixelCanvas();
+  paws.ellipse(13.8, 32.8, 2.8, 2.2, FWN);
+  paws.ellipse(33.2, 32.8, 2.8, 2.2, FWN);
+  paws.addOuterOutline(INK);
+  fg.blit(paws);
+
+  bg.blit(fg);
+  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+}
+
+export function buildMummyPug(): StarterPixelArt {
+  // 0: Spooky Teal, 1: Gauze Cream, 2: Pug Tan, 3: Bandage Lavender, 4: Scarab Rose, 5: Deep Ink
+  const palette: readonly RawRgb[] = [
+    rgb(15, 118, 110),  // #0f766e
+    rgb(254, 243, 199), // #fef3c7
+    rgb(217, 119, 6),   // #d97706
+    rgb(168, 85, 247),  // #a855f7
+    rgb(244, 63, 94),   // #f43f5e
+    rgb(23, 21, 59),    // #17153b
+  ];
+  const TEL = 0, CRM = 1, TAN = 2, PRP = 3, ROS = 4, INK = 5;
+
+  const bg = new PixelCanvas();
+  bg.fill(TEL);
+  bg.stamp(3, 5, SPARKLE_LG, { '#': PRP });
+  bg.stamp(39, 5, HEART_SM, { '#': ROS });
+  bg.stamp(4, 20, HEART_SM, { '#': ROS });
+  bg.stamp(40, 21, SPARKLE_LG, { '#': PRP });
+  bg.stamp(4, 34, SPARKLE_SM, { '#': PRP });
+  bg.stamp(39, 34, HEART_SM, { '#': ROS });
+  bg.rect(0, 44, 48, 4, TAN);
+
+  const fg = new PixelCanvas();
+  // Trailing loose fluttering mummy bandage tail on right!
+  fg.poly([[32, 31], [40, 28], [41, 33], [35, 36], [38, 40], [31, 38]], CRM);
+  fg.line(33, 33, 39, 30.5, PRP, 1);
+
+  // Plump mummy-wrapped Pug body & head silhouette
+  fg.ellipse(22.5, 35.5, 10.6, 9.0, CRM);
+  fg.poly([[11, 18], [8, 25], [12, 27], [14, 20]], INK);
+  fg.poly([[34, 18], [37, 25], [33, 27], [31, 20]], INK);
+  fg.ellipse(22.5, 20.5, 11.2, 9.4, CRM);
+
+  // Crisscrossed gauze wrap seam lines in ink + soft lavender shadows
+  fg.line(12.5, 14.5, 32.5, 16.5, INK, 1);
+  fg.line(12.0, 17.5, 33.0, 13.8, PRP, 1);
+  fg.line(12.5, 31.0, 32.5, 33.5, INK, 1);
+  fg.line(12.0, 34.5, 33.0, 30.5, PRP, 1);
+  fg.line(12.2, 37.5, 32.5, 40.2, INK, 1);
+  fg.line(13.0, 41.2, 32.0, 37.2, PRP, 1);
+  fg.line(14.5, 27.5, 30.5, 29.0, INK, 1);
+
+  // Warm Pug face peeking right out through the bandage window!
+  fg.roundRect(13.5, 16.8, 18.0, 10.8, 4.5, TAN);
+  fg.ellipse(22.5, 24.4, 5.4, 3.2, INK);
+  fg.ellipse(15.2, 22.8, 1.8, 1.1, ROS);
+  fg.ellipse(29.8, 22.8, 1.8, 1.1, ROS);
+  fg.stamp(15.4, 17.8, EYE_5X5, { '#': INK, W: CRM });
+  fg.stamp(25.0, 17.8, EYE_5X5, { '#': INK, W: CRM });
+  fg.roundRect(21.0, 21.8, 3.0, 1.8, 0.8, TAN);
+  fg.set(21.6, 21.8, CRM);
+  fg.arc(20.4, 24.4, 1.8, 1.1, 0.2, Math.PI - 0.1, TAN);
+  fg.arc(24.6, 24.4, 1.8, 1.1, 0.1, Math.PI - 0.2, TAN);
+  // Happy little rose tongue peeking out of mummy Pug's grin!
+  fg.roundRect(21.1, 25.0, 2.8, 2.8, 1.0, ROS);
+
+  // One playful extra diagonal gauze ribbon neatly inside forehead
+  fg.line(15.0, 13.8, 20.8, 16.5, CRM, 2.6);
+  fg.line(15.0, 13.8, 20.8, 16.5, INK, 1);
+
+  fg.addOuterOutline(INK);
+  bg.blit(fg);
+  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+}
+
+export function buildSkeletonDalmatian(): StarterPixelArt {
+  // 0: Ghost Cyan, 1: Bone White, 2: Skeleton Ink, 3: Jack Orange, 4: Ectoplasm Green, 5: Candy Magenta
+  const palette: readonly RawRgb[] = [
+    rgb(14, 165, 233),  // #0ea5e9
+    rgb(248, 250, 252), // #f8fafc
+    rgb(23, 21, 59),    // #17153b
+    rgb(249, 115, 22),  // #f97316
+    rgb(34, 197, 94),   // #22c55e
+    rgb(236, 72, 153),  // #ec4899
+  ];
+  const CYN = 0, WHT = 1, INK = 2, ORG = 3, GRN = 4, MAG = 5;
+
+  const bg = new PixelCanvas();
+  bg.fill(CYN);
+  bg.stamp(3, 5, SPARKLE_LG, { '#': WHT });
+  bg.stamp(39, 5, HEART_SM, { '#': MAG });
+  bg.stamp(4, 19, HEART_SM, { '#': MAG });
+  bg.stamp(40, 20, HEART_SM, { '#': MAG });
+
+  // Spooky wrought-iron graveyard fence silhouette behind the pup (outer 2px kept clear)
+  bg.rect(3, 35, 42, 2, INK);
+  bg.rect(3, 41, 42, 2, INK);
+  for (let x = 5; x <= 43; x += 6) {
+    bg.rect(x, 30, 2, 14, INK);
+    bg.poly([[x - 1, 30], [x + 1, 26], [x + 3, 30]], INK);
+  }
+  // Glowing mini jack-o'-lantern perched on left side of the fence!
+  bg.ellipse(8.5, 39.5, 4.8, 4.0, ORG);
+  bg.rect(7.8, 34.0, 1.6, 2.0, GRN);
+  bg.set(7.0, 38.6, INK);
+  bg.set(10.0, 38.6, INK);
+  bg.line(6.8, 41.0, 10.2, 41.0, INK, 1);
+
+  bg.rect(0, 44, 48, 4, GRN);
+
+  const fg = new PixelCanvas();
+  // Sleek black skeleton costume hoodie & bodysuit
+  fg.ellipse(25.0, 35.8, 9.8, 8.6, INK);
+  // Crisp glowing white ribcage (spine + 3 curved rib pairs!)
+  fg.line(25.0, 29.0, 25.0, 40.5, WHT, 2);
+  fg.arc(25.0, 31.8, 5.4, 1.8, 0.2, Math.PI - 0.2, WHT, 1.4);
+  fg.arc(25.0, 35.0, 5.0, 1.6, 0.2, Math.PI - 0.2, WHT, 1.4);
+  fg.arc(25.0, 38.0, 4.2, 1.4, 0.2, Math.PI - 0.2, WHT, 1.4);
+
+  // Floppy skeleton-hoodie Dalmatian ears
+  fg.rotEllipse(13.2, 19.2, 4.0, 6.8, 0.26, INK);
+  fg.rotEllipse(36.8, 19.2, 4.0, 6.8, -0.26, INK);
+  // Cute white bone stamp accent on hoodie forehead!
+  fg.ellipse(25.0, 17.5, 10.2, 8.8, INK);
+  fg.stamp(21.5, 9.8, BONE_SM, { '#': WHT });
+
+  // Sweet white Dalmatian face peeking out of the dark skeleton hood!
+  fg.ellipse(25.0, 19.4, 7.6, 6.2, WHT);
+  fg.stamp(18.0, 16.0, EYE_5X5, { '#': INK, W: WHT });
+  fg.stamp(27.2, 16.0, EYE_5X5, { '#': INK, W: WHT });
+  fg.ellipse(17.5, 22.0, 1.6, 1.0, MAG);
+  fg.ellipse(32.5, 22.0, 1.6, 1.0, MAG);
+  fg.roundRect(23.4, 20.2, 3.2, 2.0, 0.9, INK);
+  fg.set(24.0, 20.2, WHT);
+  fg.arc(22.8, 22.8, 1.8, 1.1, 0.15, Math.PI - 0.1, INK);
+  fg.arc(27.2, 22.8, 1.8, 1.1, 0.1, Math.PI - 0.15, INK);
+  fg.roundRect(23.6, 23.4, 2.8, 2.2, 0.9, MAG);
+
+  // Crisp glowing white mini-pumpkin treat emblem at right hip for extra orange balance
+  fg.circle(39.0, 39.5, 4.0, ORG);
+  fg.rect(38.4, 34.5, 1.4, 1.8, GRN);
+  fg.set(37.6, 38.8, INK);
+  fg.set(40.4, 38.8, INK);
+  fg.line(37.5, 41.0, 40.5, 41.0, INK, 1);
+
+  fg.addOuterOutline(INK);
+  bg.blit(fg);
+  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+}
+
+export function buildJackolanternHusky(): StarterPixelArt {
+  // 0: Harvest Indigo, 1: Pumpkin Orange, 2: Husky Cream, 3: Candle Gold, 4: Vine Green, 5: Husky Ink
+  const palette: readonly RawRgb[] = [
+    rgb(67, 56, 202),   // #4338ca
+    rgb(249, 115, 22),  // #f97316
+    rgb(248, 250, 252), // #f8fafc
+    rgb(250, 204, 21),  // #facc15
+    rgb(34, 197, 94),   // #22c55e
+    rgb(23, 21, 59),    // #17153b
+  ];
+  const IND = 0, ORG = 1, WHT = 2, GLD = 3, GRN = 4, INK = 5;
+
+  const bg = new PixelCanvas();
+  bg.fill(IND);
+  // Autumn dusk harvest crescent & glowing stars
+  bg.circle(8.5, 9.0, 3.8, GLD);
+  bg.circle(10.0, 8.2, 3.0, IND);
+  bg.stamp(39, 5, SPARKLE_LG, { '#': GLD });
+  bg.stamp(3, 21, SPARKLE_SM, { '#': WHT });
+  bg.stamp(40, 21, SPARKLE_SM, { '#': WHT });
+  bg.stamp(4, 34, SPARKLE_SM, { '#': GLD });
+  bg.stamp(39, 34, SPARKLE_LG, { '#': WHT });
+  bg.rect(0, 44, 48, 4, GRN);
+
+  const fg = new PixelCanvas();
+  // Adorable snowy Husky popping out of the giant jack-o'-lantern!
+  fg.poly([[12, 19], [10, 9.5], [17, 12], [19, 16]], INK);
+  fg.poly([[35, 19], [37, 9.5], [30, 12], [28, 16]], INK);
+  fg.poly([[13, 17.5], [12, 12.2], [16, 14.0]], WHT);
+  fg.poly([[34, 17.5], [35, 12.2], [31, 14.0]], WHT);
+  fg.ellipse(23.5, 19.6, 10.2, 7.6, INK);
+  fg.ellipse(23.5, 21.8, 8.2, 5.6, WHT);
+  // Classic white Husky forehead blaze
+  fg.poly([[21.5, 13.5], [25.5, 13.5], [24.2, 18.5], [22.8, 18.5]], WHT);
+  fg.stamp(16.0, 17.0, EYE_5X5, { '#': INK, W: WHT });
+  fg.stamp(26.5, 17.0, EYE_5X5, { '#': INK, W: WHT });
+  fg.roundRect(22.0, 20.6, 3.2, 2.0, 0.9, INK);
+  fg.set(22.6, 20.6, WHT);
+  fg.arc(21.4, 23.2, 1.8, 1.1, 0.15, Math.PI - 0.1, INK);
+  fg.arc(25.7, 23.2, 1.8, 1.1, 0.1, Math.PI - 0.15, INK);
+  fg.addOuterOutline(INK);
+
+  // Silly carved orange pumpkin lid + curved green stem perched crookedly as a hat!
+  const lid = new PixelCanvas();
+  lid.rotEllipse(23.5, 10.8, 7.6, 2.8, -0.14, ORG);
+  lid.poly([[22.0, 9.0], [23.5, 4.2], [26.8, 5.2], [25.2, 9.2]], GRN);
+  lid.line(25.5, 7.8, 29.8, 6.2, GRN, 1.4);
+  lid.addOuterOutline(INK);
+  fg.blit(lid);
+
+  // Giant ribbed carved jack-o'-lantern pot holding the Husky!
+  const pumpkin = new PixelCanvas();
+  pumpkin.ellipse(15.0, 34.5, 6.5, 9.2, ORG);
+  pumpkin.ellipse(32.0, 34.5, 6.5, 9.2, ORG);
+  pumpkin.ellipse(23.5, 34.8, 9.2, 9.6, ORG);
+  // Subtle dark pumpkin rib lines
+  pumpkin.arc(19.5, 35.0, 2.8, 8.8, Math.PI * 0.65, Math.PI * 1.35, INK, 1);
+  pumpkin.arc(27.5, 35.0, 2.8, 8.8, -Math.PI * 0.35, Math.PI * 0.35, INK, 1);
+  pumpkin.addOuterOutline(INK);
+
+  // Glowing golden carved triangle eyes & toothy jack-o'-lantern grin!
+  pumpkin.poly([[15.5, 33.0], [18.5, 29.0], [21.5, 33.0]], GLD);
+  pumpkin.poly([[25.5, 33.0], [28.5, 29.0], [31.5, 33.0]], GLD);
+  pumpkin.poly([[15.2, 36.2], [18.5, 40.2], [23.5, 40.8], [28.5, 40.2], [31.8, 36.2]], GLD);
+  // Cute pumpkin teeth notches carved along the glowing mouth
+  pumpkin.rect(19.5, 36.2, 2.2, 2.0, ORG);
+  pumpkin.rect(25.3, 36.2, 2.2, 2.0, ORG);
+  pumpkin.rect(22.4, 38.8, 2.2, 2.0, ORG);
+  fg.blit(pumpkin);
+
+  // Two cute snowy white Husky paws gripping the jack-o'-lantern rim!
+  const paws = new PixelCanvas();
+  paws.ellipse(15.0, 25.8, 3.0, 2.1, WHT);
+  paws.ellipse(32.0, 25.8, 3.0, 2.1, WHT);
+  paws.addOuterOutline(INK);
+  paws.line(14.0, 26.4, 14.0, 27.4, INK);
+  paws.line(16.0, 26.4, 16.0, 27.4, INK);
+  paws.line(31.0, 26.4, 31.0, 27.4, INK);
+  paws.line(33.0, 26.4, 33.0, 27.4, INK);
+  fg.blit(paws);
+
   bg.blit(fg);
   return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
 }

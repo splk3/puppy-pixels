@@ -23,7 +23,9 @@ export type StarterSeries =
   | 'costume'
   | 'playful'
   | 'sleepy'
-  | 'ice-cream';
+  | 'ice-cream'
+  | 'flower'
+  | 'halloween';
 
 export interface SeriesDefinition {
   id: StarterSeries;
@@ -95,7 +97,21 @@ export type StarterId =
   | 'popsicle-shiba'
   | 'split-dachshund'
   | 'sandwich-pug'
-  | 'mintchip-frenchie';
+  | 'mintchip-frenchie'
+  // Flower Puppies
+  | 'daisy-corgi'
+  | 'sunflower-golden'
+  | 'tulip-poodle'
+  | 'sakura-shiba'
+  | 'rose-frenchie'
+  | 'lavender-beagle'
+  // Halloween Puppies
+  | 'vampire-corgi'
+  | 'ghost-poodle'
+  | 'witch-frenchie'
+  | 'mummy-pug'
+  | 'skeleton-dalmatian'
+  | 'jackolantern-husky';
 
 export type PuppyStatus =
   | 'QUEUED'
