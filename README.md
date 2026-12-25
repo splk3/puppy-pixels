@@ -30,7 +30,9 @@ Tap queued puppies to send them into the 4 active slots. Each active puppy exten
 puppy-pixels/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                  # Unit tests, tsc & build on non-main pushes
+│       ├── ci.yml                  # Unit tests, build & browser tests on non-main pushes
+│       ├── pages.yml               # Build & publish GitHub Pages on main pushes
+│       └── super-linter.yml        # Repository lint checks on pushes and PRs
 ├── index.html                      # Mobile-first shell, HUD & native <dialog> modals
 ├── capacitor.config.ts             # Capacitor Android configuration (webDir: 'dist')
 ├── vite.config.ts                  # Vite config with base: './' and Tailwind v4 plugin
@@ -81,6 +83,7 @@ npm run dev
 | :--- | :--- |
 | `npm run dev` | Start the Vite development server |
 | `npm test` | Run all Vitest unit tests (`vitest run`) |
+| `npm run test:e2e` | Type-check browser test tooling and test an existing production build with Chromium/WebKit |
 | `npm run build` | Type-check (`tsc --noEmit`) and build production bundle to `dist/` |
 | `npm run preview` | Serve the built `dist/` bundle locally |
 | `npm run cap:sync` | Build `dist/` and sync assets into native Capacitor projects |
@@ -99,6 +102,31 @@ npm run dev
 2. Runs `npm ci`.
 3. Runs `npm test` (Vitest unit test suite).
 4. Runs `npm run build` (`tsc --noEmit && vite build`).
+5. Installs Chromium/WebKit and runs `npm run test:e2e` against the production bundle at `/puppy-pixels/`.
+
+Browser coverage includes starter gameplay, PNG/JPEG/WebP uploads, invalid files, drag-and-drop, real win/stalemate transitions, replay/retry, and mobile touch/dialog behavior at portrait and landscape sizes. Tests use generated images and deterministic randomness without production debug hooks.
+
+To run the same checks locally:
+
+```bash
+npm ci
+npx playwright install --with-deps chromium webkit
+npm test
+npm run build
+npm run test:e2e
+```
+
+Playwright starts and stops a local static server automatically. Rebuild before browser testing after changing the game. The server deliberately serves only `/puppy-pixels/` and returns 404 for missing assets.
+
+In PR review, inspect the **CI / Test and Build** check for the pushed head commit. Download the **browser-test-report** artifact from its Actions run and open `playwright-report/index.html` for results; failing tests include screenshots and traces. Reports are retained for 14 days. Unit/browser tests are push-triggered, not PR-triggered, so branches pushed only to a fork do not run this repository's CI. Super-Linter separately continues to run on pushes and PRs.
+
+## GitHub Pages
+
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) automatically publishes on pushes/merges to `main`. It installs dependencies, type-checks/builds, uploads `dist/` as a Pages artifact, and deploys through the `github-pages` environment. Unit/browser tests run on non-main pushes only and are not rerun during publishing.
+
+Enable **Settings > Pages > Build and deployment > Source > GitHub Actions** once. The expected site URL is **https://splk3.github.io/puppy-pixels/**; the deployment job also reports the published URL. If desired, configure a branch ruleset/protection rule to require the **Test and Build** check before merging into `main`. These settings are separate from workflow files.
+
+Vite's relative asset paths support the repository subpath without changing Capacitor packaging. No generated bundle or `gh-pages` branch is committed.
 
 ## Android Packaging (Capacitor)
 
@@ -113,9 +141,9 @@ npx cap open android
 ## Remaining Items & Next Steps
 
 ### Testing & QA Coverage
-- [ ] Add automated end-to-end tests (e.g., Playwright) covering custom PNG/JPG/WebP upload selection, drag-and-drop, and full board play-throughs.
-- [ ] Explicitly exercise and assert both **Win** (100% cleared) and **Game Over** (`0.8s` stalemate timeout + Retry Same Puzzle) modal flows in browser automation.
-- [ ] Verify touch responsiveness and layout across additional small/large phone widths (`320×568`, `360×640`, `412×915`) and landscape orientation handling.
+- [x] Add Chromium/WebKit browser tests covering PNG/JPG/WebP upload selection, drag-and-drop, and deterministic gameplay.
+- [x] Exercise **Win** (100% cleared) and **Game Over** (stalemate timeout + Retry Same Puzzle) modal flows through real gameplay.
+- [x] Verify touch gameplay and dialogs at `320×568`, `360×640`, `412×915`, and landscape viewports.
 
 ### Capacitor Android & Native Polish
 - [ ] Generate and commit the Android platform scaffold (`npx cap add android`) when ready for native builds.
@@ -131,5 +159,5 @@ npx cap open android
 - [ ] Explore optional casual mode features (e.g., "shoo" a stuck active puppy back to the deck or a limited undo).
 
 ### CI / CD & Distribution
-- [ ] Add pull request checks and a `main` branch deployment workflow (e.g., GitHub Pages, Cloudflare Pages, or Vercel for web preview).
+- [x] Add non-main push checks for PR review and automatic `main` branch GitHub Pages publishing.
 - [ ] Configure signed Android release builds (Gradle keystore via GitHub Secrets) for Play Store or sideload distribution.

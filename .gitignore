@@ -4,3 +4,5 @@ dist/
 android/
 ios/
 *.local
+playwright-report/
+test-results/

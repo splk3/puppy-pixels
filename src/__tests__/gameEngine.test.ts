@@ -245,6 +245,8 @@ describe('6-slot floating perimeter GameEngine', () => {
       'wizard-dachshund',
       'santa-corgi',
       'ramen-corgi',
+      'moon-husky',
+      'cone-corgi',
     ];
 
     for (const id of starterIds) {

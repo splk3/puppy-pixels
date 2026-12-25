@@ -1,4 +1,5 @@
 import type { GameEngine } from '../engine/gameEngine';
+import type { PwaInstallController } from '../pwa';
 import {
   getNextStarterAfterWin,
   getSeriesProgress,
@@ -17,11 +18,12 @@ import {
 import type { CanvasRenderer } from '../renderer/canvasRenderer';
 import { hitTestQueueSlot } from '../renderer/layout';
 import type { SoundEngine } from '../renderer/soundEngine';
-import type {
-  GameStats,
-  LevelData,
-  StarterId,
-  StarterSeries,
+import {
+  MAX_PALETTE_COLORS,
+  type GameStats,
+  type LevelData,
+  type StarterId,
+  type StarterSeries,
 } from '../types';
 
 function mustGet<T extends HTMLElement>(id: string): T {
@@ -37,6 +39,7 @@ export class HudController {
   private readonly renderer: CanvasRenderer;
   private readonly sound: SoundEngine;
   private readonly canvas: HTMLCanvasElement;
+  private readonly pwaInstall: PwaInstallController;
   private readonly starterCache = new Map<StarterId, LevelData>();
   private completedStarters: Set<StarterId> = loadCompletedStarters();
   private selectedSeries: StarterSeries = 'series-1';
@@ -52,6 +55,8 @@ export class HudController {
   private readonly btnUploadHud = mustGet<HTMLButtonElement>('btn-upload-hud');
   private readonly btnUploadMenu = mustGet<HTMLButtonElement>('btn-upload-menu');
   private readonly btnResumeMenu = mustGet<HTMLButtonElement>('btn-resume-menu');
+  private readonly btnInstallPwa = mustGet<HTMLButtonElement>('btn-install-pwa');
+  private readonly iosInstallHint = mustGet<HTMLElement>('ios-install-hint');
   private readonly btnMute = mustGet<HTMLButtonElement>('btn-mute');
   private readonly fileInput = mustGet<HTMLInputElement>('file-input');
   private readonly seriesTabs = mustGet<HTMLElement>('series-tabs');
@@ -82,17 +87,40 @@ export class HudController {
     renderer: CanvasRenderer,
     sound: SoundEngine,
     canvas: HTMLCanvasElement,
+    pwaInstall: PwaInstallController,
   ) {
     this.engine = engine;
     this.renderer = renderer;
     this.sound = sound;
     this.canvas = canvas;
+    this.pwaInstall = pwaInstall;
 
     this.renderStarterNav();
     this.renderSeriesTabs();
     this.buildStarterCards();
     this.bindEvents();
+    this.bindPwaInstall();
     this.syncDialogs('MENU');
+  }
+
+  private bindPwaInstall(): void {
+    this.pwaInstall.subscribe((state) => {
+      const showPromptBtn = state === 'prompt-available';
+      this.btnInstallPwa.classList.toggle('hidden', !showPromptBtn);
+      this.btnInstallPwa.classList.toggle('flex', showPromptBtn);
+
+      const showIosHint = state === 'ios-instructions';
+      this.iosInstallHint.classList.toggle('hidden', !showIosHint);
+    });
+
+    this.btnInstallPwa.addEventListener('click', () => {
+      this.sound.unlock();
+      void this.pwaInstall.triggerInstall().then((outcome) => {
+        if (outcome === 'accepted') {
+          this.showToast('Installing Puppy Pixels…');
+        }
+      });
+    });
   }
 
   private getStarterLevel(id: StarterId): LevelData {
@@ -234,12 +262,12 @@ export class HudController {
 
       const swatches = document.createElement('div');
       swatches.className = isDone
-        ? 'flex items-center justify-center gap-0.5 opacity-75 sm:gap-1'
-        : 'flex items-center justify-center gap-0.5 sm:gap-1';
-      for (const pal of level.palette.slice(0, 6)) {
+        ? 'flex flex-wrap items-center justify-center gap-0.5 opacity-75'
+        : 'flex flex-wrap items-center justify-center gap-0.5';
+      for (const pal of level.palette.slice(0, MAX_PALETTE_COLORS)) {
         const dot = document.createElement('span');
         dot.className =
-          'h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full border border-white/30';
+          'h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full border border-white/30';
         dot.style.backgroundColor = pal.hex;
         swatches.appendChild(dot);
       }

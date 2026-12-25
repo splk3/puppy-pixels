@@ -9,8 +9,11 @@ import {
   renderStarterArt,
 } from '../pipeline/starterArt';
 import {
+  ACTIVE_SLOT_COUNT,
   GRID_SIZE,
+  MAX_PALETTE_COLORS,
   MIN_COLOR_CLUSTER_PIXELS,
+  MIN_DISTINCT_COLOR_DISTANCE,
   QUEUE_SLOT_COUNT,
 } from '../types';
 
@@ -22,8 +25,14 @@ function makeSeededRng(seed: number): () => number {
   };
 }
 
-describe('starter pixel art collection (42 puppies across 7 series)', () => {
-  it('defines all 7 series with 6 puppies each (42 total)', () => {
+describe('starter pixel art collection (54 puppies across 9 series)', () => {
+  it('supports up to 8 distinct colors while keeping 6 active and 6 deploy slots', () => {
+    expect(MAX_PALETTE_COLORS).toBe(8);
+    expect(ACTIVE_SLOT_COUNT).toBe(6);
+    expect(QUEUE_SLOT_COUNT).toBe(6);
+  });
+
+  it('defines all 9 series with 6 puppies each (54 total)', () => {
     expect(SERIES_DEFINITIONS.map((s) => s.id)).toEqual([
       'series-1',
       'series-2',
@@ -32,8 +41,10 @@ describe('starter pixel art collection (42 puppies across 7 series)', () => {
       'food',
       'costume',
       'playful',
+      'sleepy',
+      'ice-cream',
     ]);
-    expect(STARTER_DEFINITIONS).toHaveLength(42);
+    expect(STARTER_DEFINITIONS).toHaveLength(54);
     for (const series of SERIES_DEFINITIONS) {
       expect(
         STARTER_DEFINITIONS.filter((d) => d.series === series.id),
@@ -43,13 +54,14 @@ describe('starter pixel art collection (42 puppies across 7 series)', () => {
   });
 
   for (const def of STARTER_DEFINITIONS) {
-    it(`renders ${def.id} (${def.series}) as a crisp 48x48 6-color solvable puzzle`, () => {
+    it(`renders ${def.id} (${def.series}) as a crisp 48x48 7-8 color solvable puzzle`, () => {
       const art = renderStarterArt(def.id);
 
       expect(art.width).toBe(GRID_SIZE);
       expect(art.height).toBe(GRID_SIZE);
       expect(art.rgba).toHaveLength(GRID_SIZE * GRID_SIZE * 4);
-      expect(art.palette).toHaveLength(6);
+      expect(art.palette.length).toBeGreaterThanOrEqual(7);
+      expect(art.palette.length).toBeLessThanOrEqual(MAX_PALETTE_COLORS);
 
       // Pairwise RGB color distinctness check (>= 60 Euclidean distance)
       for (let i = 0; i < art.palette.length; i++) {
@@ -57,7 +69,9 @@ describe('starter pixel art collection (42 puppies across 7 series)', () => {
           const a = art.palette[i];
           const b = art.palette[j];
           const dist = Math.sqrt(colorDistanceSq(a.r, a.g, a.b, b.r, b.g, b.b));
-          expect(dist, `${def.id} colors ${i} vs ${j}`).toBeGreaterThanOrEqual(60);
+          expect(dist, `${def.id} colors ${i} vs ${j}`).toBeGreaterThanOrEqual(
+            Math.max(60, MIN_DISTINCT_COLOR_DISTANCE),
+          );
         }
       }
 
@@ -69,10 +83,10 @@ describe('starter pixel art collection (42 puppies across 7 series)', () => {
         MIN_COLOR_CLUSTER_PIXELS,
       );
 
-      expect(quantized.palette).toHaveLength(6);
+      expect(quantized.palette).toHaveLength(art.palette.length);
       expect(quantized.totalActivePixels).toBe(GRID_SIZE * GRID_SIZE);
 
-      // Contiguous IDs 0..5, descending pixel count, and healthy >= 30 px coverage per color
+      // Contiguous IDs 0..(k-1), descending pixel count, and healthy >= 30 px coverage per color
       for (let i = 0; i < quantized.palette.length; i++) {
         const pal = quantized.palette[i];
         expect(pal.id).toBe(i);

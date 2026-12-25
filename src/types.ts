@@ -1,7 +1,8 @@
 export const GRID_SIZE = 48;
 export const ACTIVE_SLOT_COUNT = 6;
 export const QUEUE_SLOT_COUNT = 6;
-export const MAX_PALETTE_COLORS = 6;
+export const MAX_PALETTE_COLORS = 8;
+export const MIN_DISTINCT_COLOR_DISTANCE = 58;
 export const MIN_PUPPY_CAPACITY = 15;
 export const MAX_PUPPY_CAPACITY = 25;
 export const MIN_COLOR_CLUSTER_PIXELS = 15;
@@ -20,7 +21,9 @@ export type StarterSeries =
   | 'christmas'
   | 'food'
   | 'costume'
-  | 'playful';
+  | 'playful'
+  | 'sleepy'
+  | 'ice-cream';
 
 export interface SeriesDefinition {
   id: StarterSeries;
@@ -78,7 +81,21 @@ export type StarterId =
   | 'leaf-beagle'
   | 'bubble-poodle'
   | 'yarn-frenchie'
-  | 'snow-samoyed';
+  | 'snow-samoyed'
+  // Sleepy Puppies
+  | 'nap-corgi'
+  | 'blanket-poodle'
+  | 'yawn-pug'
+  | 'moon-husky'
+  | 'basket-beagle'
+  | 'teddy-shiba'
+  // Ice Cream Puppies
+  | 'cone-corgi'
+  | 'swirl-poodle'
+  | 'popsicle-shiba'
+  | 'split-dachshund'
+  | 'sandwich-pug'
+  | 'mintchip-frenchie';
 
 export type PuppyStatus =
   | 'QUEUED'

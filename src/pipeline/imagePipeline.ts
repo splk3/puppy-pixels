@@ -3,6 +3,7 @@ import {
   GRID_SIZE,
   MAX_PALETTE_COLORS,
   MIN_COLOR_CLUSTER_PIXELS,
+  MIN_DISTINCT_COLOR_DISTANCE,
   type LevelData,
   type StarterId,
 } from '../types';
@@ -17,7 +18,8 @@ const ALLOWED_IMAGE_TYPES = new Set([
   'image/webp',
 ]);
 
-const DEDUPE_MIN_DIST_SQ = 24 * 24;
+const DEDUPE_MIN_DIST_SQ =
+  MIN_DISTINCT_COLOR_DISTANCE * MIN_DISTINCT_COLOR_DISTANCE;
 
 function deduplicatePalette(colors: RawRgb[], maxCount: number): RawRgb[] {
   const unique: RawRgb[] = [];
@@ -82,7 +84,7 @@ function extractPaletteWithColorThief(
 ): RawRgb[] {
   try {
     const extracted = getPaletteSync(sourceCanvas, {
-      colorCount: MAX_PALETTE_COLORS,
+      colorCount: MAX_PALETTE_COLORS + 4,
       quality: 2,
       ignoreWhite: false,
       alphaThreshold: 128,
