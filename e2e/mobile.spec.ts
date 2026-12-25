@@ -1,4 +1,30 @@
 import { expect, tapQueue, test, upload } from './helpers';
+import { computePlayfieldLayout } from '../src/renderer/layout';
+
+test('allows zoom outside the canvas while preserving touch controls', async ({ healthyPage: page }) => {
+  const viewport = await page.locator('meta[name="viewport"]').getAttribute('content');
+  expect(viewport).not.toMatch(/maximum-scale|user-scalable\s*=\s*no/i);
+
+  const touchActions = await page.evaluate(() => {
+    const action = (selector: string) => getComputedStyle(document.querySelector(selector)!).touchAction;
+    return {
+      html: action('html'),
+      body: action('body'),
+      playfield: action('#playfield'),
+      canvas: action('#game-canvas'),
+      navigation: action('#starter-nav'),
+      dialog: action('#menu-dialog'),
+    };
+  });
+  expect(touchActions.html).toBe('auto');
+  expect(touchActions.body).toBe('auto');
+  expect(touchActions.playfield).toBe('auto');
+  expect(touchActions.canvas).toBe('none');
+  expect(touchActions.navigation).toContain('pan-x');
+  expect(touchActions.navigation).toContain('pinch-zoom');
+  expect(touchActions.dialog).toContain('pan-y');
+  expect(touchActions.dialog).toContain('pinch-zoom');
+});
 
 for (const viewport of [
   { width: 320, height: 568 },
@@ -43,3 +69,20 @@ for (const viewport of [
     await expect(page.locator('#menu-dialog')).not.toBeVisible();
   });
 }
+
+test('maps queue taps to the rendered canvas on a short viewport', async ({ healthyPage: page }) => {
+  await page.setViewportSize({ width: 915, height: 320 });
+  await upload(page);
+  const canvas = page.locator('#game-canvas');
+  const box = await canvas.boundingBox();
+  expect(box).not.toBeNull();
+  const layout = computePlayfieldLayout(Math.round(box!.width), Math.round(box!.height));
+  expect(layout.canvasHeight).toBeGreaterThan(box!.height);
+  const slot = layout.queueSlots[0];
+  await page.touchscreen.tap(
+    box!.x + (slot.centerX / layout.canvasWidth) * box!.width,
+    box!.y + (slot.centerY / layout.canvasHeight) * box!.height,
+  );
+  await expect(page.locator('#win-dialog')).toBeVisible();
+  await expect(page.locator('#hud-pixels')).toHaveText('0');
+});

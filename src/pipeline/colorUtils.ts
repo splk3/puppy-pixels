@@ -39,7 +39,7 @@ export function relativeLuminance(r: number, g: number, b: number): number {
 
 export function getContrastTextColor(r: number, g: number, b: number): string {
   const lum = relativeLuminance(r, g, b);
-  return lum > 0.34 ? '#1e1b4b' : '#ffffff';
+  return (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#000000' : '#ffffff';
 }
 
 export function colorDistanceSq(

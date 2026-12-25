@@ -1,5 +1,7 @@
 const CACHE_NAME = 'puppy-pixels-v1';
 
+const BUILD_ASSETS = /* BUILD_ASSETS */ [];
+
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
@@ -8,6 +10,7 @@ const APP_SHELL_ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
+  ...BUILD_ASSETS,
 ];
 
 self.addEventListener('install', (event) => {
@@ -48,37 +51,49 @@ self.addEventListener('fetch', (event) => {
   // Network-first for HTML navigations so online users always get fresh builds,
   // with offline fallback to cached app shell.
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            void caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+    const networkFetch = fetch(request).then((response) => ({
+      response,
+      copy: response.ok ? response.clone() : null,
+    }));
+    event.waitUntil(
+      networkFetch
+        .then(async ({ copy }) => {
+          if (copy) {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put('./index.html', copy);
           }
-          return response;
         })
-        .catch(async () => {
-          const cache = await caches.open(CACHE_NAME);
-          return (await cache.match('./index.html')) || (await cache.match('./'));
-        }),
+        .catch(() => {}),
+    );
+    event.respondWith(
+      networkFetch.then(({ response }) => response).catch(async () => {
+        const cache = await caches.open(CACHE_NAME);
+        return (await cache.match('./index.html')) || (await cache.match('./'));
+      }),
     );
     return;
   }
 
   // Stale-while-revalidate for same-origin static assets (JS, CSS, icons, manifest)
+  const cachePromise = caches.open(CACHE_NAME);
+  const networkFetch = cachePromise.then(() => fetch(request)).then((response) => ({
+    response,
+    copy: response.ok && response.type === 'basic' ? response.clone() : null,
+  }));
+  const networkResult = networkFetch.then(({ response }) => response).catch(() => undefined);
+  event.waitUntil(
+    Promise.all([cachePromise, networkFetch])
+      .then(async ([cache, { copy }]) => {
+        if (copy) {
+          await cache.put(request, copy);
+        }
+      })
+      .catch(() => {}),
+  );
   event.respondWith(
-    caches.open(CACHE_NAME).then(async (cache) => {
+    cachePromise.then(async (cache) => {
       const cached = await cache.match(request);
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response.ok && response.type === 'basic') {
-            void cache.put(request, response.clone());
-          }
-          return response;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
+      return cached || networkResult;
     }),
   );
 });

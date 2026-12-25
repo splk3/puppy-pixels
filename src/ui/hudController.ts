@@ -46,6 +46,8 @@ export class HudController {
   private prevGameState: GameStats['state'] = 'MENU';
   private lastStarterId: StarterId = 'sunny-corgi';
   private toastTimer: number | null = null;
+  private activeToast: HTMLElement | null = null;
+  private selectionGeneration = 0;
   private dragDepth = 0;
 
   private readonly hudPixels = mustGet<HTMLElement>('hud-pixels');
@@ -64,6 +66,7 @@ export class HudController {
   private readonly starterGrid = mustGet<HTMLElement>('starter-grid');
   private readonly dropOverlay = mustGet<HTMLElement>('drop-overlay');
   private readonly toast = mustGet<HTMLElement>('toast');
+  private readonly dialogToast = mustGet<HTMLElement>('dialog-toast');
 
   private readonly menuDialog = mustGet<HTMLDialogElement>('menu-dialog');
   private readonly winDialog = mustGet<HTMLDialogElement>('win-dialog');
@@ -282,15 +285,53 @@ export class HudController {
   }
 
   private showToast(message: string): void {
-    this.toast.textContent = message;
-    this.toast.style.opacity = '1';
+    const toast = this.getOpenDialog() ? this.dialogToast : this.toast;
+    if (this.activeToast && this.activeToast !== toast) {
+      this.activeToast.style.opacity = '0';
+      this.activeToast.textContent = '';
+    }
+    toast.textContent = message;
+    toast.style.opacity = '1';
+    this.activeToast = toast;
+    this.syncToastLocation();
     if (this.toastTimer !== null) {
       window.clearTimeout(this.toastTimer);
     }
     this.toastTimer = window.setTimeout(() => {
-      this.toast.style.opacity = '0';
+      if (this.activeToast) {
+        this.activeToast.style.opacity = '0';
+        this.activeToast.textContent = '';
+      }
+      this.activeToast = null;
       this.toastTimer = null;
     }, 2800);
+  }
+
+  private getOpenDialog(): HTMLDialogElement | null {
+    return (
+      [this.menuDialog, this.winDialog, this.gameOverDialog].find(
+        (dialog) => dialog.open,
+      ) ?? null
+    );
+  }
+
+  private syncToastLocation(): void {
+    const openDialog = this.getOpenDialog();
+    if (openDialog) {
+      const dialogContent = openDialog.firstElementChild;
+      if (dialogContent && !dialogContent.contains(this.dialogToast)) {
+        dialogContent.prepend(this.dialogToast);
+      }
+    }
+
+    const nextToast = openDialog ? this.dialogToast : this.toast;
+    if (this.activeToast && this.activeToast !== nextToast) {
+      nextToast.textContent = this.activeToast.textContent;
+      nextToast.style.opacity = this.activeToast.style.opacity;
+      this.activeToast.textContent = '';
+      this.activeToast.style.opacity = '0';
+      this.activeToast = nextToast;
+    }
   }
 
   private closeDialogIfOpen(dialog: HTMLDialogElement): void {
@@ -345,6 +386,8 @@ export class HudController {
       this.closeDialogIfOpen(this.winDialog);
       this.closeDialogIfOpen(this.gameOverDialog);
     }
+
+    this.syncToastLocation();
   }
 
   private highlightActiveStarterButton(): void {
@@ -386,6 +429,7 @@ export class HudController {
   }
 
   loadStarter(id: StarterId): void {
+    this.selectionGeneration++;
     const def =
       STARTER_DEFINITIONS.find((d) => d.id === id) ?? STARTER_DEFINITIONS[0];
     this.lastStarterId = def.id;
@@ -409,15 +453,22 @@ export class HudController {
   }
 
   private async handleUploadedFile(file: File): Promise<void> {
+    const generation = ++this.selectionGeneration;
     try {
       this.sound.unlock();
       this.showToast('Converting photo to 48×48 puppies…');
       const level = await buildUploadedImageLevel(file);
+      if (generation !== this.selectionGeneration) {
+        return;
+      }
       this.engine.loadLevel(level);
       this.showToast(
         `${level.name}: ${level.palette.length} colors, ${level.totalActivePixels} px!`,
       );
     } catch (err) {
+      if (generation !== this.selectionGeneration) {
+        return;
+      }
       const message =
         err instanceof Error ? err.message : 'Could not load that image.';
       this.showToast(message);
@@ -517,8 +568,12 @@ export class HudController {
     const toLocalCoords = (e: PointerEvent) => {
       const rect = this.canvas.getBoundingClientRect();
       return {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
+        x:
+          ((e.clientX - rect.left) / rect.width) *
+          this.renderer.layout.canvasWidth,
+        y:
+          ((e.clientY - rect.top) / rect.height) *
+          this.renderer.layout.canvasHeight,
       };
     };
 
