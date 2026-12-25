@@ -1,13 +1,28 @@
 import type { GameEngine } from '../engine/gameEngine';
 import {
+  getNextStarterAfterWin,
+  getSeriesProgress,
+  getStartersBySeries,
+  loadCompletedStarters,
+  saveCompletedStarters,
+} from '../engine/progression';
+import {
   buildStarterLevel,
   buildUploadedImageLevel,
 } from '../pipeline/imagePipeline';
-import { STARTER_DEFINITIONS } from '../pipeline/starterArt';
+import {
+  SERIES_DEFINITIONS,
+  STARTER_DEFINITIONS,
+} from '../pipeline/starterArt';
 import type { CanvasRenderer } from '../renderer/canvasRenderer';
 import { hitTestQueueSlot } from '../renderer/layout';
 import type { SoundEngine } from '../renderer/soundEngine';
-import type { GameStats, LevelData, StarterId } from '../types';
+import type {
+  GameStats,
+  LevelData,
+  StarterId,
+  StarterSeries,
+} from '../types';
 
 function mustGet<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -23,18 +38,24 @@ export class HudController {
   private readonly sound: SoundEngine;
   private readonly canvas: HTMLCanvasElement;
   private readonly starterCache = new Map<StarterId, LevelData>();
+  private completedStarters: Set<StarterId> = loadCompletedStarters();
+  private selectedSeries: StarterSeries = 'series-1';
+  private prevGameState: GameStats['state'] = 'MENU';
   private lastStarterId: StarterId = 'sunny-corgi';
   private toastTimer: number | null = null;
   private dragDepth = 0;
 
   private readonly hudPixels = mustGet<HTMLElement>('hud-pixels');
   private readonly hudDeck = mustGet<HTMLElement>('hud-deck');
+  private readonly starterNav = mustGet<HTMLElement>('starter-nav');
   private readonly btnMenu = mustGet<HTMLButtonElement>('btn-menu');
   private readonly btnUploadHud = mustGet<HTMLButtonElement>('btn-upload-hud');
   private readonly btnUploadMenu = mustGet<HTMLButtonElement>('btn-upload-menu');
   private readonly btnResumeMenu = mustGet<HTMLButtonElement>('btn-resume-menu');
   private readonly btnMute = mustGet<HTMLButtonElement>('btn-mute');
   private readonly fileInput = mustGet<HTMLInputElement>('file-input');
+  private readonly seriesTabs = mustGet<HTMLElement>('series-tabs');
+  private readonly seriesHeading = mustGet<HTMLElement>('series-heading');
   private readonly starterGrid = mustGet<HTMLElement>('starter-grid');
   private readonly dropOverlay = mustGet<HTMLElement>('drop-overlay');
   private readonly toast = mustGet<HTMLElement>('toast');
@@ -67,6 +88,8 @@ export class HudController {
     this.sound = sound;
     this.canvas = canvas;
 
+    this.renderStarterNav();
+    this.renderSeriesTabs();
     this.buildStarterCards();
     this.bindEvents();
     this.syncDialogs('MENU');
@@ -81,36 +104,147 @@ export class HudController {
     return level;
   }
 
+  private renderStarterNav(): void {
+    this.starterNav.innerHTML = '';
+    const activeSeries =
+      SERIES_DEFINITIONS.find((s) => s.id === this.selectedSeries) ??
+      SERIES_DEFINITIONS[0];
+
+    // Compact series badge pill (opens menu to switch series)
+    const seriesBtn = document.createElement('button');
+    seriesBtn.type = 'button';
+    seriesBtn.textContent = `${activeSeries.emoji} ${activeSeries.shortLabel}`;
+    seriesBtn.title = `Switch series (current: ${activeSeries.label})`;
+    seriesBtn.className =
+      'h-9 shrink-0 rounded-xl border border-amber-300/45 bg-gradient-to-r from-amber-400/25 to-pink-400/25 px-2 text-[11px] font-black text-amber-100 transition active:scale-95';
+    seriesBtn.addEventListener('click', () => {
+      this.sound.unlock();
+      this.engine.openMenu();
+    });
+    this.starterNav.appendChild(seriesBtn);
+
+    // Quick-switch pills for the 6 puppies in the active series
+    const defs = getStartersBySeries(this.selectedSeries);
+    for (const def of defs) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.starterBtn = def.id;
+      const done = this.completedStarters.has(def.id);
+      btn.textContent = done ? `${def.shortLabel} ✓` : def.shortLabel;
+      btn.title = done ? `${def.name} (Solved!)` : `${def.name} — ${def.subtitle}`;
+      btn.className = done
+        ? 'h-9 shrink-0 rounded-xl border bg-slate-900/60 px-1.5 sm:px-2 text-[11px] sm:text-xs font-extrabold text-indigo-100 opacity-75 transition hover:opacity-100 active:scale-95'
+        : 'h-9 shrink-0 rounded-xl border bg-slate-900/75 px-1.5 sm:px-2 text-[11px] sm:text-xs font-extrabold text-white transition active:scale-95';
+      btn.style.borderColor = `${def.accentHex}88`;
+      btn.addEventListener('click', () => {
+        this.sound.unlock();
+        this.loadStarter(def.id);
+      });
+      this.starterNav.appendChild(btn);
+    }
+
+    this.highlightActiveStarterButton();
+  }
+
+  private renderSeriesTabs(): void {
+    this.seriesTabs.innerHTML = '';
+
+    for (const s of SERIES_DEFINITIONS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      const isSelected = s.id === this.selectedSeries;
+      btn.setAttribute('aria-selected', String(isSelected));
+      const progress = getSeriesProgress(s.id, this.completedStarters);
+      const allSolved = progress.total > 0 && progress.completed === progress.total;
+      btn.textContent = allSolved
+        ? `${s.emoji} ${s.shortLabel} ✓`
+        : `${s.emoji} ${s.shortLabel}`;
+      btn.title = `${s.label} (${progress.completed}/${progress.total} solved)`;
+      btn.className = isSelected
+        ? 'rounded-xl bg-gradient-to-r from-amber-400/95 to-pink-400/95 px-2.5 py-1.5 text-[11px] font-black text-indigo-950 shadow-sm transition active:scale-95'
+        : 'rounded-xl bg-indigo-950/60 px-2.5 py-1.5 text-[11px] font-bold text-indigo-200/85 transition hover:bg-indigo-800/60 hover:text-white active:scale-95';
+      btn.addEventListener('click', () => {
+        this.sound.unlock();
+        this.selectedSeries = s.id;
+        this.renderSeriesTabs();
+        this.renderStarterNav();
+        this.buildStarterCards();
+      });
+      this.seriesTabs.appendChild(btn);
+    }
+
+    const activeDef =
+      SERIES_DEFINITIONS.find((s) => s.id === this.selectedSeries) ??
+      SERIES_DEFINITIONS[0];
+    const activeProgress = getSeriesProgress(activeDef.id, this.completedStarters);
+    this.seriesHeading.textContent =
+      activeProgress.completed > 0
+        ? `${activeDef.emoji} ${activeDef.label} · ${activeProgress.completed}/${activeProgress.total} solved`
+        : `${activeDef.emoji} ${activeDef.label}`;
+  }
+
   private buildStarterCards(): void {
     this.starterGrid.innerHTML = '';
-    for (const def of STARTER_DEFINITIONS) {
+    const defs = getStartersBySeries(this.selectedSeries);
+
+    for (const def of defs) {
       const level = this.getStarterLevel(def.id);
+      const isDone = this.completedStarters.has(def.id);
 
       const card = document.createElement('button');
       card.type = 'button';
-      card.className =
-        'group flex flex-col items-center gap-1.5 rounded-2xl border border-indigo-300/25 bg-slate-950/65 p-2 text-center transition hover:border-amber-300/70 hover:bg-indigo-900/60 active:scale-95';
+      card.dataset.solved = String(isDone);
+      card.setAttribute('aria-label', isDone ? `${def.name} — Solved` : def.name);
+      card.title = isDone
+        ? `${def.name} (Solved!) — tap to replay`
+        : `${def.name} — ${def.subtitle}`;
+      card.className = isDone
+        ? 'group relative flex flex-col items-center gap-1.5 rounded-2xl border border-emerald-400/55 bg-emerald-950/25 p-2 text-center opacity-80 transition hover:border-amber-300/80 hover:bg-indigo-900/60 hover:opacity-100 active:scale-95'
+        : 'group relative flex flex-col items-center gap-1.5 rounded-2xl border border-indigo-300/25 bg-slate-950/65 p-2 text-center transition hover:border-amber-300/70 hover:bg-indigo-900/60 active:scale-95';
+
+      const thumbWrap = document.createElement('div');
+      thumbWrap.className =
+        'relative aspect-square w-full overflow-hidden rounded-xl border border-white/15';
 
       const img = document.createElement('img');
       img.src = level.sourcePreviewUrl;
       img.alt = def.name;
-      img.className =
-        'aspect-square w-full rounded-xl border border-white/15 object-contain [image-rendering:pixelated]';
+      img.className = isDone
+        ? 'h-full w-full object-contain brightness-70 saturate-75 transition group-hover:brightness-90 group-hover:saturate-100 [image-rendering:pixelated]'
+        : 'h-full w-full object-contain [image-rendering:pixelated]';
+      thumbWrap.appendChild(img);
+
+      if (isDone) {
+        const checkBadge = document.createElement('span');
+        checkBadge.title = 'Solved!';
+        checkBadge.setAttribute('aria-hidden', 'true');
+        checkBadge.className =
+          'absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-white shadow-md ring-2 ring-slate-950/75';
+        checkBadge.innerHTML =
+          '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
+        thumbWrap.appendChild(checkBadge);
+      }
 
       const nameEl = document.createElement('span');
       nameEl.textContent = def.shortLabel;
-      nameEl.className = 'text-xs font-black text-white';
+      nameEl.className = isDone
+        ? 'text-xs font-black text-indigo-200/85'
+        : 'text-xs font-black text-white';
 
       const swatches = document.createElement('div');
-      swatches.className = 'flex items-center justify-center gap-1';
+      swatches.className = isDone
+        ? 'flex items-center justify-center gap-0.5 opacity-75 sm:gap-1'
+        : 'flex items-center justify-center gap-0.5 sm:gap-1';
       for (const pal of level.palette.slice(0, 6)) {
         const dot = document.createElement('span');
-        dot.className = 'h-2.5 w-2.5 rounded-full border border-white/30';
+        dot.className =
+          'h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full border border-white/30';
         dot.style.backgroundColor = pal.hex;
         swatches.appendChild(dot);
       }
 
-      card.append(img, nameEl, swatches);
+      card.append(thumbWrap, nameEl, swatches);
       card.addEventListener('click', () => {
         this.sound.unlock();
         this.loadStarter(def.id);
@@ -128,7 +262,7 @@ export class HudController {
     this.toastTimer = window.setTimeout(() => {
       this.toast.style.opacity = '0';
       this.toastTimer = null;
-    }, 2600);
+    }, 2800);
   }
 
   private closeDialogIfOpen(dialog: HTMLDialogElement): void {
@@ -150,15 +284,22 @@ export class HudController {
     if (state === 'MENU') {
       this.closeDialogIfOpen(this.winDialog);
       this.closeDialogIfOpen(this.gameOverDialog);
+      this.renderSeriesTabs();
+      this.buildStarterCards();
       this.openDialogIfClosed(this.menuDialog);
     } else if (state === 'WIN') {
       this.closeDialogIfOpen(this.menuDialog);
       this.closeDialogIfOpen(this.gameOverDialog);
       const stats = this.engine.getStats();
-      this.winSubtitle.textContent = `${stats.levelName} is spotless!`;
       this.winPixels.textContent = String(stats.totalPixels);
       this.winPuppies.textContent = String(stats.puppiesDeployed);
       this.winTime.textContent = `${(stats.elapsedMs / 1000).toFixed(1)}s`;
+      this.winSubtitle.textContent = `${stats.levelName} is spotless!`;
+      const next = getNextStarterAfterWin(
+        this.lastStarterId,
+        this.completedStarters,
+      );
+      this.btnWinNext.textContent = `Next: ${next.name}`;
       this.openDialogIfClosed(this.winDialog);
     } else if (state === 'GAME_OVER') {
       this.closeDialogIfOpen(this.menuDialog);
@@ -180,30 +321,62 @@ export class HudController {
 
   private highlightActiveStarterButton(): void {
     const activeStarterId = this.engine.currentLevel?.starterId ?? null;
-    document.querySelectorAll<HTMLButtonElement>('[data-starter-btn]').forEach((btn) => {
-      const isActive = btn.dataset.starterBtn === activeStarterId;
-      btn.classList.toggle('ring-2', isActive);
-      btn.classList.toggle('ring-white/80', isActive);
-    });
+    this.starterNav
+      .querySelectorAll<HTMLButtonElement>('[data-starter-btn]')
+      .forEach((btn) => {
+        const isActive = btn.dataset.starterBtn === activeStarterId;
+        btn.classList.toggle('ring-2', isActive);
+        btn.classList.toggle('ring-white/80', isActive);
+        if (isActive) {
+          btn.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+        }
+      });
+  }
+
+  private recordStarterWin(starterId: StarterId): void {
+    this.completedStarters.add(starterId);
+    saveCompletedStarters(this.completedStarters);
+    this.renderStarterNav();
+    this.renderSeriesTabs();
+    this.buildStarterCards();
   }
 
   updateStats(stats: GameStats): void {
     this.hudPixels.textContent = String(stats.remainingPixels);
     this.hudDeck.textContent = String(stats.deckRemaining + stats.queueCount);
+
+    if (stats.state === 'WIN' && this.prevGameState !== 'WIN') {
+      const current = this.engine.currentLevel;
+      if (current?.kind === 'starter' && current.starterId) {
+        this.recordStarterWin(current.starterId);
+      }
+    }
+
+    this.prevGameState = stats.state;
     this.highlightActiveStarterButton();
     this.syncDialogs(stats.state);
   }
 
   loadStarter(id: StarterId): void {
-    this.lastStarterId = id;
-    const level = this.getStarterLevel(id);
+    const def =
+      STARTER_DEFINITIONS.find((d) => d.id === id) ?? STARTER_DEFINITIONS[0];
+    this.lastStarterId = def.id;
+    const seriesChanged = this.selectedSeries !== def.series;
+    this.selectedSeries = def.series;
+    if (seriesChanged) {
+      this.renderSeriesTabs();
+      this.renderStarterNav();
+    }
+    const level = this.getStarterLevel(def.id);
     this.engine.loadLevel(level);
     this.showToast(`${level.name} — tap puppies below!`);
   }
 
   private loadNextStarter(): void {
-    const idx = STARTER_DEFINITIONS.findIndex((d) => d.id === this.lastStarterId);
-    const nextDef = STARTER_DEFINITIONS[(idx + 1) % STARTER_DEFINITIONS.length];
+    const nextDef = getNextStarterAfterWin(
+      this.lastStarterId,
+      this.completedStarters,
+    );
     this.loadStarter(nextDef.id);
   }
 
@@ -263,16 +436,6 @@ export class HudController {
       if (!muted) {
         this.sound.unlock();
       }
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('[data-starter-btn]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.starterBtn as StarterId | undefined;
-        if (id) {
-          this.sound.unlock();
-          this.loadStarter(id);
-        }
-      });
     });
 
     // Win & Game Over modal actions
@@ -361,12 +524,12 @@ export class HudController {
     this.canvas.addEventListener('pointercancel', clearPress);
     this.canvas.addEventListener('pointerleave', clearPress);
 
-    // Keyboard shortcuts (1-4 to deploy queue puppies on desktop)
+    // Keyboard shortcuts (1-6 to deploy queue puppies on desktop)
     window.addEventListener('keydown', (e) => {
       if (this.engine.state !== 'PLAYING') {
         return;
       }
-      const idx = ['1', '2', '3', '4'].indexOf(e.key);
+      const idx = ['1', '2', '3', '4', '5', '6'].indexOf(e.key);
       if (idx !== -1) {
         this.sound.unlock();
         this.engine.deployQueuePuppy(idx);

@@ -117,21 +117,20 @@ export function updateExposureAfterEat(
 
 /**
  * Selects the best currently exposed, unreserved perimeter pixel matching colorId.
- * Prefers cells with more exposed cardinal sides (corners/outer rim peel cleanly),
- * breaking ties by closest distance to the puppy's anchor column on the bottom edge
- * (with subtle radial outer-edge bias so peeling wraps organically around 360°).
+ * Prefers cells close to the floating puppy's current (anchorRow, anchorCol)
+ * perimeter location while still favoring corner/outer-rim cells for clean peeling.
  */
 export function findBestExposedTarget(
   grid: GridCell[][],
   colorId: number,
   anchorCol: number,
+  anchorRow = GRID_SIZE - 1,
 ): { row: number; col: number } | null {
   let bestRow = -1;
   let bestCol = -1;
   let bestScore = -Infinity;
 
-  const anchorRow = GRID_SIZE - 1;
-  const maxDistSq = GRID_SIZE * GRID_SIZE * 2;
+  const maxDist = GRID_SIZE * Math.SQRT2;
 
   for (let row = 0; row < grid.length; row++) {
     const gridRow = grid[row];
@@ -150,10 +149,10 @@ export function findBestExposedTarget(
       const dr = row - anchorRow;
       const dc = col - anchorCol;
       const distSq = dr * dr + dc * dc;
-      const closeness = 1 - distSq / maxDistSq;
+      const closeness = 1 - Math.sqrt(distSq) / maxDist;
 
-      // Strongly favor corner/outer-rim cells first, then closest to the active puppy
-      const score = sides * 2.2 + closeness;
+      // Strongly favor nearest exposed pixels around the floating puppy, with gentle corner tie-break
+      const score = sides * 0.35 + closeness * 3.0;
 
       if (score > bestScore) {
         bestScore = score;
@@ -164,6 +163,45 @@ export function findBestExposedTarget(
   }
 
   return bestRow === -1 ? null : { row: bestRow, col: bestCol };
+}
+
+/**
+ * Counts active, exposed, unreserved pixels matching colorId within a square
+ * neighborhood around (centerRow, centerCol), excluding the center cell itself.
+ */
+export function countNearbyExposedMatches(
+  grid: GridCell[][],
+  colorId: number,
+  centerRow: number,
+  centerCol: number,
+  radius = 4,
+): number {
+  const height = grid.length;
+  const width = height > 0 ? grid[0].length : 0;
+  const r0 = Math.max(0, centerRow - radius);
+  const r1 = Math.min(height - 1, centerRow + radius);
+  const c0 = Math.max(0, centerCol - radius);
+  const c1 = Math.min(width - 1, centerCol + radius);
+
+  let count = 0;
+  for (let r = r0; r <= r1; r++) {
+    const gridRow = grid[r];
+    for (let c = c0; c <= c1; c++) {
+      if (r === centerRow && c === centerCol) {
+        continue;
+      }
+      const cell = gridRow[c];
+      if (
+        cell.active &&
+        cell.exposed &&
+        cell.colorId === colorId &&
+        cell.reservedBy === null
+      ) {
+        count++;
+      }
+    }
+  }
+  return count;
 }
 
 export function cloneGrid(grid: GridCell[][]): GridCell[][] {
@@ -177,4 +215,22 @@ export function cloneGrid(grid: GridCell[][]): GridCell[][] {
       reservedBy: null,
     })),
   );
+}
+
+/**
+ * Returns the set of colorIds that currently have at least one active, exposed
+ * pixel anywhere on the 360-degree outer perimeter.
+ */
+export function getExposedColorIds(grid: GridCell[][]): Set<number> {
+  const exposed = new Set<number>();
+  for (let row = 0; row < grid.length; row++) {
+    const gridRow = grid[row];
+    for (let col = 0; col < gridRow.length; col++) {
+      const cell = gridRow[col];
+      if (cell.active && cell.exposed && cell.colorId !== null) {
+        exposed.add(cell.colorId);
+      }
+    }
+  }
+  return exposed;
 }

@@ -1,0 +1,296 @@
+import { describe, expect, it } from 'vitest';
+import { GameEngine } from '../engine/gameEngine';
+import { getExposedColorIds } from '../engine/perimeter';
+import { buildPaletteColor } from '../pipeline/colorUtils';
+import { quantizeRgbaBufferToGrid } from '../pipeline/quantizePixels';
+import { renderStarterArt } from '../pipeline/starterArt';
+import { computePlayfieldLayout, gridCellToOrbitPos, shortestOrbitDelta } from '../renderer/layout';
+import {
+  ACTIVE_SLOT_COUNT,
+  GRID_SIZE,
+  LICK_DURATION_MS,
+  MIN_COLOR_CLUSTER_PIXELS,
+  MIN_LICK_DURATION_MS,
+  QUEUE_SLOT_COUNT,
+  STALEMATE_GRACE_MS,
+  type GridCell,
+  type LevelData,
+  type StarterId,
+} from '../types';
+
+function makeSeededRng(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function makeLayeredLevel(outerColor: number, innerColor: number): LevelData {
+  const grid: GridCell[][] = [];
+  let outerCount = 0;
+  let innerCount = 0;
+
+  for (let row = 0; row < GRID_SIZE; row++) {
+    const r: GridCell[] = [];
+    for (let col = 0; col < GRID_SIZE; col++) {
+      const isBorder =
+        row === 0 || row === GRID_SIZE - 1 || col === 0 || col === GRID_SIZE - 1;
+      const colorId = isBorder ? outerColor : innerColor;
+      if (isBorder) outerCount++;
+      else innerCount++;
+      r.push({
+        row,
+        col,
+        colorId,
+        active: true,
+        exposed: isBorder,
+        reservedBy: null,
+      });
+    }
+    grid.push(r);
+  }
+
+  return {
+    id: 'test-layered',
+    name: 'Test Layered',
+    kind: 'starter',
+    grid,
+    palette: [
+      buildPaletteColor(0, 56, 189, 248, outerCount),
+      buildPaletteColor(1, 249, 115, 22, innerCount),
+    ],
+    totalActivePixels: outerCount + innerCount,
+    sourcePreviewUrl: '',
+  };
+}
+
+describe('6-slot floating perimeter GameEngine', () => {
+  it('supports 6 active slots and 6 queue deploy slots', () => {
+    const engine = new GameEngine();
+    const level = makeLayeredLevel(0, 1);
+    engine.loadLevel(level, makeSeededRng(7));
+
+    expect(engine.activeSlots).toHaveLength(ACTIVE_SLOT_COUNT);
+    expect(engine.queueSlots).toHaveLength(QUEUE_SLOT_COUNT);
+    expect(engine.queueSlots.filter(Boolean)).toHaveLength(6);
+
+    for (let i = 0; i < 6; i++) {
+      expect(engine.deployQueuePuppy(i)).toBe(true);
+    }
+    expect(engine.activeSlots.filter(Boolean)).toHaveLength(6);
+    // 7th deploy is blocked because all 6 active slots are occupied
+    expect(engine.deployQueuePuppy(0)).toBe(false);
+  });
+
+  it('floats active puppies toward their target on the perimeter and licks faster', () => {
+    const engine = new GameEngine();
+    const level = makeLayeredLevel(0, 1);
+    const layout = computePlayfieldLayout(390, 844);
+    engine.loadLevel(level, makeSeededRng(11));
+
+    // Find a queued puppy matching exposed border color 0
+    const matchingIdx = engine.queueSlots.findIndex((p) => p?.colorId === 0);
+    expect(matchingIdx).toBeGreaterThanOrEqual(0);
+    engine.deployQueuePuppy(matchingIdx);
+
+    const puppy = engine.activeSlots[0];
+    expect(puppy).not.toBeNull();
+    const startOrbit = puppy!.orbitPos;
+
+    // Step past initial 18ms cooldown to lock onto a target
+    engine.update(30, layout);
+    expect(puppy!.targetRow).not.toBeNull();
+    expect(puppy!.targetCol).not.toBeNull();
+    const goalOrbit = gridCellToOrbitPos(puppy!.targetRow!, puppy!.targetCol!);
+    const initialDist = Math.abs(shortestOrbitDelta(startOrbit, goalOrbit));
+
+    // Advance one frame during licking — puppy glides closer along the perimeter
+    engine.update(40, layout);
+    const nextDist = Math.abs(shortestOrbitDelta(puppy!.orbitPos, goalOrbit));
+    expect(nextDist).toBeLessThanOrEqual(initialDist + 0.001);
+    expect(puppy!.orbitPos).toBeGreaterThanOrEqual(0);
+    expect(puppy!.orbitPos).toBeLessThan(1);
+
+    // Finish the quick lick (<= LICK_DURATION_MS)
+    engine.update(LICK_DURATION_MS, layout);
+    expect(engine.eatenPixels).toBeGreaterThanOrEqual(1);
+  });
+
+  it('triggers GAME_OVER only after all 6 active slots are full and stuck past grace', () => {
+    const engine = new GameEngine();
+    const level = makeLayeredLevel(0, 1);
+    const layout = computePlayfieldLayout(390, 844);
+    engine.loadLevel(level, makeSeededRng(99));
+
+    // Force all 6 queue puppies to unexposed color 1
+    for (let i = 0; i < 6; i++) {
+      engine.queueSlots[i]!.colorId = 1;
+    }
+    // Deploy 5: stalemate should NOT trigger yet
+    for (let i = 0; i < 5; i++) {
+      engine.deployQueuePuppy(i);
+    }
+    for (let t = 0; t < 25; t++) {
+      engine.update(40, layout);
+    }
+    expect(engine.state).toBe('PLAYING');
+
+    // Fill the 6th slot with stuck color 1 and confirm orbiting stays in [0, 1)
+    engine.queueSlots[5]!.colorId = 1;
+    engine.deployQueuePuppy(5);
+    const steps = Math.ceil((STALEMATE_GRACE_MS + 200) / 40);
+    for (let t = 0; t < steps; t++) {
+      engine.update(40, layout);
+    }
+    expect(engine.state).toBe('GAME_OVER');
+    for (const pup of engine.activeSlots) {
+      expect(pup).not.toBeNull();
+      expect(pup!.orbitPos).toBeGreaterThanOrEqual(0);
+      expect(pup!.orbitPos).toBeLessThan(1);
+    }
+  });
+
+  it('rapid-licks dense nearby color patches faster than distant sparse pixels while keeping orbit speed unchanged', () => {
+    const layout = computePlayfieldLayout(390, 844);
+
+    // Dense patch level: solid exposed border of color 0
+    const denseEngine = new GameEngine();
+    const denseLevel = makeLayeredLevel(0, 1);
+    denseEngine.loadLevel(denseLevel, makeSeededRng(21));
+    const denseIdx = denseEngine.queueSlots.findIndex((p) => p?.colorId === 0);
+    denseEngine.deployQueuePuppy(denseIdx);
+    const densePup = denseEngine.activeSlots[0]!;
+    densePup.remainingCapacity = 40;
+    densePup.maxCapacity = 40;
+    densePup.orbitPos = gridCellToOrbitPos(GRID_SIZE - 1, 24);
+    densePup.cooldownMs = 0;
+
+    // Distant/sparse level: scattered color 0 pixels across the opposite top edge
+    const sparseEngine = new GameEngine();
+    const sparseLevel = makeLayeredLevel(1, 1);
+    for (let c = 0; c < GRID_SIZE; c += 6) {
+      sparseLevel.grid[0][c].colorId = 0;
+    }
+    sparseEngine.loadLevel(sparseLevel, makeSeededRng(21));
+    sparseEngine.queueSlots[0]!.colorId = 0;
+    sparseEngine.deployQueuePuppy(0);
+    const sparsePup = sparseEngine.activeSlots[0]!;
+    sparsePup.remainingCapacity = 40;
+    sparsePup.maxCapacity = 40;
+    const sparseStart = gridCellToOrbitPos(GRID_SIZE - 1, 24);
+    sparsePup.orbitPos = sparseStart;
+    sparsePup.cooldownMs = 0;
+
+    // First lick duration: dense nearby cluster accelerates near MIN_LICK_DURATION_MS
+    denseEngine.update(16.67, layout);
+    sparseEngine.update(16.67, layout);
+    expect(denseEngine.tongues[0].durationMs).toBeLessThanOrEqual(
+      MIN_LICK_DURATION_MS + 4,
+    );
+    expect(sparseEngine.tongues[0].durationMs).toBe(LICK_DURATION_MS);
+
+    // Verify perimeter travel speed toward a distant target remains 0.52 laps/sec
+    const sparseGoal = gridCellToOrbitPos(
+      sparsePup.targetRow!,
+      sparsePup.targetCol!,
+    );
+    const beforeTravel = Math.abs(
+      shortestOrbitDelta(sparsePup.orbitPos, sparseGoal),
+    );
+    sparseEngine.update(20, layout);
+    const afterTravel = Math.abs(
+      shortestOrbitDelta(sparsePup.orbitPos, sparseGoal),
+    );
+    expect(beforeTravel - afterTravel).toBeCloseTo(0.52 * 0.02, 4);
+
+    // Over ~350 ms of 60 fps ticks, dense-patch puppy clears noticeably more blocks
+    for (let i = 0; i < 20; i++) {
+      denseEngine.update(16.67, layout);
+      sparseEngine.update(16.67, layout);
+    }
+    expect(denseEngine.eatenPixels).toBeGreaterThan(sparseEngine.eatenPixels);
+  });
+
+  it('draws a playable replacement only when none of the 5 remaining queue options can play', () => {
+    const engine = new GameEngine();
+    const level = makeLayeredLevel(0, 1);
+    engine.loadLevel(level, makeSeededRng(55));
+
+    // Case 1: All 5 remaining queue slots are unexposed (1) → must pull exposed (0) from back of deck
+    for (const slot of engine.queueSlots) {
+      slot!.colorId = 1;
+    }
+    for (const pup of engine.deck) {
+      pup.colorId = 1;
+    }
+    engine.deck[engine.deck.length - 1].colorId = 0;
+
+    expect(engine.deployQueuePuppy(0)).toBe(true);
+    expect(engine.queueSlots[0]!.colorId).toBe(0);
+
+    // Case 2: At least 1 of the 5 remaining queue slots IS playable (0) → draws normally from deck[0]
+    engine.queueSlots[2]!.colorId = 0;
+    const frontOfDeck = engine.deck[0];
+    frontOfDeck.colorId = 1;
+    expect(engine.deployQueuePuppy(1)).toBe(true);
+    expect(engine.queueSlots[1]).toBe(frontOfDeck);
+  });
+
+  it('wins real 6-color starters cleanly using smart play and the 1-playable draw rule', () => {
+    const layout = computePlayfieldLayout(390, 844);
+    const starterIds: StarterId[] = [
+      'sunny-corgi',
+      'astro-husky',
+      'wizard-dachshund',
+      'santa-corgi',
+      'ramen-corgi',
+    ];
+
+    for (const id of starterIds) {
+      const art = renderStarterArt(id);
+      const q = quantizeRgbaBufferToGrid(
+        art.rgba,
+        art.width,
+        art.height,
+        [...art.palette],
+        MIN_COLOR_CLUSTER_PIXELS,
+      );
+      const level: LevelData = {
+        id: `starter-${id}`,
+        name: id,
+        kind: 'starter',
+        starterId: id,
+        grid: q.grid,
+        palette: q.palette,
+        totalActivePixels: q.totalActivePixels,
+        sourcePreviewUrl: '',
+      };
+
+      const engine = new GameEngine();
+      engine.loadLevel(level, makeSeededRng(303));
+
+      for (let tick = 0; tick < 6000 && engine.state === 'PLAYING'; tick++) {
+        if (engine.activeSlots.some((s) => s === null)) {
+          const exposed = getExposedColorIds(engine.grid);
+          const readyIdx = engine.queueSlots.findIndex(
+            (s) => s !== null && exposed.has(s.colorId),
+          );
+          if (readyIdx !== -1) {
+            engine.deployQueuePuppy(readyIdx);
+          } else {
+            const anyIdx = engine.queueSlots.findIndex((s) => s !== null);
+            if (anyIdx !== -1) {
+              engine.deployQueuePuppy(anyIdx);
+            }
+          }
+        }
+
+        engine.update(32, layout);
+      }
+
+      expect(engine.state, `${id} should win`).toBe('WIN');
+      expect(engine.remainingPixels, `${id} remaining pixels`).toBe(0);
+    }
+  });
+});

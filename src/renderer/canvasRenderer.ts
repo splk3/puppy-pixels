@@ -11,6 +11,7 @@ import {
   computeTongueCurve,
   evaluateQuadBezier,
   gridCellToCanvasPoint,
+  orbitPosToSlotRect,
 } from './layout';
 import { drawCartoonPuppy } from './puppySprite';
 
@@ -423,11 +424,149 @@ export class CanvasRenderer {
     }
   }
 
+  private renderOrbitTrack(
+    ctx: CanvasRenderingContext2D,
+    stalemateRatio: number,
+    timeMs: number,
+  ): void {
+    const { orbitLeft, orbitTop, orbitRight, orbitBottom, orbitCornerRadius } =
+      this.layout;
+    const x = orbitLeft;
+    const y = orbitTop;
+    const w = orbitRight - orbitLeft;
+    const h = orbitBottom - orbitTop;
+
+    ctx.save();
+    drawRoundedRect(ctx, x, y, w, h, orbitCornerRadius);
+    ctx.strokeStyle =
+      stalemateRatio > 0
+        ? `rgba(248, 113, 113, ${(0.35 + Math.sin(timeMs / 95) * 0.28).toFixed(2)})`
+        : 'rgba(165, 180, 252, 0.22)';
+    ctx.lineWidth = stalemateRatio > 0 ? 2.5 : 1.5;
+    ctx.setLineDash([6, 6]);
+    ctx.lineDashOffset = -(timeMs / 80);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  private renderActiveStatusBar(
+    ctx: CanvasRenderingContext2D,
+    stalemateRatio: number,
+    timeMs: number,
+  ): void {
+    const x = this.layout.columnX + 10;
+    const w = this.layout.columnWidth - 20;
+    const y = this.layout.activeTrayY;
+    const h = this.layout.activeTrayHeight;
+    const activeCount = this.engine.activeSlots.filter(Boolean).length;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(30, 27, 75, 0.85)';
+    drawRoundedRect(ctx, x, y, w, h, h / 2);
+    ctx.fill();
+
+    ctx.strokeStyle =
+      stalemateRatio > 0
+        ? `rgba(251, 146, 60, ${(0.55 + Math.sin(timeMs / 90) * 0.4).toFixed(2)})`
+        : 'rgba(165, 180, 252, 0.26)';
+    ctx.lineWidth = stalemateRatio > 0 ? 2 : 1.1;
+    drawRoundedRect(ctx, x, y, w, h, h / 2);
+    ctx.stroke();
+
+    const label =
+      stalemateRatio > 0
+        ? 'NO MATCHING PIXELS — STUCK!'
+        : `FLOATING ${activeCount}/${ACTIVE_SLOT_COUNT}`;
+    ctx.fillStyle = stalemateRatio > 0 ? '#fdba74' : 'rgba(199, 210, 254, 0.9)';
+    ctx.font = '800 9.5px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x + 12, y + h / 2 + 0.5);
+
+    // 6 compact slot status pips on the right
+    const pipR = 5.5;
+    const pipGap = 15;
+    const rightStart = x + w - 14 - (ACTIVE_SLOT_COUNT - 1) * pipGap;
+    for (let i = 0; i < ACTIVE_SLOT_COUNT; i++) {
+      const px = rightStart + i * pipGap;
+      const py = y + h / 2;
+      const puppy = this.engine.activeSlots[i];
+      ctx.beginPath();
+      ctx.arc(px, py, pipR, 0, Math.PI * 2);
+      if (puppy) {
+        const col = this.engine.getColor(puppy.colorId);
+        ctx.fillStyle = col.hex;
+        ctx.fill();
+        ctx.strokeStyle =
+          puppy.status === 'STUCK' ? '#fda4af' : 'rgba(255, 255, 255, 0.78)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgba(15, 12, 41, 0.55)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(165, 180, 252, 0.28)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  private renderFloatingPuppies(
+    ctx: CanvasRenderingContext2D,
+    stalemateRatio: number,
+    timeMs: number,
+  ): void {
+    for (let i = 0; i < ACTIVE_SLOT_COUNT; i++) {
+      const puppy = this.engine.activeSlots[i];
+      if (!puppy) {
+        continue;
+      }
+
+      const slot = orbitPosToSlotRect(this.layout, puppy.orbitPos, i);
+      const color = this.engine.getColor(puppy.colorId);
+
+      // Soft floating aura ring behind each orbiting puppy
+      ctx.save();
+      const auraR = slot.width * 0.44;
+      ctx.beginPath();
+      ctx.arc(slot.centerX, slot.centerY, auraR, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(15, 12, 41, 0.58)';
+      ctx.fill();
+      if (puppy.status === 'STUCK') {
+        const pulse = 0.5 + 0.5 * Math.sin(timeMs / 95);
+        ctx.strokeStyle =
+          stalemateRatio > 0
+            ? `rgba(248, 113, 113, ${(0.5 + pulse * 0.5).toFixed(2)})`
+            : 'rgba(251, 191, 36, 0.75)';
+        ctx.lineWidth = stalemateRatio > 0 ? 2.4 : 1.7;
+      } else if (puppy.status === 'EATING') {
+        ctx.strokeStyle = color.lightHex;
+        ctx.lineWidth = 2;
+      } else {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+        ctx.lineWidth = 1.3;
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      drawCartoonPuppy(ctx, slot, puppy, color, timeMs, false, stalemateRatio);
+    }
+  }
+
   private renderTongues(ctx: CanvasRenderingContext2D): void {
     const segments = 22;
 
     for (const tongue of this.engine.tongues) {
-      const slot = this.layout.activeSlots[tongue.activeSlotIndex];
+      const activePuppy = this.engine.activeSlots[tongue.activeSlotIndex];
+      const slot =
+        activePuppy && activePuppy.id === tongue.puppyId
+          ? orbitPosToSlotRect(
+              this.layout,
+              activePuppy.orbitPos,
+              tongue.activeSlotIndex,
+            )
+          : this.layout.activeSlots[tongue.activeSlotIndex];
       if (!slot) {
         continue;
       }
@@ -527,34 +666,23 @@ export class CanvasRenderer {
     ctx.clearRect(0, 0, this.cssWidth, this.cssHeight);
 
     this.renderBackground(ctx, this.cssWidth, this.cssHeight);
-    this.renderGrid(ctx, timeMs);
 
     const stalemateRatio = Math.max(
       0,
       Math.min(1, this.engine.stalemateTimerMs / STALEMATE_GRACE_MS),
     );
 
-    const activeLabel =
-      stalemateRatio > 0
-        ? 'NO MATCHING PIXELS — STUCK!'
-        : `ACTIVE (${this.engine.activeSlots.filter(Boolean).length}/${ACTIVE_SLOT_COUNT})`;
+    this.renderOrbitTrack(ctx, stalemateRatio, timeMs);
+    this.renderGrid(ctx, timeMs);
+    this.renderActiveStatusBar(ctx, stalemateRatio, timeMs);
+
     const queueLabel =
       this.engine.deck.length > 0
-        ? `TAP TO DEPLOY · ${this.engine.deck.length} LEFT IN DECK`
+        ? `TAP TO DEPLOY (1–6) · ${this.engine.deck.length} LEFT IN DECK`
         : this.engine.queueSlots.some(Boolean)
           ? 'FINAL PUPPIES — TAP TO DEPLOY'
           : 'DECK EMPTY';
 
-    this.renderSlotTray(
-      ctx,
-      this.layout.activeTrayY,
-      this.layout.activeTrayHeight,
-      activeLabel,
-      this.layout.activeSlots,
-      true,
-      stalemateRatio,
-      timeMs,
-    );
     this.renderSlotTray(
       ctx,
       this.layout.queueTrayY,
@@ -566,8 +694,9 @@ export class CanvasRenderer {
       timeMs,
     );
 
-    // Draw tongues ABOVE puppies and grid so 360° arcs are always crisp & legible
+    // Draw tongues from each floating perimeter puppy's mouth, then particles on top
     this.renderTongues(ctx);
+    this.renderFloatingPuppies(ctx, stalemateRatio, timeMs);
     this.renderParticles(ctx);
   }
 }

@@ -241,8 +241,8 @@ export function drawCartoonPuppy(
   }
 
   // Prominent collar tag / remaining capacity badge
-  const badgeW = s * 0.56;
-  const badgeH = s * 0.28;
+  const badgeW = s * 0.62;
+  const badgeH = s * 0.3;
   const badgeX = -badgeW / 2;
   const badgeY = s * 0.19;
 
@@ -255,7 +255,7 @@ export function drawCartoonPuppy(
   ctx.fill();
 
   ctx.fillStyle = color.textHex;
-  ctx.font = `900 ${Math.round(Math.max(11, s * 0.21))}px system-ui, -apple-system, sans-serif`;
+  ctx.font = `900 ${Math.round(Math.max(10, s * 0.22))}px system-ui, -apple-system, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const label =

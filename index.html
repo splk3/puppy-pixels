@@ -15,7 +15,7 @@
       <header
         class="safe-pt z-10 flex shrink-0 items-center justify-between gap-1 border-b border-indigo-400/20 bg-indigo-950/90 px-2 pb-2 backdrop-blur-md"
       >
-        <div class="flex min-w-0 items-center gap-1">
+        <div class="flex min-w-0 flex-1 items-center gap-1">
           <button
             id="btn-menu"
             type="button"
@@ -28,29 +28,7 @@
             <span class="hidden sm:inline">Menu</span>
           </button>
 
-          <nav aria-label="Starter puppies" class="flex items-center gap-1">
-            <button
-              type="button"
-              data-starter-btn="sunny-corgi"
-              class="h-9 shrink-0 rounded-xl border border-orange-300/35 bg-orange-500/20 px-1.5 sm:px-2 text-[11px] sm:text-xs font-extrabold text-orange-200 transition active:scale-95"
-            >
-              Sunny
-            </button>
-            <button
-              type="button"
-              data-starter-btn="berry-frenchie"
-              class="h-9 shrink-0 rounded-xl border border-purple-300/35 bg-purple-500/20 px-1.5 sm:px-2 text-[11px] sm:text-xs font-extrabold text-purple-200 transition active:scale-95"
-            >
-              Berry
-            </button>
-            <button
-              type="button"
-              data-starter-btn="minty-shiba"
-              class="h-9 shrink-0 rounded-xl border border-teal-300/35 bg-teal-500/20 px-1.5 sm:px-2 text-[11px] sm:text-xs font-extrabold text-teal-200 transition active:scale-95"
-            >
-              Minty
-            </button>
-          </nav>
+          <nav id="starter-nav" aria-label="Starter puppies" class="no-scrollbar touch-pan-x flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-0.5"></nav>
         </div>
 
         <div class="flex shrink-0 items-center gap-1">
@@ -133,7 +111,7 @@
     <!-- Native Modal: MENU (Starter Selector + Upload Photo) -->
     <dialog id="menu-dialog" aria-labelledby="menu-title">
       <div
-        class="flex w-full flex-col gap-4 rounded-3xl border border-indigo-300/30 bg-gradient-to-b from-indigo-900 to-slate-950 p-5 shadow-2xl"
+        class="flex max-h-[90dvh] w-full flex-col gap-4 overflow-y-auto rounded-3xl border border-indigo-300/30 bg-gradient-to-b from-indigo-900 to-slate-950 p-5 shadow-2xl"
       >
         <div class="text-center">
           <p class="text-xs font-black uppercase tracking-[0.2em] text-pink-300">
@@ -150,8 +128,21 @@
           </p>
         </div>
 
-        <!-- 3 Live Procedural Starter Cards -->
-        <div id="starter-grid" class="grid grid-cols-3 gap-2.5"></div>
+        <!-- Series Selector Chips -->
+        <div
+          id="series-tabs"
+          role="tablist"
+          aria-label="Puppy series"
+          class="flex flex-wrap justify-center gap-1.5 rounded-2xl bg-slate-950/60 p-1.5"
+        ></div>
+
+        <p
+          id="series-heading"
+          class="text-center text-xs font-black uppercase tracking-[0.14em] text-amber-200/95"
+        ></p>
+
+        <!-- Live Procedural Starter Cards -->
+        <div id="starter-grid" class="grid grid-cols-3 gap-2 sm:gap-2.5"></div>
 
         <!-- Custom Upload Dropzone / Button -->
         <button
@@ -241,7 +232,7 @@
             Puppies Stuck!
           </h1>
           <p class="mt-1 text-xs font-medium text-indigo-200">
-            All 4 active slots are full with no matching pixels exposed on the outer perimeter.
+            All 6 active slots are full with no matching pixels exposed on the outer perimeter.
           </p>
         </div>
 

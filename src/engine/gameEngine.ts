@@ -1,13 +1,18 @@
 import { generateBalancedDeck } from '../pipeline/deckGenerator';
 import {
   gridCellToCanvasPoint,
-  slotCenterToGridCol,
+  gridCellToOrbitPos,
+  normalizeOrbitPos,
+  orbitPosToGridAnchor,
+  orbitPosToSlotRect,
+  shortestOrbitDelta,
 } from '../renderer/layout';
 import {
   ACTIVE_SLOT_COUNT,
   CELEBRATE_DURATION_MS,
   LICK_COOLDOWN_GAP_MS,
   LICK_DURATION_MS,
+  MIN_LICK_DURATION_MS,
   QUEUE_SLOT_COUNT,
   STALEMATE_GRACE_MS,
   type EngineCallbacks,
@@ -24,7 +29,9 @@ import {
 import {
   cloneGrid,
   computeInitialExposure,
+  countNearbyExposedMatches,
   findBestExposedTarget,
+  getExposedColorIds,
   updateExposureAfterEat,
 } from './perimeter';
 
@@ -160,6 +167,26 @@ export class GameEngine {
     }
   }
 
+  private drawSmartFromDeck(exposedColors: Set<number>): PuppyUnit | null {
+    if (this.deck.length === 0) {
+      return null;
+    }
+
+    // If none of the 5 remaining queue options can play right now, guarantee the new one can
+    const hasPlayableInQueue = this.queueSlots.some(
+      (slot) => slot !== null && exposedColors.has(slot.colorId),
+    );
+    if (!hasPlayableInQueue && exposedColors.size > 0) {
+      const pickIdx = this.deck.findIndex((p) => exposedColors.has(p.colorId));
+      if (pickIdx !== -1) {
+        const [picked] = this.deck.splice(pickIdx, 1);
+        return picked;
+      }
+    }
+
+    return this.deck.shift() ?? null;
+  }
+
   deployQueuePuppy(queueIndex: number): boolean {
     if (this.state !== 'PLAYING') {
       return false;
@@ -177,12 +204,18 @@ export class GameEngine {
     }
 
     chosen.status = 'ACTIVE';
-    chosen.cooldownMs = 28;
+    chosen.cooldownMs = 18;
     chosen.targetRow = null;
     chosen.targetCol = null;
+    // Launch onto the bottom perimeter aligned with the tapped queue slot
+    chosen.orbitPos =
+      0.72 - (queueIndex / Math.max(1, QUEUE_SLOT_COUNT - 1)) * 0.19;
+    chosen.orbitDir = openActiveIndex % 2 === 0 ? 1 : -1;
     this.activeSlots[openActiveIndex] = chosen;
 
-    const replacement = this.deck.shift() ?? null;
+    // Clear slot before checking the 5 remaining queue options
+    this.queueSlots[queueIndex] = null;
+    const replacement = this.drawSmartFromDeck(getExposedColorIds(this.grid));
     if (replacement) {
       replacement.status = 'QUEUED';
     }
@@ -265,10 +298,15 @@ export class GameEngine {
 
     // Advance active tongue lick-and-pull attacks
     const busyPuppyIds = new Set<string>();
+    const carryoverMs = new Map<string, number>();
     for (let i = this.tongues.length - 1; i >= 0; i--) {
       const tongue = this.tongues[i];
       busyPuppyIds.add(tongue.puppyId);
-      tongue.progress = Math.min(1, tongue.progress + dtMs / tongue.durationMs);
+      const rawProgress = tongue.progress + dtMs / tongue.durationMs;
+      if (rawProgress >= 1) {
+        carryoverMs.set(tongue.puppyId, (rawProgress - 1) * tongue.durationMs);
+      }
+      tongue.progress = Math.min(1, rawProgress);
 
       const puppy = this.activeSlots[tongue.activeSlotIndex];
       const color = this.getColor(tongue.colorId);
@@ -297,10 +335,12 @@ export class GameEngine {
         this.remainingPixels = Math.max(0, this.totalPixels - this.eatenPixels);
 
         if (layout) {
-          const slot = layout.activeSlots[tongue.activeSlotIndex];
-          if (slot) {
-            this.spawnBurst(slot.mouthX, slot.mouthY, color.lightHex, 3, 'crumb');
-          }
+          const slot = orbitPosToSlotRect(
+            layout,
+            puppy && puppy.id === tongue.puppyId ? puppy.orbitPos : tongue.activeSlotIndex / ACTIVE_SLOT_COUNT,
+            tongue.activeSlotIndex,
+          );
+          this.spawnBurst(slot.mouthX, slot.mouthY, color.lightHex, 3, 'crumb');
         }
 
         if (puppy && puppy.id === tongue.puppyId) {
@@ -312,11 +352,13 @@ export class GameEngine {
             puppy.status = 'CELEBRATING';
             puppy.celebrateMs = CELEBRATE_DURATION_MS;
             if (layout) {
-              const slot = layout.activeSlots[tongue.activeSlotIndex];
-              if (slot) {
-                this.spawnBurst(slot.centerX, slot.centerY - 6, '#fb7185', 4, 'heart');
-                this.spawnBurst(slot.centerX, slot.centerY - 4, '#fde047', 4, 'star');
-              }
+              const slot = orbitPosToSlotRect(
+                layout,
+                puppy.orbitPos,
+                tongue.activeSlotIndex,
+              );
+              this.spawnBurst(slot.centerX, slot.centerY - 6, '#fb7185', 4, 'heart');
+              this.spawnBurst(slot.centerX, slot.centerY - 4, '#fde047', 4, 'star');
             }
             this.callbacks.onCelebrate?.();
           } else {
@@ -361,7 +403,53 @@ export class GameEngine {
       return;
     }
 
-    // Auto-targeting for active puppies
+    // Glide active puppies smoothly around the 360° perimeter orbit track
+    for (let i = 0; i < ACTIVE_SLOT_COUNT; i++) {
+      const puppy = this.activeSlots[i];
+      if (!puppy || puppy.status === 'CELEBRATING') {
+        continue;
+      }
+      if (puppy.targetRow !== null && puppy.targetCol !== null) {
+        const goal = gridCellToOrbitPos(puppy.targetRow, puppy.targetCol);
+        const delta = shortestOrbitDelta(puppy.orbitPos, goal);
+        const maxStep = 0.52 * dtSec;
+        if (Math.abs(delta) <= maxStep) {
+          puppy.orbitPos = goal;
+        } else {
+          puppy.orbitPos = normalizeOrbitPos(
+            puppy.orbitPos + Math.sign(delta) * maxStep,
+          );
+        }
+      } else if (puppy.status === 'STUCK') {
+        // Sniffing patrol clockwise around the picture
+        puppy.orbitPos = normalizeOrbitPos(puppy.orbitPos + 0.12 * dtSec);
+      } else {
+        puppy.orbitPos = normalizeOrbitPos(
+          puppy.orbitPos + 0.16 * puppy.orbitDir * dtSec,
+        );
+      }
+    }
+
+    // Gentle pairwise repulsion so floating puppies spread naturally around the border
+    const minSpacing = 0.065;
+    for (let i = 0; i < ACTIVE_SLOT_COUNT; i++) {
+      const a = this.activeSlots[i];
+      if (!a || a.status === 'CELEBRATING') continue;
+      for (let j = i + 1; j < ACTIVE_SLOT_COUNT; j++) {
+        const b = this.activeSlots[j];
+        if (!b || b.status === 'CELEBRATING') continue;
+        const delta = shortestOrbitDelta(a.orbitPos, b.orbitPos);
+        const absD = Math.abs(delta);
+        if (absD < minSpacing) {
+          const push = (minSpacing - absD) * 0.4 * Math.min(1, dtSec * 8);
+          const dir = delta >= 0 ? 1 : -1;
+          a.orbitPos = normalizeOrbitPos(a.orbitPos - dir * push);
+          b.orbitPos = normalizeOrbitPos(b.orbitPos + dir * push);
+        }
+      }
+    }
+
+    // Auto-targeting for active puppies from their live perimeter anchor
     let allActiveFull = true;
     let allActiveStuck = true;
 
@@ -383,15 +471,44 @@ export class GameEngine {
       }
 
       puppy.cooldownMs -= dtMs;
-      const anchorCol =
-        layout && layout.activeSlots[i]
-          ? slotCenterToGridCol(layout, layout.activeSlots[i])
-          : (i + 0.5) * (48 / ACTIVE_SLOT_COUNT);
+      const anchor = orbitPosToGridAnchor(puppy.orbitPos);
 
       if (puppy.cooldownMs <= 0) {
-        const target = findBestExposedTarget(this.grid, puppy.colorId, anchorCol);
+        const target = findBestExposedTarget(
+          this.grid,
+          puppy.colorId,
+          anchor.col,
+          anchor.row,
+        );
         if (target) {
           this.grid[target.row][target.col].reservedBy = puppy.id;
+          const orbitDist = Math.abs(
+            shortestOrbitDelta(
+              puppy.orbitPos,
+              gridCellToOrbitPos(target.row, target.col),
+            ),
+          );
+          const nearby = countNearbyExposedMatches(
+            this.grid,
+            puppy.colorId,
+            target.row,
+            target.col,
+            4,
+          );
+          const proximityFactor =
+            orbitDist <= 0.16 ? 1 - orbitDist / 0.16 : 0;
+          const clusterFactor = Math.min(1, nearby / 6);
+          const speedBoost = proximityFactor * (0.3 + 0.7 * clusterFactor);
+          const durationMs = Math.round(
+            LICK_DURATION_MS -
+              (LICK_DURATION_MS - MIN_LICK_DURATION_MS) * speedBoost,
+          );
+          const gapMs = speedBoost >= 0.4 ? 0 : LICK_COOLDOWN_GAP_MS;
+          const initialProgress =
+            gapMs === 0
+              ? Math.min(0.42, (carryoverMs.get(puppy.id) ?? 0) / durationMs)
+              : 0;
+
           this.tongueSeq++;
           this.tongues.push({
             id: `tongue-${this.tongueSeq}`,
@@ -400,12 +517,12 @@ export class GameEngine {
             colorId: puppy.colorId,
             targetRow: target.row,
             targetCol: target.col,
-            progress: 0,
-            durationMs: LICK_DURATION_MS,
+            progress: initialProgress,
+            durationMs,
             blockDetached: false,
           });
           puppy.status = 'EATING';
-          puppy.cooldownMs = LICK_DURATION_MS + LICK_COOLDOWN_GAP_MS;
+          puppy.cooldownMs = gapMs;
           puppy.targetRow = target.row;
           puppy.targetCol = target.col;
           allActiveStuck = false;
@@ -416,7 +533,12 @@ export class GameEngine {
         }
       } else {
         // Check if puppy actually has a valid target while waiting out brief cooldown
-        const probe = findBestExposedTarget(this.grid, puppy.colorId, anchorCol);
+        const probe = findBestExposedTarget(
+          this.grid,
+          puppy.colorId,
+          anchor.col,
+          anchor.row,
+        );
         if (probe) {
           allActiveStuck = false;
         } else {

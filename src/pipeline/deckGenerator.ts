@@ -179,6 +179,8 @@ export function generateBalancedDeck(
         bouncePhase: rng() * Math.PI * 2,
         targetRow: null,
         targetCol: null,
+        orbitPos: 0.625,
+        orbitDir: seq % 2 === 0 ? 1 : -1,
       });
     }
   }

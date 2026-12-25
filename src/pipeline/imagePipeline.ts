@@ -8,7 +8,7 @@ import {
 } from '../types';
 import { colorDistanceSq } from './colorUtils';
 import { quantizeRgbaBufferToGrid, type RawRgb } from './quantizePixels';
-import { STARTER_DEFINITIONS, renderStarterToCanvas } from './starterArt';
+import { STARTER_DEFINITIONS, renderStarterArt } from './starterArt';
 
 const ALLOWED_IMAGE_TYPES = new Set([
   'image/png',
@@ -193,13 +193,48 @@ function buildLevelFromCanvas(
 
 export function buildStarterLevel(id: StarterId): LevelData {
   const def = STARTER_DEFINITIONS.find((d) => d.id === id) ?? STARTER_DEFINITIONS[0];
-  const sourceCanvas = renderStarterToCanvas(def.id);
-  return buildLevelFromCanvas(sourceCanvas, {
+  const art = renderStarterArt(def.id);
+
+  const quantized = quantizeRgbaBufferToGrid(
+    art.rgba,
+    art.width,
+    art.height,
+    [...art.palette],
+    MIN_COLOR_CLUSTER_PIXELS,
+  );
+
+  if (quantized.totalActivePixels === 0 || quantized.palette.length === 0) {
+    throw new Error(`Starter puzzle "${def.name}" has no active pixels.`);
+  }
+
+  // Render crisp 144×144 preview URL (3×3 px per cell) directly from quantized grid
+  const scale = 3;
+  const previewCanvas = document.createElement('canvas');
+  previewCanvas.width = GRID_SIZE * scale;
+  previewCanvas.height = GRID_SIZE * scale;
+  const pCtx = previewCanvas.getContext('2d');
+  if (pCtx) {
+    for (let row = 0; row < quantized.grid.length; row++) {
+      const gridRow = quantized.grid[row];
+      for (let col = 0; col < gridRow.length; col++) {
+        const cell = gridRow[col];
+        if (!cell.active || cell.colorId === null) continue;
+        pCtx.fillStyle = quantized.palette[cell.colorId].hex;
+        pCtx.fillRect(col * scale, row * scale, scale, scale);
+      }
+    }
+  }
+
+  return {
     id: `starter-${def.id}`,
     name: def.name,
     kind: 'starter',
     starterId: def.id,
-  });
+    grid: quantized.grid,
+    palette: quantized.palette,
+    totalActivePixels: quantized.totalActivePixels,
+    sourcePreviewUrl: previewCanvas.toDataURL('image/png'),
+  };
 }
 
 function loadImageElement(url: string): Promise<HTMLImageElement> {

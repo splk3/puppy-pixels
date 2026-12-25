@@ -4,8 +4,12 @@ import {
   computeTongueCurve,
   evaluateQuadBezier,
   gridCellToCanvasPoint,
+  gridCellToOrbitPos,
   hitTestQueueSlot,
+  orbitPosToGridAnchor,
+  shortestOrbitDelta,
 } from '../renderer/layout';
+import { ACTIVE_SLOT_COUNT, QUEUE_SLOT_COUNT } from '../types';
 
 const VIEWPORTS = [
   { width: 320, height: 568, name: 'iPhone SE' },
@@ -15,20 +19,33 @@ const VIEWPORTS = [
   { width: 768, height: 1024, name: 'Tablet portrait' },
 ];
 
-describe('playfield coordinate mapping & 360° tongue curves', () => {
+describe('playfield coordinate mapping & 360° perimeter orbit', () => {
   for (const vp of VIEWPORTS) {
-    it(`keeps all 48x48 edges and tongue targets exact on ${vp.name} (${vp.width}x${vp.height})`, () => {
+    it(`keeps 48x48 grid, 6-floater orbit lane, and 6-slot queue inside ${vp.name} (${vp.width}x${vp.height})`, () => {
       const layout = computePlayfieldLayout(vp.width, vp.height);
 
-      // Grid stays well inside the canvas with breathing room for 360° arcs
-      expect(layout.gridX).toBeGreaterThanOrEqual(8);
-      expect(layout.gridY).toBeGreaterThanOrEqual(8);
-      expect(layout.gridX + layout.gridSizePx).toBeLessThanOrEqual(vp.width - 8);
-      expect(layout.gridY + layout.gridSizePx).toBeLessThan(layout.activeTrayY);
+      expect(layout.activeSlots).toHaveLength(ACTIVE_SLOT_COUNT);
+      expect(layout.queueSlots).toHaveLength(QUEUE_SLOT_COUNT);
+      expect(ACTIVE_SLOT_COUNT).toBe(6);
+      expect(QUEUE_SLOT_COUNT).toBe(6);
+
+      // Grid stays strictly inside the orbit lane
+      expect(layout.orbitLeft).toBeLessThan(layout.gridX);
+      expect(layout.orbitRight).toBeGreaterThan(layout.gridX + layout.gridSizePx);
+      expect(layout.orbitTop).toBeLessThan(layout.gridY);
+      expect(layout.orbitBottom).toBeGreaterThan(layout.gridY + layout.gridSizePx);
+
+      // Full floater sprite clearance stays inside the canvas and above the status bar
+      const halfFloater = layout.floaterSize / 2;
+      expect(layout.orbitLeft - halfFloater).toBeGreaterThanOrEqual(2);
+      expect(layout.orbitRight + halfFloater).toBeLessThanOrEqual(vp.width - 2);
+      expect(layout.orbitTop - halfFloater).toBeGreaterThanOrEqual(2);
+      expect(layout.orbitBottom + halfFloater).toBeLessThanOrEqual(layout.activeTrayY);
+
       expect(layout.activeTrayY + layout.activeTrayHeight).toBeLessThan(layout.queueTrayY);
       expect(layout.queueTrayY + layout.queueTrayHeight).toBeLessThanOrEqual(vp.height);
 
-      // All 4 perimeter edges (top, bottom, left, right) hit exact coordinates from all 4 active slots
+      // All 6 perimeter anchors hit exact coordinates on all 8 border targets
       const perimeterTargets = [
         { row: 0, col: 0 },
         { row: 0, col: 24 },
@@ -54,7 +71,7 @@ describe('playfield coordinate mapping & 360° tongue curves', () => {
         }
       }
 
-      // Queue slot hit testing matches slot centers accurately
+      // All 6 queue slots hit-test cleanly at their centers
       for (const qSlot of layout.queueSlots) {
         expect(hitTestQueueSlot(layout, qSlot.centerX, qSlot.centerY)).toBe(
           qSlot.index,
@@ -62,4 +79,19 @@ describe('playfield coordinate mapping & 360° tongue curves', () => {
       }
     });
   }
+
+  it('maps grid edges and shortest orbit wrap-around accurately', () => {
+    expect(orbitPosToGridAnchor(0)).toEqual({ row: 0, col: 0 });
+    expect(orbitPosToGridAnchor(0.25)).toEqual({ row: 0, col: 47 });
+    expect(orbitPosToGridAnchor(0.5)).toEqual({ row: 47, col: 47 });
+    expect(orbitPosToGridAnchor(0.75)).toEqual({ row: 47, col: 0 });
+
+    expect(gridCellToOrbitPos(0, 23.5)).toBeCloseTo(0.125, 3);
+    expect(gridCellToOrbitPos(23.5, 47)).toBeCloseTo(0.375, 3);
+    expect(gridCellToOrbitPos(47, 23.5)).toBeCloseTo(0.625, 3);
+    expect(gridCellToOrbitPos(23.5, 0)).toBeCloseTo(0.875, 3);
+
+    expect(shortestOrbitDelta(0.95, 0.05)).toBeCloseTo(0.1, 5);
+    expect(shortestOrbitDelta(0.05, 0.95)).toBeCloseTo(-0.1, 5);
+  });
 });

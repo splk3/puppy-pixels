@@ -1,18 +1,84 @@
 export const GRID_SIZE = 48;
-export const ACTIVE_SLOT_COUNT = 4;
-export const QUEUE_SLOT_COUNT = 4;
+export const ACTIVE_SLOT_COUNT = 6;
+export const QUEUE_SLOT_COUNT = 6;
 export const MAX_PALETTE_COLORS = 6;
 export const MIN_PUPPY_CAPACITY = 15;
 export const MAX_PUPPY_CAPACITY = 25;
 export const MIN_COLOR_CLUSTER_PIXELS = 15;
-export const LICK_DURATION_MS = 115;
-export const LICK_COOLDOWN_GAP_MS = 10;
-export const STALEMATE_GRACE_MS = 800;
+export const LICK_DURATION_MS = 48;
+export const MIN_LICK_DURATION_MS = 22;
+export const LICK_COOLDOWN_GAP_MS = 4;
+export const STALEMATE_GRACE_MS = 900;
 export const CELEBRATE_DURATION_MS = 380;
 
 export type GameState = 'MENU' | 'PLAYING' | 'WIN' | 'GAME_OVER';
 
-export type StarterId = 'sunny-corgi' | 'berry-frenchie' | 'minty-shiba';
+export type StarterSeries =
+  | 'series-1'
+  | 'series-2'
+  | 'series-3'
+  | 'christmas'
+  | 'food'
+  | 'costume'
+  | 'playful';
+
+export interface SeriesDefinition {
+  id: StarterSeries;
+  label: string;
+  shortLabel: string;
+  emoji: string;
+}
+
+export type StarterId =
+  // Series 1
+  | 'sunny-corgi'
+  | 'berry-frenchie'
+  | 'minty-shiba'
+  | 'astro-husky'
+  | 'boba-poodle'
+  | 'pirate-pug'
+  // Series 2
+  | 'wizard-dachshund'
+  | 'chef-samoyed'
+  | 'ninja-akita'
+  | 'bee-chihuahua'
+  | 'royal-cavalier'
+  | 'dj-dalmatian'
+  // Series 3 (Surprise!)
+  | 'surfer-golden'
+  | 'detective-bloodhound'
+  | 'gardener-bichon'
+  | 'painter-beagle'
+  | 'skater-bullterrier'
+  | 'sleepy-lab'
+  // Christmas Puppies
+  | 'santa-corgi'
+  | 'reindeer-retriever'
+  | 'snowy-husky'
+  | 'ginger-pug'
+  | 'elf-poodle'
+  | 'present-frenchie'
+  // Food Puppies
+  | 'latte-shiba'
+  | 'ramen-corgi'
+  | 'donut-frenchie'
+  | 'sundae-samoyed'
+  | 'pancake-dachshund'
+  | 'pizza-pug'
+  // Costume Puppies
+  | 'dino-corgi'
+  | 'frog-pug'
+  | 'shark-husky'
+  | 'unicorn-poodle'
+  | 'pumpkin-beagle'
+  | 'panda-shiba'
+  // Playful Puppies
+  | 'belly-corgi'
+  | 'ball-retriever'
+  | 'leaf-beagle'
+  | 'bubble-poodle'
+  | 'yarn-frenchie'
+  | 'snow-samoyed';
 
 export type PuppyStatus =
   | 'QUEUED'
@@ -56,6 +122,8 @@ export interface PuppyUnit {
   bouncePhase: number;
   targetRow: number | null;
   targetCol: number | null;
+  orbitPos: number;
+  orbitDir: 1 | -1;
 }
 
 export interface TongueAttack {
@@ -122,12 +190,19 @@ export interface PlayfieldLayout {
   activeTrayHeight: number;
   queueTrayY: number;
   queueTrayHeight: number;
+  orbitLeft: number;
+  orbitRight: number;
+  orbitTop: number;
+  orbitBottom: number;
+  orbitCornerRadius: number;
+  floaterSize: number;
   activeSlots: SlotRect[];
   queueSlots: SlotRect[];
 }
 
 export interface StarterDefinition {
   id: StarterId;
+  series: StarterSeries;
   name: string;
   shortLabel: string;
   subtitle: string;
