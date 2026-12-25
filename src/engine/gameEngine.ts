@@ -40,8 +40,10 @@ export class GameEngine {
   public currentLevel: LevelData | null = null;
   public grid: GridCell[][] = [];
   public palette: PaletteColor[] = [];
-  public activeSlots: Array<PuppyUnit | null> = Array(ACTIVE_SLOT_COUNT).fill(null);
-  public queueSlots: Array<PuppyUnit | null> = Array(QUEUE_SLOT_COUNT).fill(null);
+  public activeSlots: Array<PuppyUnit | null> =
+    Array(ACTIVE_SLOT_COUNT).fill(null);
+  public queueSlots: Array<PuppyUnit | null> =
+    Array(QUEUE_SLOT_COUNT).fill(null);
   public deck: PuppyUnit[] = [];
   public tongues: TongueAttack[] = [];
   public particles: Particle[] = [];
@@ -182,9 +184,7 @@ export class GameEngine {
 
   canResumeGame(): boolean {
     return (
-      this.state === 'MENU' &&
-      this.pausedFromPlaying &&
-      this.hasActiveLevel()
+      this.state === 'MENU' && this.pausedFromPlaying && this.hasActiveLevel()
     );
   }
 
@@ -271,9 +271,7 @@ export class GameEngine {
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
       const speed =
-        kind === 'heart'
-          ? 38 + Math.random() * 54
-          : 55 + Math.random() * 110;
+        kind === 'heart' ? 38 + Math.random() * 54 : 55 + Math.random() * 110;
       const maxLife =
         kind === 'heart'
           ? 0.55 + Math.random() * 0.25
@@ -369,7 +367,9 @@ export class GameEngine {
         if (layout) {
           const slot = orbitPosToSlotRect(
             layout,
-            puppy && puppy.id === tongue.puppyId ? puppy.orbitPos : tongue.activeSlotIndex / ACTIVE_SLOT_COUNT,
+            puppy && puppy.id === tongue.puppyId
+              ? puppy.orbitPos
+              : tongue.activeSlotIndex / ACTIVE_SLOT_COUNT,
             tongue.activeSlotIndex,
           );
           this.spawnBurst(slot.mouthX, slot.mouthY, color.lightHex, 3, 'crumb');
@@ -389,8 +389,20 @@ export class GameEngine {
                 puppy.orbitPos,
                 tongue.activeSlotIndex,
               );
-              this.spawnBurst(slot.centerX, slot.centerY - 6, '#fb7185', 4, 'heart');
-              this.spawnBurst(slot.centerX, slot.centerY - 4, '#fde047', 4, 'star');
+              this.spawnBurst(
+                slot.centerX,
+                slot.centerY - 6,
+                '#fb7185',
+                4,
+                'heart',
+              );
+              this.spawnBurst(
+                slot.centerX,
+                slot.centerY - 4,
+                '#fde047',
+                4,
+                'star',
+              );
             }
             this.callbacks.onCelebrate?.();
           } else {
@@ -528,8 +540,7 @@ export class GameEngine {
             target.col,
             4,
           );
-          const proximityFactor =
-            orbitDist <= 0.16 ? 1 - orbitDist / 0.16 : 0;
+          const proximityFactor = orbitDist <= 0.16 ? 1 - orbitDist / 0.16 : 0;
           const clusterFactor = Math.min(1, nearby / 6);
           const speedBoost = proximityFactor * (0.3 + 0.7 * clusterFactor);
           const durationMs = Math.round(

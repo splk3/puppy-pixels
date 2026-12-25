@@ -31,19 +31,29 @@ describe('playfield coordinate mapping & 360° perimeter orbit', () => {
 
       // Grid stays strictly inside the orbit lane
       expect(layout.orbitLeft).toBeLessThan(layout.gridX);
-      expect(layout.orbitRight).toBeGreaterThan(layout.gridX + layout.gridSizePx);
+      expect(layout.orbitRight).toBeGreaterThan(
+        layout.gridX + layout.gridSizePx,
+      );
       expect(layout.orbitTop).toBeLessThan(layout.gridY);
-      expect(layout.orbitBottom).toBeGreaterThan(layout.gridY + layout.gridSizePx);
+      expect(layout.orbitBottom).toBeGreaterThan(
+        layout.gridY + layout.gridSizePx,
+      );
 
       // Full floater sprite clearance stays inside the canvas and above the status bar
       const halfFloater = layout.floaterSize / 2;
       expect(layout.orbitLeft - halfFloater).toBeGreaterThanOrEqual(2);
       expect(layout.orbitRight + halfFloater).toBeLessThanOrEqual(vp.width - 2);
       expect(layout.orbitTop - halfFloater).toBeGreaterThanOrEqual(2);
-      expect(layout.orbitBottom + halfFloater).toBeLessThanOrEqual(layout.activeTrayY);
+      expect(layout.orbitBottom + halfFloater).toBeLessThanOrEqual(
+        layout.activeTrayY,
+      );
 
-      expect(layout.activeTrayY + layout.activeTrayHeight).toBeLessThan(layout.queueTrayY);
-      expect(layout.queueTrayY + layout.queueTrayHeight).toBeLessThanOrEqual(vp.height);
+      expect(layout.activeTrayY + layout.activeTrayHeight).toBeLessThan(
+        layout.queueTrayY,
+      );
+      expect(layout.queueTrayY + layout.queueTrayHeight).toBeLessThanOrEqual(
+        vp.height,
+      );
 
       // All 6 perimeter anchors hit exact coordinates on all 8 border targets
       const perimeterTargets = [

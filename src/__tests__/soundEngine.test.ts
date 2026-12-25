@@ -14,7 +14,10 @@ class FakeAudioContext {
   currentTime = 10;
   state = 'running';
   destination = {};
-  gains: Array<{ gain: ReturnType<typeof audioParam>; connect: ReturnType<typeof vi.fn> }> = [];
+  gains: Array<{
+    gain: ReturnType<typeof audioParam>;
+    connect: ReturnType<typeof vi.fn>;
+  }> = [];
   oscillators: Array<{
     frequency: ReturnType<typeof audioParam>;
     type: string;

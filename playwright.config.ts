@@ -9,10 +9,7 @@ export default defineConfig({
   workers: 1,
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  reporter: [
-    [process.env.CI ? 'github' : 'list'],
-    ['html', { open: 'never' }],
-  ],
+  reporter: [[process.env.CI ? 'github' : 'list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'http://127.0.0.1:4173/puppy-pixels/',
     trace: 'retain-on-failure',

@@ -12,7 +12,12 @@ export function rgbToHex(r: number, g: number, b: number): string {
 /**
  * Positive factor lightens toward white; negative factor darkens toward deep indigo/black.
  */
-export function shadeHex(r: number, g: number, b: number, factor: number): string {
+export function shadeHex(
+  r: number,
+  g: number,
+  b: number,
+  factor: number,
+): string {
   if (factor >= 0) {
     return rgbToHex(
       r + (255 - r) * factor,

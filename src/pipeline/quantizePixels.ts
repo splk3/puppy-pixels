@@ -121,7 +121,8 @@ export function quantizeRgbaBufferToGrid(
       break;
     }
 
-    let nearest = activeEntries[0].id === smallest.id ? activeEntries[1] : activeEntries[0];
+    let nearest =
+      activeEntries[0].id === smallest.id ? activeEntries[1] : activeEntries[0];
     let bestDist = Infinity;
     for (const candidate of activeEntries) {
       if (candidate.id === smallest.id) {

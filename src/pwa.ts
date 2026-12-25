@@ -8,10 +8,7 @@ export interface BeforeInstallPromptEvent extends Event {
 }
 
 export type PwaInstallState =
-  | 'hidden'
-  | 'prompt-available'
-  | 'ios-instructions'
-  | 'installed';
+  'hidden' | 'prompt-available' | 'ios-instructions' | 'installed';
 
 interface NavigatorWithStandalone extends Navigator {
   standalone?: boolean;
@@ -68,9 +65,11 @@ export function registerServiceWorker(): void {
   }
 
   const register = () => {
-    void navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {
-      // Service worker registration is progressive enhancement; ignore errors.
-    });
+    void navigator.serviceWorker
+      .register('./sw.js', { scope: './' })
+      .catch(() => {
+        // Service worker registration is progressive enhancement; ignore errors.
+      });
   };
 
   if (document.readyState === 'complete') {

@@ -55,9 +55,12 @@ export class HudController {
   private readonly starterNav = mustGet<HTMLElement>('starter-nav');
   private readonly btnMenu = mustGet<HTMLButtonElement>('btn-menu');
   private readonly btnUploadHud = mustGet<HTMLButtonElement>('btn-upload-hud');
-  private readonly btnUploadMenu = mustGet<HTMLButtonElement>('btn-upload-menu');
-  private readonly btnResumeMenu = mustGet<HTMLButtonElement>('btn-resume-menu');
-  private readonly btnInstallPwa = mustGet<HTMLButtonElement>('btn-install-pwa');
+  private readonly btnUploadMenu =
+    mustGet<HTMLButtonElement>('btn-upload-menu');
+  private readonly btnResumeMenu =
+    mustGet<HTMLButtonElement>('btn-resume-menu');
+  private readonly btnInstallPwa =
+    mustGet<HTMLButtonElement>('btn-install-pwa');
   private readonly iosInstallHint = mustGet<HTMLElement>('ios-install-hint');
   private readonly btnMute = mustGet<HTMLButtonElement>('btn-mute');
   private readonly fileInput = mustGet<HTMLInputElement>('file-input');
@@ -70,7 +73,8 @@ export class HudController {
 
   private readonly menuDialog = mustGet<HTMLDialogElement>('menu-dialog');
   private readonly winDialog = mustGet<HTMLDialogElement>('win-dialog');
-  private readonly gameOverDialog = mustGet<HTMLDialogElement>('gameover-dialog');
+  private readonly gameOverDialog =
+    mustGet<HTMLDialogElement>('gameover-dialog');
 
   private readonly winSubtitle = mustGet<HTMLElement>('win-subtitle');
   private readonly winPixels = mustGet<HTMLElement>('win-pixels');
@@ -82,8 +86,10 @@ export class HudController {
 
   private readonly gameOverProgress = mustGet<HTMLElement>('gameover-progress');
   private readonly gameOverBar = mustGet<HTMLElement>('gameover-bar');
-  private readonly btnGameOverRetry = mustGet<HTMLButtonElement>('btn-gameover-retry');
-  private readonly btnGameOverMenu = mustGet<HTMLButtonElement>('btn-gameover-menu');
+  private readonly btnGameOverRetry =
+    mustGet<HTMLButtonElement>('btn-gameover-retry');
+  private readonly btnGameOverMenu =
+    mustGet<HTMLButtonElement>('btn-gameover-menu');
 
   constructor(
     engine: GameEngine,
@@ -162,7 +168,9 @@ export class HudController {
       btn.dataset.starterBtn = def.id;
       const done = this.completedStarters.has(def.id);
       btn.textContent = done ? `${def.shortLabel} ✓` : def.shortLabel;
-      btn.title = done ? `${def.name} (Solved!)` : `${def.name} — ${def.subtitle}`;
+      btn.title = done
+        ? `${def.name} (Solved!)`
+        : `${def.name} — ${def.subtitle}`;
       btn.className = done
         ? 'h-9 shrink-0 rounded-xl border bg-slate-900/60 px-1.5 sm:px-2 text-[11px] sm:text-xs font-extrabold text-indigo-100 opacity-75 transition hover:opacity-100 active:scale-95'
         : 'h-9 shrink-0 rounded-xl border bg-slate-900/75 px-1.5 sm:px-2 text-[11px] sm:text-xs font-extrabold text-white transition active:scale-95';
@@ -178,8 +186,9 @@ export class HudController {
   }
 
   private renderSeriesTabs(): void {
-    const focusedSeries = this.seriesTabs
-      .querySelector<HTMLButtonElement>(':focus')?.dataset.series;
+    const focusedSeries =
+      this.seriesTabs.querySelector<HTMLButtonElement>(':focus')?.dataset
+        .series;
     this.seriesTabs.innerHTML = '';
 
     for (const s of SERIES_DEFINITIONS) {
@@ -190,7 +199,8 @@ export class HudController {
       const isSelected = s.id === this.selectedSeries;
       btn.setAttribute('aria-selected', String(isSelected));
       const progress = getSeriesProgress(s.id, this.completedStarters);
-      const allSolved = progress.total > 0 && progress.completed === progress.total;
+      const allSolved =
+        progress.total > 0 && progress.completed === progress.total;
       btn.textContent = allSolved
         ? `${s.emoji} ${s.shortLabel} ✓`
         : `${s.emoji} ${s.shortLabel}`;
@@ -214,7 +224,10 @@ export class HudController {
     const activeDef =
       SERIES_DEFINITIONS.find((s) => s.id === this.selectedSeries) ??
       SERIES_DEFINITIONS[0];
-    const activeProgress = getSeriesProgress(activeDef.id, this.completedStarters);
+    const activeProgress = getSeriesProgress(
+      activeDef.id,
+      this.completedStarters,
+    );
     this.seriesHeading.textContent =
       activeProgress.completed > 0
         ? `${activeDef.emoji} ${activeDef.label} · ${activeProgress.completed}/${activeProgress.total} solved`
@@ -232,7 +245,10 @@ export class HudController {
       const card = document.createElement('button');
       card.type = 'button';
       card.dataset.solved = String(isDone);
-      card.setAttribute('aria-label', isDone ? `${def.name} — Solved` : def.name);
+      card.setAttribute(
+        'aria-label',
+        isDone ? `${def.name} — Solved` : def.name,
+      );
       card.title = isDone
         ? `${def.name} (Solved!) — tap to replay`
         : `${def.name} — ${def.subtitle}`;
@@ -408,8 +424,11 @@ export class HudController {
   }
 
   private scrollStarterIntoView(id: StarterId): void {
-    const button = [...this.starterNav.querySelectorAll<HTMLButtonElement>('[data-starter-btn]')]
-      .find((candidate) => candidate.dataset.starterBtn === id);
+    const button = [
+      ...this.starterNav.querySelectorAll<HTMLButtonElement>(
+        '[data-starter-btn]',
+      ),
+    ].find((candidate) => candidate.dataset.starterBtn === id);
     button?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }
 
@@ -523,7 +542,10 @@ export class HudController {
       this.btnMute.innerHTML = muted
         ? `<svg class="h-4 w-4 text-rose-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>`
         : `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.5a9.5 9.5 0 0 1 0 13"/></svg>`;
-      this.btnMute.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+      this.btnMute.setAttribute(
+        'aria-label',
+        muted ? 'Unmute sound' : 'Mute sound',
+      );
       this.btnMute.setAttribute('aria-pressed', String(muted));
       if (!muted) {
         this.sound.unlock();
@@ -569,7 +591,11 @@ export class HudController {
     });
 
     // Reset returnValue on close per Modern Web Guidance
-    for (const dialog of [this.menuDialog, this.winDialog, this.gameOverDialog]) {
+    for (const dialog of [
+      this.menuDialog,
+      this.winDialog,
+      this.gameOverDialog,
+    ]) {
       dialog.addEventListener('close', () => {
         dialog.returnValue = '';
       });
@@ -620,7 +646,12 @@ export class HudController {
 
     // Keyboard shortcuts (1-6 to deploy queue puppies on desktop)
     window.addEventListener('keydown', (e) => {
-      if (this.engine.state !== 'PLAYING' || e.ctrlKey || e.metaKey || e.altKey) {
+      if (
+        this.engine.state !== 'PLAYING' ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey
+      ) {
         return;
       }
       const idx = ['1', '2', '3', '4', '5', '6'].indexOf(e.key);

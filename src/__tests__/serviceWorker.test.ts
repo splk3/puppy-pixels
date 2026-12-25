@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import type { EmittedFile, OutputBundle, NormalizedOutputOptions, PluginContext } from 'rollup';
+import type {
+  EmittedFile,
+  OutputBundle,
+  NormalizedOutputOptions,
+  PluginContext,
+} from 'rollup';
 import { describe, expect, it, vi } from 'vitest';
 import { precacheBuildAssets } from '../../vite.config';
 
@@ -14,7 +19,9 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-function buildWorker(options: { html?: string; app?: string; reverse?: boolean } = {}) {
+function buildWorker(
+  options: { html?: string; app?: string; reverse?: boolean } = {},
+) {
   const plugin = precacheBuildAssets();
   const hook = plugin.generateBundle;
   if (!hook) throw new Error('Expected generateBundle hook');
@@ -25,13 +32,24 @@ function buildWorker(options: { html?: string; app?: string; reverse?: boolean }
     { type: 'chunk', fileName: 'assets/lazy-def.js' },
     { type: 'asset', fileName: 'assets/app-ghi.css' },
     { type: 'asset', fileName: 'assets/image.png' },
-    { type: 'asset', fileName: 'index.html', source: options.html ?? '<html>app</html>' },
+    {
+      type: 'asset',
+      fileName: 'index.html',
+      source: options.html ?? '<html>app</html>',
+    },
   ];
   if (options.reverse) entries.reverse();
   handler.call(
-    { emitFile: (file: EmittedFile) => { emitted.push(file); return 'id'; } } as unknown as PluginContext,
+    {
+      emitFile: (file: EmittedFile) => {
+        emitted.push(file);
+        return 'id';
+      },
+    } as unknown as PluginContext,
     {} as NormalizedOutputOptions,
-    Object.fromEntries(entries.map((entry) => [entry.fileName, entry])) as unknown as OutputBundle,
+    Object.fromEntries(
+      entries.map((entry) => [entry.fileName, entry]),
+    ) as unknown as OutputBundle,
     false,
   );
   const file = emitted[0];
@@ -42,19 +60,36 @@ function buildWorker(options: { html?: string; app?: string; reverse?: boolean }
   return file.source;
 }
 
-function worker(source: string, fetchImpl: (request: unknown) => Promise<unknown>) {
+function worker(
+  source: string,
+  fetchImpl: (request: unknown) => Promise<unknown>,
+) {
   const listeners: Record<string, (event: TestEvent) => void> = {};
   const cache = {
-    addAll: vi.fn(async (_assets: string[]) => {}),
-    match: vi.fn(async (_request: unknown): Promise<unknown> => undefined),
-    put: vi.fn(async (_request: unknown, _response: unknown) => {}),
+    addAll: vi.fn(async (assets: string[]) => {
+      void assets;
+    }),
+    match: vi.fn(async (request: unknown): Promise<unknown> => {
+      void request;
+      return undefined;
+    }),
+    put: vi.fn(async (request: unknown, response: unknown) => {
+      void request;
+      void response;
+    }),
   };
   const skipWaiting = vi.fn(async () => {});
   const claim = vi.fn(async () => {});
   const caches = {
-    open: vi.fn(async (_name: string) => cache),
+    open: vi.fn(async (name: string) => {
+      void name;
+      return cache;
+    }),
     keys: vi.fn(async (): Promise<string[]> => []),
-    delete: vi.fn(async (_name: string) => true),
+    delete: vi.fn(async (name: string) => {
+      void name;
+      return true;
+    }),
   };
   runInNewContext(source, {
     URL,
@@ -63,7 +98,10 @@ function worker(source: string, fetchImpl: (request: unknown) => Promise<unknown
     self: {
       location: { origin: 'https://example.com' },
       registration: { scope: 'https://example.com/puppy-pixels/' },
-      addEventListener: (type: string, listener: (event: TestEvent) => void) => {
+      addEventListener: (
+        type: string,
+        listener: (event: TestEvent) => void,
+      ) => {
         listeners[type] = listener;
       },
       skipWaiting,
@@ -87,8 +125,12 @@ function dispatch(
   let response: Promise<unknown> | undefined;
   listener({
     request,
-    waitUntil: (promise) => { lifetime = promise; },
-    respondWith: (promise) => { response = promise; },
+    waitUntil: (promise) => {
+      lifetime = promise;
+    },
+    respondWith: (promise) => {
+      response = promise;
+    },
   });
   return { lifetime, response };
 }
@@ -130,10 +172,16 @@ describe('service worker', () => {
       return sw.caches.open.mock.calls[0][0];
     };
     const initial = await cacheName(buildWorker());
-    expect(initial).toMatch(/^puppy-pixels-https%3A%2F%2Fexample\.com%2Fpuppy-pixels%2F-[a-f0-9]{64}$/);
+    expect(initial).toMatch(
+      /^puppy-pixels-https%3A%2F%2Fexample\.com%2Fpuppy-pixels%2F-[a-f0-9]{64}$/,
+    );
     expect(await cacheName(buildWorker({ reverse: true }))).toBe(initial);
-    expect(await cacheName(buildWorker({ app: 'assets/app-new.js' }))).not.toBe(initial);
-    expect(await cacheName(buildWorker({ html: '<html>new content</html>' }))).not.toBe(initial);
+    expect(await cacheName(buildWorker({ app: 'assets/app-new.js' }))).not.toBe(
+      initial,
+    );
+    expect(
+      await cacheName(buildWorker({ html: '<html>new content</html>' })),
+    ).not.toBe(initial);
   });
 
   it('preserves old caches on install failure and deletes only prior app caches on activation', async () => {
@@ -144,11 +192,20 @@ describe('service worker', () => {
     expect(sw.caches.delete).not.toHaveBeenCalled();
     expect(sw.skipWaiting).not.toHaveBeenCalled();
     const current = sw.caches.open.mock.calls[0][0];
-    await expect(dispatch(sw.listeners.install, request('navigate')).lifetime).resolves.toBeUndefined();
+    await expect(
+      dispatch(sw.listeners.install, request('navigate')).lifetime,
+    ).resolves.toBeUndefined();
     expect(sw.caches.delete).not.toHaveBeenCalled();
     const previous = `puppy-pixels-${encodeURIComponent('https://example.com/puppy-pixels/')}-${'a'.repeat(64)}`;
     const otherScope = `puppy-pixels-${encodeURIComponent('https://example.com/other/')}-${'a'.repeat(64)}`;
-    sw.caches.keys.mockResolvedValue([current, 'puppy-pixels-v1', previous, otherScope, 'puppy-pixels-other', 'other-app']);
+    sw.caches.keys.mockResolvedValue([
+      current,
+      'puppy-pixels-v1',
+      previous,
+      otherScope,
+      'puppy-pixels-other',
+      'other-app',
+    ]);
     await dispatch(sw.listeners.activate, request('navigate')).lifetime;
     expect(sw.caches.delete.mock.calls.map(([name]) => name)).toEqual([
       previous,
@@ -176,7 +233,10 @@ describe('service worker', () => {
     expect(navigation.lifetime).toBeUndefined();
     expect(active.cache.put).not.toHaveBeenCalled();
 
-    const replacement = worker(buildWorker({ app: 'assets/app-new.js' }), async () => undefined);
+    const replacement = worker(
+      buildWorker({ app: 'assets/app-new.js' }),
+      async () => undefined,
+    );
     replacement.cache.addAll.mockRejectedValueOnce(new Error('offline'));
     await expect(
       dispatch(replacement.listeners.install, request('navigate')).lifetime,
@@ -195,7 +255,10 @@ describe('service worker', () => {
     const write = deferred<void>();
     const cached = {};
     const copy = {};
-    const sw = worker(readFileSync('public/sw.js', 'utf8'), () => network.promise);
+    const sw = worker(
+      readFileSync('public/sw.js', 'utf8'),
+      () => network.promise,
+    );
     sw.cache.match.mockResolvedValue(cached);
     sw.cache.put.mockImplementation(() => write.promise);
     const assetRequest = request('no-cors');
@@ -203,9 +266,13 @@ describe('service worker', () => {
     expect(event.lifetime).toBeDefined();
     expect(await event.response).toBe(cached);
     let finished = false;
-    void event.lifetime?.then(() => { finished = true; });
+    void event.lifetime?.then(() => {
+      finished = true;
+    });
     network.resolve({ ok: true, type: 'basic', clone: () => copy });
-    await vi.waitFor(() => expect(sw.cache.put).toHaveBeenCalledWith(assetRequest, copy));
+    await vi.waitFor(() =>
+      expect(sw.cache.put).toHaveBeenCalledWith(assetRequest, copy),
+    );
     expect(finished).toBe(false);
     write.resolve();
     await event.lifetime;
@@ -214,12 +281,19 @@ describe('service worker', () => {
 
   it('does not let non-navigation shell requests replace install-time HTML', async () => {
     const installedHtml = { version: 'installed build' };
-    const response = { ok: true, type: 'basic', clone: () => ({ version: 'new deployment' }) };
+    const response = {
+      ok: true,
+      type: 'basic',
+      clone: () => ({ version: 'new deployment' }),
+    };
     for (const url of [
       'https://example.com/puppy-pixels/',
       'https://example.com/puppy-pixels/index.html',
     ]) {
-      const sw = worker(readFileSync('public/sw.js', 'utf8'), async () => response);
+      const sw = worker(
+        readFileSync('public/sw.js', 'utf8'),
+        async () => response,
+      );
       sw.cache.match.mockResolvedValue(installedHtml);
       const event = dispatch(sw.listeners.fetch, request('no-cors', url));
       expect(await event.response).toBe(installedHtml);
@@ -242,7 +316,10 @@ describe('service worker', () => {
     await expect(asset.lifetime).resolves.toBeUndefined();
 
     const response = { ok: true, type: 'basic', clone: () => ({}) };
-    const online = worker(readFileSync('public/sw.js', 'utf8'), async () => response);
+    const online = worker(
+      readFileSync('public/sw.js', 'utf8'),
+      async () => response,
+    );
     online.cache.put.mockRejectedValue(new Error('quota'));
     const event = dispatch(online.listeners.fetch, request('no-cors'));
     expect(await event.response).toBe(response);

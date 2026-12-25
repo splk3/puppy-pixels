@@ -1,7 +1,9 @@
 import { expect, tapQueue, test, upload } from './helpers';
 import { computePlayfieldLayout } from '../src/renderer/layout';
 
-test('PWA install button follows the browser prompt lifecycle', async ({ healthyPage: page }) => {
+test('PWA install button follows the browser prompt lifecycle', async ({
+  healthyPage: page,
+}) => {
   const installButton = page.locator('#btn-install-pwa');
   await expect(installButton).toBeHidden();
 
@@ -12,8 +14,11 @@ test('PWA install button follows the browser prompt lifecycle', async ({ healthy
         platforms: ['web'],
         userChoice: Promise.resolve({ outcome: 'accepted', platform: 'web' }),
         prompt: () => {
-          (window as Window & { installPromptCalls?: number }).installPromptCalls =
-            ((window as Window & { installPromptCalls?: number }).installPromptCalls ?? 0) + 1;
+          (
+            window as Window & { installPromptCalls?: number }
+          ).installPromptCalls =
+            ((window as Window & { installPromptCalls?: number })
+              .installPromptCalls ?? 0) + 1;
           return Promise.resolve();
         },
       },
@@ -26,23 +31,34 @@ test('PWA install button follows the browser prompt lifecycle', async ({ healthy
   await expect(installButton).toBeVisible();
   await installButton.click();
   await expect(installButton).toBeHidden();
-  expect(await page.evaluate(
-    () => (window as Window & { installPromptCalls?: number }).installPromptCalls,
-  )).toBe(1);
+  expect(
+    await page.evaluate(
+      () =>
+        (window as Window & { installPromptCalls?: number }).installPromptCalls,
+    ),
+  ).toBe(1);
 });
 
-test('HUD counters remain readable without live announcements', async ({ healthyPage: page }) => {
+test('HUD counters remain readable without live announcements', async ({
+  healthyPage: page,
+}) => {
   await upload(page);
 
   const pixels = page.locator('#hud-pixels');
   const deck = page.locator('#hud-deck');
   const counters = pixels.locator('..').locator('..');
   await expect(counters).toContainText('Pixels remaining: 16');
-  await expect(counters).toContainText('Puppies remaining in deck and queue: 1');
+  await expect(counters).toContainText(
+    'Puppies remaining in deck and queue: 1',
+  );
   for (const counter of [pixels, deck]) {
-    expect(await counter.evaluate((element) =>
-      element.closest('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"]'),
-    )).toBeNull();
+    expect(
+      await counter.evaluate((element) =>
+        element.closest(
+          '[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"]',
+        ),
+      ),
+    ).toBeNull();
   }
   for (const id of ['board-status-announcements', 'toast', 'dialog-toast']) {
     await expect(page.locator(`#${id}`)).toHaveAttribute('role', 'status');
@@ -52,16 +68,22 @@ test('HUD counters remain readable without live announcements', async ({ healthy
   const firstButton = page.locator('#accessible-queue-0');
   await firstButton.focus();
   await firstButton.press('Enter');
-  await expect(page.locator('#board-status-announcements')).toContainText('Queue updated:');
+  await expect(page.locator('#board-status-announcements')).toContainText(
+    'Queue updated:',
+  );
   await expect(page.locator('#win-dialog')).toBeVisible();
   await expect(pixels).toHaveText('0');
   await expect(deck).toHaveText('0');
   await page.locator('#btn-win-replay').click();
   await expect(counters).toContainText('Pixels remaining: 16');
-  await expect(counters).toContainText('Puppies remaining in deck and queue: 1');
+  await expect(counters).toContainText(
+    'Puppies remaining in deck and queue: 1',
+  );
 });
 
-test('accessible queue buttons track the board and deploy from the keyboard', async ({ healthyPage: page }) => {
+test('accessible queue buttons track the board and deploy from the keyboard', async ({
+  healthyPage: page,
+}) => {
   await upload(page, 'image/png', true);
 
   const description = page.locator('#board-status-description');
@@ -80,18 +102,28 @@ test('accessible queue buttons track the board and deploy from the keyboard', as
 
   await firstButton.focus();
   await expect(firstButton).toBeFocused();
-  await expect.poll(() => queue.evaluate((element) => getComputedStyle(element).clipPath)).toBe('none');
+  await expect
+    .poll(() => queue.evaluate((element) => getComputedStyle(element).clipPath))
+    .toBe('none');
   await firstButton.press('Enter');
-  await expect(page.locator('#board-status-announcements')).toContainText('Queue updated:');
+  await expect(page.locator('#board-status-announcements')).toContainText(
+    'Queue updated:',
+  );
 
   await page.evaluate(() => {
     for (let index = 0; index < 6; index++) {
-      const button = document.getElementById(`accessible-queue-${index}`) as HTMLButtonElement;
+      const button = document.getElementById(
+        `accessible-queue-${index}`,
+      ) as HTMLButtonElement;
       button.click();
     }
   });
-  await expect.poll(() => queue.locator('button[aria-disabled="true"]').count()).toBe(6);
-  expect(await firstButton.evaluate((button: HTMLButtonElement) => button.disabled)).toBe(false);
+  await expect
+    .poll(() => queue.locator('button[aria-disabled="true"]').count())
+    .toBe(6);
+  expect(
+    await firstButton.evaluate((button: HTMLButtonElement) => button.disabled),
+  ).toBe(false);
   await expect(firstButton).toBeFocused();
 
   await page.locator('#btn-menu').click();
@@ -102,12 +134,17 @@ test('accessible queue buttons track the board and deploy from the keyboard', as
   }
 });
 
-test('allows zoom outside the canvas while preserving touch controls', async ({ healthyPage: page }) => {
-  const viewport = await page.locator('meta[name="viewport"]').getAttribute('content');
+test('allows zoom outside the canvas while preserving touch controls', async ({
+  healthyPage: page,
+}) => {
+  const viewport = await page
+    .locator('meta[name="viewport"]')
+    .getAttribute('content');
   expect(viewport).not.toMatch(/maximum-scale|user-scalable\s*=\s*no/i);
 
   const touchActions = await page.evaluate(() => {
-    const action = (selector: string) => getComputedStyle(document.querySelector(selector)!).touchAction;
+    const action = (selector: string) =>
+      getComputedStyle(document.querySelector(selector)!).touchAction;
     return {
       html: action('html'),
       body: action('body'),
@@ -133,13 +170,19 @@ for (const viewport of [
   { width: 412, height: 915 },
   { width: 915, height: 412 },
 ]) {
-  test(`touch gameplay and dialogs at ${viewport.width}x${viewport.height}`, async ({ healthyPage: page }) => {
+  test(`touch gameplay and dialogs at ${viewport.width}x${viewport.height}`, async ({
+    healthyPage: page,
+  }) => {
     await page.setViewportSize(viewport);
     await upload(page);
     const canvas = page.locator('#game-canvas');
-    await expect.poll(async () => (await canvas.boundingBox())?.width).toBeGreaterThan(0);
+    await expect
+      .poll(async () => (await canvas.boundingBox())?.width)
+      .toBeGreaterThan(0);
     const geometry = await page.evaluate(() => {
-      const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
+      const canvas = document.getElementById(
+        'game-canvas',
+      ) as HTMLCanvasElement;
       const rect = canvas.getBoundingClientRect();
       return {
         width: rect.width,
@@ -157,8 +200,12 @@ for (const viewport of [
     expect(geometry.bufferWidth).toBeGreaterThanOrEqual(geometry.width);
     expect(geometry.right).toBeLessThanOrEqual(geometry.viewportWidth + 1);
     expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewportHeight + 1);
-    expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.viewportWidth + 1);
-    expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.viewportHeight + 1);
+    expect(geometry.scrollWidth).toBeLessThanOrEqual(
+      geometry.viewportWidth + 1,
+    );
+    expect(geometry.scrollHeight).toBeLessThanOrEqual(
+      geometry.viewportHeight + 1,
+    );
     await tapQueue(page, 0);
     await expect(page.locator('#win-dialog')).toBeVisible();
     await expect(page.locator('#hud-pixels')).toHaveText('0');
@@ -171,13 +218,18 @@ for (const viewport of [
   });
 }
 
-test('maps queue taps to the rendered canvas on a short viewport', async ({ healthyPage: page }) => {
+test('maps queue taps to the rendered canvas on a short viewport', async ({
+  healthyPage: page,
+}) => {
   await page.setViewportSize({ width: 915, height: 320 });
   await upload(page);
   const canvas = page.locator('#game-canvas');
   const box = await canvas.boundingBox();
   expect(box).not.toBeNull();
-  const layout = computePlayfieldLayout(Math.round(box!.width), Math.round(box!.height));
+  const layout = computePlayfieldLayout(
+    Math.round(box!.width),
+    Math.round(box!.height),
+  );
   expect(layout.canvasHeight).toBeGreaterThan(box!.height);
   const slot = layout.queueSlots[0];
   await page.touchscreen.tap(

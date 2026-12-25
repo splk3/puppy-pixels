@@ -166,9 +166,10 @@ export function orbitPosToSlotRect(
  * Maps a normalized clockwise orbit position u in [0, 1) to the nearest
  * (row, col) anchor along the 48×48 outer perimeter.
  */
-export function orbitPosToGridAnchor(
-  orbitPos: number,
-): { row: number; col: number } {
+export function orbitPosToGridAnchor(orbitPos: number): {
+  row: number;
+  col: number;
+} {
   const u = normalizeOrbitPos(orbitPos);
   const maxIdx = GRID_SIZE - 1;
   const side = Math.min(3, Math.floor(u * 4));
@@ -237,11 +238,10 @@ export function computePlayfieldLayout(
   // Size 6 queue slots comfortably within columnWidth (tappable across 320px–768px)
   const queueGap = 5;
   const queuePad = 10;
-  const maxQueueSlotW = (columnWidth - queuePad * 2 - queueGap * (QUEUE_SLOT_COUNT - 1)) / QUEUE_SLOT_COUNT;
-  const targetSlotSize = Math.max(
-    42,
-    Math.min(80, maxQueueSlotW, h * 0.12),
-  );
+  const maxQueueSlotW =
+    (columnWidth - queuePad * 2 - queueGap * (QUEUE_SLOT_COUNT - 1)) /
+    QUEUE_SLOT_COUNT;
+  const targetSlotSize = Math.max(42, Math.min(80, maxQueueSlotW, h * 0.12));
   const queueTrayHeight = Math.round(targetSlotSize + 24);
   const queueTrayY = h - bottomMargin - queueTrayHeight;
   const activeTrayY = queueTrayY - trayGap - activeBarHeight;
@@ -350,16 +350,19 @@ export function computeTongueCurve(
   const sign = outDot >= 0 ? 1 : -1;
   const bow = Math.min(26, dist * 0.14);
 
-  const cpX = Math.max(6, Math.min(layout.canvasWidth - 6, midX + nx * bow * sign));
-  const cpY = Math.max(6, Math.min(layout.canvasHeight - 6, midY + ny * bow * sign));
+  const cpX = Math.max(
+    6,
+    Math.min(layout.canvasWidth - 6, midX + nx * bow * sign),
+  );
+  const cpY = Math.max(
+    6,
+    Math.min(layout.canvasHeight - 6, midY + ny * bow * sign),
+  );
 
   return { p0, cp: { x: cpX, y: cpY }, p1 };
 }
 
-export function evaluateQuadBezier(
-  curve: QuadBezier,
-  t: number,
-): Point2D {
+export function evaluateQuadBezier(curve: QuadBezier, t: number): Point2D {
   const u = Math.max(0, Math.min(1, t));
   const inv = 1 - u;
   return {

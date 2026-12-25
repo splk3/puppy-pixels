@@ -1,9 +1,5 @@
 import { getExposedColorIds } from '../engine/perimeter';
-import {
-  QUEUE_SLOT_COUNT,
-  type PaletteColor,
-  type PuppyUnit,
-} from '../types';
+import { QUEUE_SLOT_COUNT, type PaletteColor, type PuppyUnit } from '../types';
 import type { GameEngine } from '../engine/gameEngine';
 
 interface QueueButtonState {
@@ -58,7 +54,11 @@ function colorName(color: PaletteColor): string {
   return `palette color ${color.id + 1}, ${name} (${hex})`;
 }
 
-function describePuppy(index: number, puppy: PuppyUnit | null, engine: GameEngine): string {
+function describePuppy(
+  index: number,
+  puppy: PuppyUnit | null,
+  engine: GameEngine,
+): string {
   if (!puppy) {
     return `Queue slot ${index + 1}: empty.`;
   }
@@ -66,14 +66,23 @@ function describePuppy(index: number, puppy: PuppyUnit | null, engine: GameEngin
   return `Queue slot ${index + 1}: ${color} puppy, ${puppy.remainingCapacity} of ${puppy.maxCapacity} capacity pixels remaining.`;
 }
 
-export function createAccessibilitySnapshot(engine: GameEngine): AccessibilitySnapshot {
-  const queued = engine.queueSlots.map((puppy, index) => describePuppy(index, puppy, engine));
-  const exposedColorIds = [...getExposedColorIds(engine.grid)].sort((a, b) => a - b);
+export function createAccessibilitySnapshot(
+  engine: GameEngine,
+): AccessibilitySnapshot {
+  const queued = engine.queueSlots.map((puppy, index) =>
+    describePuppy(index, puppy, engine),
+  );
+  const exposedColorIds = [...getExposedColorIds(engine.grid)].sort(
+    (a, b) => a - b,
+  );
   const exposedCounts = new Map<number, number>();
   for (const row of engine.grid) {
     for (const cell of row) {
       if (cell.active && cell.exposed && cell.colorId !== null) {
-        exposedCounts.set(cell.colorId, (exposedCounts.get(cell.colorId) ?? 0) + 1);
+        exposedCounts.set(
+          cell.colorId,
+          (exposedCounts.get(cell.colorId) ?? 0) + 1,
+        );
       }
     }
   }

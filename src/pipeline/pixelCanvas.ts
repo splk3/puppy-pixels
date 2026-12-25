@@ -57,7 +57,14 @@ export class PixelCanvas {
     }
   }
 
-  roundRect(x: number, y: number, w: number, h: number, r: number, color: number): void {
+  roundRect(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    r: number,
+    color: number,
+  ): void {
     const x0 = x;
     const y0 = y;
     const x1 = x + w - 1;
@@ -120,7 +127,13 @@ export class PixelCanvas {
     this.ellipse(cx, cy, r, r, color);
   }
 
-  ring(cx: number, cy: number, rOuter: number, rInner: number, color: number): void {
+  ring(
+    cx: number,
+    cy: number,
+    rOuter: number,
+    rInner: number,
+    color: number,
+  ): void {
     const x0 = Math.floor(cx - rOuter - 1);
     const x1 = Math.ceil(cx + rOuter + 1);
     const y0 = Math.floor(cy - rOuter - 1);
@@ -169,7 +182,14 @@ export class PixelCanvas {
     }
   }
 
-  line(x0: number, y0: number, x1: number, y1: number, color: number, thickness = 1): void {
+  line(
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    color: number,
+    thickness = 1,
+  ): void {
     const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
     const r = (thickness - 1) / 2;
     for (let i = 0; i <= steps; i++) {
@@ -194,7 +214,10 @@ export class PixelCanvas {
     color: number,
     thickness = 1,
   ): void {
-    const steps = Math.max(24, Math.ceil(Math.max(rx, ry) * Math.abs(endRad - startRad) * 2.5));
+    const steps = Math.max(
+      24,
+      Math.ceil(Math.max(rx, ry) * Math.abs(endRad - startRad) * 2.5),
+    );
     const r = (thickness - 1) / 2;
     for (let i = 0; i <= steps; i++) {
       const a = startRad + ((endRad - startRad) * i) / steps;
@@ -271,33 +294,13 @@ export class PixelCanvas {
 }
 
 // Reusable crisp pixel stamps
-export const SPARKLE_LG = [
-  '..#..',
-  '..#..',
-  '#####',
-  '..#..',
-  '..#..',
-];
+export const SPARKLE_LG = ['..#..', '..#..', '#####', '..#..', '..#..'];
 
-export const SPARKLE_SM = [
-  '.#.',
-  '###',
-  '.#.',
-];
+export const SPARKLE_SM = ['.#.', '###', '.#.'];
 
-export const STAR_X = [
-  '#.#',
-  '.#.',
-  '#.#',
-];
+export const STAR_X = ['#.#', '.#.', '#.#'];
 
-export const HEART_SM = [
-  '.#.#.',
-  '#####',
-  '#####',
-  '.###.',
-  '..#..',
-];
+export const HEART_SM = ['.#.#.', '#####', '#####', '.###.', '..#..'];
 
 export const CLOUD_SM = [
   '..###..##..',
@@ -306,26 +309,11 @@ export const CLOUD_SM = [
   '.#########.',
 ];
 
-export const EYE_5X5 = [
-  '.###.',
-  '#W##.',
-  '#####',
-  '###W#',
-  '.###.',
-];
+export const EYE_5X5 = ['.###.', '#W##.', '#####', '###W#', '.###.'];
 
-export const PAW_SM = [
-  '.#.#.',
-  '#...#',
-  '.###.',
-  '.###.',
-];
+export const PAW_SM = ['.#.#.', '#...#', '.###.', '.###.'];
 
-export const BONE_SM = [
-  '.#...#.',
-  '#######',
-  '.#...#.',
-];
+export const BONE_SM = ['.#...#.', '#######', '.#...#.'];
 
 export const MUSIC_NOTE = [
   '..###',
@@ -336,53 +324,17 @@ export const MUSIC_NOTE = [
   '###..',
 ];
 
-export const SHURIKEN = [
-  '..#..',
-  '.###.',
-  '##.##',
-  '.###.',
-  '..#..',
-];
+export const SHURIKEN = ['..#..', '.###.', '##.##', '.###.', '..#..'];
 
-export const DAISY = [
-  '.#.#.',
-  '#CCC#',
-  '.#Y#.',
-  '#CCC#',
-  '.#.#.',
-];
+export const DAISY = ['.#.#.', '#CCC#', '.#Y#.', '#CCC#', '.#.#.'];
 
-export const SNOWFLAKE_SM = [
-  '#.#.#',
-  '.###.',
-  '#####',
-  '.###.',
-  '#.#.#',
-];
+export const SNOWFLAKE_SM = ['#.#.#', '.###.', '#####', '.###.', '#.#.#'];
 
-export const LEAF_SM = [
-  '..##.',
-  '.###.',
-  '####.',
-  '.#...',
-  '#....',
-];
+export const LEAF_SM = ['..##.', '.###.', '####.', '.#...', '#....'];
 
-export const BUBBLE_SM = [
-  '.###.',
-  '#W..#',
-  '#...#',
-  '#...#',
-  '.###.',
-];
+export const BUBBLE_SM = ['.###.', '#W..#', '#...#', '#...#', '.###.'];
 
-export const ZZZ_SM = [
-  '###',
-  '..#',
-  '.#.',
-  '#..',
-  '###',
-];
+export const ZZZ_SM = ['###', '..#', '.#.', '#..', '###'];
 
 /**
  * Draws a crisp festive Santa hat with fluffy white trim and dangling pom-pom

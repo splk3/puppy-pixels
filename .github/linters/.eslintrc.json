@@ -1,0 +1,17 @@
+{
+  "root": true,
+  "env": {
+    "browser": true,
+    "es2022": true,
+    "node": true
+  },
+  "parserOptions": {
+    "ecmaVersion": "latest",
+    "sourceType": "module"
+  },
+  "rules": {
+    "n/no-extraneous-import": "off",
+    "n/no-missing-import": "off",
+    "n/no-unsupported-features/node-builtins": "off"
+  }
+}

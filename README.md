@@ -80,14 +80,14 @@ npm run dev
 
 ### Available Scripts
 
-| Command | Description |
-| :--- | :--- |
-| `npm run dev` | Start the Vite development server |
-| `npm test` | Run all Vitest unit tests (`vitest run`) |
+| Command            | Description                                                                                |
+| :----------------- | :----------------------------------------------------------------------------------------- |
+| `npm run dev`      | Start the Vite development server                                                          |
+| `npm test`         | Run all Vitest unit tests (`vitest run`)                                                   |
 | `npm run test:e2e` | Type-check browser test tooling and test an existing production build with Chromium/WebKit |
-| `npm run build` | Type-check (`tsc --noEmit`) and build production bundle to `dist/` |
-| `npm run preview` | Serve the built `dist/` bundle locally |
-| `npm run cap:sync` | Build `dist/` and sync assets into native Capacitor projects |
+| `npm run build`    | Type-check (`tsc --noEmit`) and build production bundle to `dist/`                         |
+| `npm run preview`  | Serve the built `dist/` bundle locally                                                     |
+| `npm run cap:sync` | Build `dist/` and sync assets into native Capacitor projects                               |
 
 ### Controls
 
@@ -127,7 +127,7 @@ In PR review, inspect the **CI / Test and Build** check for the pushed head comm
 
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) automatically publishes on pushes/merges to `main`. It installs dependencies, type-checks/builds, uploads `dist/` as a Pages artifact, and deploys through the `github-pages` environment. Unit/browser tests run on non-main pushes only and are not rerun during publishing.
 
-Enable **Settings > Pages > Build and deployment > Source > GitHub Actions** once. The expected site URL is **https://splk3.github.io/puppy-pixels/**; the deployment job also reports the published URL. If desired, configure a branch ruleset/protection rule to require the **Test and Build** check before merging into `main`. These settings are separate from workflow files.
+Enable **Settings > Pages > Build and deployment > Source > GitHub Actions** once. The expected site URL is **<https://splk3.github.io/puppy-pixels/>**; the deployment job also reports the published URL. If desired, configure a branch ruleset/protection rule to require the **Test and Build** check before merging into `main`. These settings are separate from workflow files.
 
 Vite's relative asset paths support the repository subpath without changing Capacitor packaging. No generated bundle or `gh-pages` branch is committed.
 
@@ -144,11 +144,13 @@ npx cap open android
 ## Remaining Items & Next Steps
 
 ### Testing & QA Coverage
+
 - [x] Add Chromium/WebKit browser tests covering PNG/JPG/WebP upload selection, drag-and-drop, and deterministic gameplay.
 - [x] Exercise **Win** (100% cleared) and **Game Over** (stalemate timeout + Retry Same Puzzle) modal flows through real gameplay.
 - [x] Verify touch gameplay and dialogs at `320×568`, `360×640`, `412×915`, and landscape viewports.
 
 ### Capacitor Android & Native Polish
+
 - [ ] Generate and commit the Android platform scaffold (`npx cap add android`) when ready for native builds.
 - [ ] Add `@capacitor/app` to handle the Android hardware back button cleanly (closing modals or returning to the Menu instead of exiting mid-game).
 - [ ] Add `@capacitor/haptics` for consistent tactile feedback on Android devices (falling back to `navigator.vibrate` on web).
@@ -156,11 +158,13 @@ npx cap open android
 - [ ] Test the packaged APK on physical Android hardware (WebView DPR scaling, file picker permissions for gallery/camera uploads, audio unlock on touch).
 
 ### Gameplay & UX Enhancements
+
 - [ ] Persist mute preference, best completion times, and cleared starter badges in `localStorage`.
-- [ ] Add optional accessibility aids (colorblind patterns/symbols on pixels and puppy collars, reduced-motion mode).
+- [ ] Add optional accessibility aids (color blind patterns/symbols on pixels and puppy collars, reduced-motion mode).
 - [ ] Add optional photo import options (contain vs. center-crop toggle, palette count selector `2–6`, preview before starting).
 - [ ] Explore optional casual mode features (e.g., "shoo" a stuck active puppy back to the deck or a limited undo).
 
 ### CI / CD & Distribution
+
 - [x] Add non-main push checks for PR review and automatic `main` branch GitHub Pages publishing.
 - [ ] Configure signed Android release builds (Gradle keystore via GitHub Secrets) for Play Store or sideload distribution.

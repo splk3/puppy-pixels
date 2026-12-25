@@ -7,18 +7,20 @@ import type { StarterDefinition, StarterId, StarterSeries } from '../types';
 export const COMPLETED_STARTERS_STORAGE_KEY =
   'puppy-pixels:completed-starters:v1';
 
-const VALID_STARTER_IDS = new Set<string>(
-  STARTER_DEFINITIONS.map((d) => d.id),
-);
+const VALID_STARTER_IDS = new Set<string>(STARTER_DEFINITIONS.map((d) => d.id));
 
-export function getStartersBySeries(series: StarterSeries): StarterDefinition[] {
+export function getStartersBySeries(
+  series: StarterSeries,
+): StarterDefinition[] {
   return STARTER_DEFINITIONS.filter((d) => d.series === series);
 }
 
 export function isSeriesUnlocked(
-  _series: StarterSeries,
-  _completed?: ReadonlySet<StarterId>,
+  series: StarterSeries,
+  completed?: ReadonlySet<StarterId>,
 ): boolean {
+  void series;
+  void completed;
   return true;
 }
 
@@ -37,8 +39,9 @@ export function getSeriesProgress(
 }
 
 export function getUnlockedStarters(
-  _completed?: ReadonlySet<StarterId>,
+  completed?: ReadonlySet<StarterId>,
 ): StarterDefinition[] {
+  void completed;
   return [...STARTER_DEFINITIONS];
 }
 
@@ -47,22 +50,27 @@ export function getNextStarterAfterWin(
   completed: ReadonlySet<StarterId>,
 ): StarterDefinition {
   const currentDef =
-    STARTER_DEFINITIONS.find((d) => d.id === currentId) ?? STARTER_DEFINITIONS[0];
+    STARTER_DEFINITIONS.find((d) => d.id === currentId) ??
+    STARTER_DEFINITIONS[0];
 
   // Prefer the next unbeaten starter in the current series
   const currentSeries = getStartersBySeries(currentDef.series);
   const currentIdx = currentSeries.findIndex((d) => d.id === currentDef.id);
   for (let offset = 1; offset <= currentSeries.length; offset++) {
-    const candidate = currentSeries[(currentIdx + offset) % currentSeries.length];
+    const candidate =
+      currentSeries[(currentIdx + offset) % currentSeries.length];
     if (!completed.has(candidate.id)) {
       return candidate;
     }
   }
 
   // Advance cleanly to the next series in SERIES_DEFINITIONS order
-  const seriesIdx = SERIES_DEFINITIONS.findIndex((s) => s.id === currentDef.series);
+  const seriesIdx = SERIES_DEFINITIONS.findIndex(
+    (s) => s.id === currentDef.series,
+  );
   for (let offset = 1; offset <= SERIES_DEFINITIONS.length; offset++) {
-    const nextSeries = SERIES_DEFINITIONS[(seriesIdx + offset) % SERIES_DEFINITIONS.length];
+    const nextSeries =
+      SERIES_DEFINITIONS[(seriesIdx + offset) % SERIES_DEFINITIONS.length];
     const nextUnbeaten = getStartersBySeries(nextSeries.id).find(
       (d) => !completed.has(d.id),
     );

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildPaletteColor, getContrastTextColor } from '../pipeline/colorUtils';
+import {
+  buildPaletteColor,
+  getContrastTextColor,
+} from '../pipeline/colorUtils';
 
 function luminance(r: number, g: number, b: number): number {
   const linear = (channel: number) => {
@@ -25,7 +28,9 @@ describe('palette text contrast', () => {
           const whiteRatio = 1.05 / (light + 0.05);
           const text = getContrastTextColor(r, g, b);
           expect(text).toBe(blackRatio >= whiteRatio ? '#000000' : '#ffffff');
-          expect(text === '#000000' ? blackRatio : whiteRatio).toBeGreaterThanOrEqual(4.5);
+          expect(
+            text === '#000000' ? blackRatio : whiteRatio,
+          ).toBeGreaterThanOrEqual(4.5);
         }
       }
     }

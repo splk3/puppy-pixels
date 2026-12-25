@@ -14,11 +14,14 @@ type InstallChoice = { outcome: InstallOutcome; platform: string };
 
 function createPromptEvent(userChoice: Promise<InstallChoice>) {
   const prompt = vi.fn(async () => {});
-  const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
-    platforms: ['web'],
-    userChoice,
-    prompt,
-  });
+  const event = Object.assign(
+    new Event('beforeinstallprompt', { cancelable: true }),
+    {
+      platforms: ['web'],
+      userChoice,
+      prompt,
+    },
+  );
   return { event: event as BeforeInstallPromptEvent, prompt };
 }
 
@@ -28,9 +31,13 @@ function dispatchPrompt(userChoice: Promise<InstallChoice>) {
   return prompt;
 }
 
-function trackInstallButtonVisibility(controller: PwaInstallController): boolean[] {
+function trackInstallButtonVisibility(
+  controller: PwaInstallController,
+): boolean[] {
   const visibility: boolean[] = [];
-  controller.subscribe((state) => visibility.push(state === 'prompt-available'));
+  controller.subscribe((state) =>
+    visibility.push(state === 'prompt-available'),
+  );
   return visibility;
 }
 
@@ -63,7 +70,9 @@ describe('PWA helpers', () => {
       isStandaloneDisplayMode({
         navigator: {} as Navigator,
         matchMedia: (query) =>
-          ({ matches: query === '(display-mode: standalone)' }) as MediaQueryList,
+          ({
+            matches: query === '(display-mode: standalone)',
+          }) as MediaQueryList,
       }),
     ).toBe(true);
 
@@ -96,22 +105,40 @@ describe('PWA helpers', () => {
     const swNav = { serviceWorker: {} as ServiceWorkerContainer };
 
     expect(
-      shouldRegisterServiceWorker({ protocol: 'https:', hostname: 'example.com' }, swNav),
+      shouldRegisterServiceWorker(
+        { protocol: 'https:', hostname: 'example.com' },
+        swNav,
+      ),
     ).toBe(true);
     expect(
-      shouldRegisterServiceWorker({ protocol: 'http:', hostname: 'localhost' }, swNav),
+      shouldRegisterServiceWorker(
+        { protocol: 'http:', hostname: 'localhost' },
+        swNav,
+      ),
     ).toBe(true);
     expect(
-      shouldRegisterServiceWorker({ protocol: 'http:', hostname: '127.0.0.1' }, swNav),
+      shouldRegisterServiceWorker(
+        { protocol: 'http:', hostname: '127.0.0.1' },
+        swNav,
+      ),
     ).toBe(true);
     expect(
-      shouldRegisterServiceWorker({ protocol: 'http:', hostname: '192.168.1.5' }, swNav),
+      shouldRegisterServiceWorker(
+        { protocol: 'http:', hostname: '192.168.1.5' },
+        swNav,
+      ),
     ).toBe(false);
     expect(
-      shouldRegisterServiceWorker({ protocol: 'capacitor:', hostname: 'localhost' }, swNav),
+      shouldRegisterServiceWorker(
+        { protocol: 'capacitor:', hostname: 'localhost' },
+        swNav,
+      ),
     ).toBe(false);
     expect(
-      shouldRegisterServiceWorker({ protocol: 'https:', hostname: 'example.com' }, {}),
+      shouldRegisterServiceWorker(
+        { protocol: 'https:', hostname: 'example.com' },
+        {},
+      ),
     ).toBe(false);
   });
 

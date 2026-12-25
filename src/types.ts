@@ -114,11 +114,7 @@ export type StarterId =
   | 'jackolantern-husky';
 
 export type PuppyStatus =
-  | 'QUEUED'
-  | 'ACTIVE'
-  | 'EATING'
-  | 'STUCK'
-  | 'CELEBRATING';
+  'QUEUED' | 'ACTIVE' | 'EATING' | 'STUCK' | 'CELEBRATING';
 
 export type PuppyBreedVariant = 'pointy' | 'floppy' | 'curly';
 

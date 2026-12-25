@@ -1,5 +1,6 @@
-const CACHE_PREFIX = 'puppy-pixels-' + encodeURIComponent(self.registration.scope) + '-';
-const CACHE_NAME = CACHE_PREFIX + (/* BUILD_VERSION */ 'dev');
+const CACHE_PREFIX =
+  'puppy-pixels-' + encodeURIComponent(self.registration.scope) + '-';
+const CACHE_NAME = CACHE_PREFIX + /* BUILD_VERSION */ 'dev';
 
 const BUILD_ASSETS = /* BUILD_ASSETS */ [];
 
@@ -30,14 +31,14 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) =>
-              key !== CACHE_NAME &&
-              key.startsWith(CACHE_PREFIX) &&
-              /^[a-f0-9]{64}$/.test(key.slice(CACHE_PREFIX.length)),
+            .filter(
+              (key) =>
+                key !== CACHE_NAME &&
+                key.startsWith(CACHE_PREFIX) &&
+                /^[a-f0-9]{64}$/.test(key.slice(CACHE_PREFIX.length)),
             )
             .map((key) => caches.delete(key)),
-        )
-        .then(() => self.clients.claim()),
+        ).then(() => self.clients.claim()),
       ),
   );
 });
@@ -67,14 +68,20 @@ self.addEventListener('fetch', (event) => {
 
   // Stale-while-revalidate for same-origin static assets (JS, CSS, icons, manifest)
   const shellRootPath = new URL('./', self.registration.scope).pathname;
-  const shellIndexPath = new URL('./index.html', self.registration.scope).pathname;
-  const isAppShellRequest = url.pathname === shellRootPath || url.pathname === shellIndexPath;
+  const shellIndexPath = new URL('./index.html', self.registration.scope)
+    .pathname;
+  const isAppShellRequest =
+    url.pathname === shellRootPath || url.pathname === shellIndexPath;
   const cachePromise = caches.open(CACHE_NAME);
-  const networkFetch = cachePromise.then(() => fetch(request)).then((response) => ({
-    response,
-    copy: response.ok && response.type === 'basic' ? response.clone() : null,
-  }));
-  const networkResult = networkFetch.then(({ response }) => response).catch(() => undefined);
+  const networkFetch = cachePromise
+    .then(() => fetch(request))
+    .then((response) => ({
+      response,
+      copy: response.ok && response.type === 'basic' ? response.clone() : null,
+    }));
+  const networkResult = networkFetch
+    .then(({ response }) => response)
+    .catch(() => undefined);
   event.waitUntil(
     Promise.all([cachePromise, networkFetch])
       .then(async ([cache, { copy }]) => {

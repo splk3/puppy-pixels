@@ -49,7 +49,10 @@ function buildHistogramFallbackPalette(
   rgba: Uint8ClampedArray,
   maxColors: number,
 ): RawRgb[] {
-  const buckets = new Map<string, { r: number; g: number; b: number; count: number }>();
+  const buckets = new Map<
+    string,
+    { r: number; g: number; b: number; count: number }
+  >();
   for (let i = 0; i < rgba.length; i += 4) {
     if (rgba[i + 3] < 128) {
       continue;
@@ -156,10 +159,7 @@ function buildLevelFromCanvas(
   );
 
   // Extract palette using Color Thief v3+ from the full source canvas
-  const rawPalette = extractPaletteWithColorThief(
-    sourceCanvas,
-    imageData.data,
-  );
+  const rawPalette = extractPaletteWithColorThief(sourceCanvas, imageData.data);
 
   // Quantize every active pixel to nearest palette color & merge tiny clusters (< 15 px)
   const quantized = quantizeRgbaBufferToGrid(
@@ -194,7 +194,8 @@ function buildLevelFromCanvas(
 }
 
 export function buildStarterLevel(id: StarterId): LevelData {
-  const def = STARTER_DEFINITIONS.find((d) => d.id === id) ?? STARTER_DEFINITIONS[0];
+  const def =
+    STARTER_DEFINITIONS.find((d) => d.id === id) ?? STARTER_DEFINITIONS[0];
   const art = renderStarterArt(def.id);
 
   const quantized = quantizeRgbaBufferToGrid(
@@ -245,7 +246,9 @@ function loadImageElement(url: string): Promise<HTMLImageElement> {
     img.decoding = 'async';
     img.onload = () => resolve(img);
     img.onerror = () =>
-      reject(new Error('Could not decode this image file. Try a PNG, JPG, or WebP.'));
+      reject(
+        new Error('Could not decode this image file. Try a PNG, JPG, or WebP.'),
+      );
     img.src = url;
   });
 }
@@ -266,7 +269,10 @@ export async function buildUploadedImageLevel(file: File): Promise<LevelData> {
   try {
     const img = await loadImageElement(objectUrl);
     const maxDim = 512;
-    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const scale = Math.min(
+      1,
+      maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1),
+    );
     const targetW = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
     const targetH = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
 

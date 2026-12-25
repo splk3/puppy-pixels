@@ -29,7 +29,10 @@ describe('series progression & unlock logic', () => {
     for (const s of SERIES_DEFINITIONS) {
       expect(isSeriesUnlocked(s.id, completed)).toBe(true);
       expect(getStartersBySeries(s.id)).toHaveLength(6);
-      expect(getSeriesProgress(s.id, completed)).toEqual({ completed: 0, total: 6 });
+      expect(getSeriesProgress(s.id, completed)).toEqual({
+        completed: 0,
+        total: 6,
+      });
     }
     expect(getUnlockedStarters(completed)).toHaveLength(66);
   });
@@ -67,7 +70,11 @@ describe('series progression & unlock logic', () => {
 
   it('persists and loads completed starters safely, ignoring corrupt or unknown entries', () => {
     const storage = makeMemoryStorage();
-    const initial = new Set<StarterId>(['sunny-corgi', 'santa-corgi', 'ramen-corgi']);
+    const initial = new Set<StarterId>([
+      'sunny-corgi',
+      'santa-corgi',
+      'ramen-corgi',
+    ]);
     saveCompletedStarters(initial, storage);
 
     const loaded = loadCompletedStarters(storage);

@@ -14,7 +14,9 @@ function makeSeededRng(seed: number): () => number {
 }
 
 describe('balanced puppy deck generator', () => {
-  const edgeCounts = [15, 20, 25, 26, 27, 28, 29, 30, 31, 39, 40, 49, 50, 77, 199, 640, 2304];
+  const edgeCounts = [
+    15, 20, 25, 26, 27, 28, 29, 30, 31, 39, 40, 49, 50, 77, 199, 640, 2304,
+  ];
 
   it('partitions counts with exact sum and strict [15, 25] bounds for count >= 30', () => {
     const rng = makeSeededRng(42);

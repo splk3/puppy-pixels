@@ -1,6 +1,6 @@
 import type { PaletteColor, PuppyUnit, SlotRect } from '../types';
 
-function drawRoundedRectPath(
+export function drawRoundedRectPath(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -49,7 +49,8 @@ export function drawCartoonPuppy(
     scaleX = 0.85 + 0.3 * pop;
     scaleY = 0.85 + 0.3 * pop;
   } else if (puppy.status === 'STUCK' && stalemateRatio > 0) {
-    shakeX = Math.sin(t * 42 + puppy.bouncePhase) * (1.2 + stalemateRatio * 2.2);
+    shakeX =
+      Math.sin(t * 42 + puppy.bouncePhase) * (1.2 + stalemateRatio * 2.2);
   }
 
   ctx.save();
@@ -77,8 +78,18 @@ export function drawCartoonPuppy(
     for (const dir of [-1, 1]) {
       ctx.beginPath();
       ctx.moveTo(dir * s * 0.27, -s * 0.08);
-      ctx.quadraticCurveTo(dir * s * 0.33, -s * 0.42, dir * s * 0.16, -s * 0.39);
-      ctx.quadraticCurveTo(dir * s * 0.07, -s * 0.33, dir * s * 0.08, -s * 0.16);
+      ctx.quadraticCurveTo(
+        dir * s * 0.33,
+        -s * 0.42,
+        dir * s * 0.16,
+        -s * 0.39,
+      );
+      ctx.quadraticCurveTo(
+        dir * s * 0.07,
+        -s * 0.33,
+        dir * s * 0.08,
+        -s * 0.16,
+      );
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -86,8 +97,18 @@ export function drawCartoonPuppy(
       ctx.fillStyle = '#fda4af';
       ctx.beginPath();
       ctx.moveTo(dir * s * 0.23, -s * 0.12);
-      ctx.quadraticCurveTo(dir * s * 0.26, -s * 0.33, dir * s * 0.16, -s * 0.32);
-      ctx.quadraticCurveTo(dir * s * 0.11, -s * 0.27, dir * s * 0.12, -s * 0.16);
+      ctx.quadraticCurveTo(
+        dir * s * 0.26,
+        -s * 0.33,
+        dir * s * 0.16,
+        -s * 0.32,
+      );
+      ctx.quadraticCurveTo(
+        dir * s * 0.11,
+        -s * 0.27,
+        dir * s * 0.12,
+        -s * 0.16,
+      );
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = color.darkHex;
@@ -159,7 +180,13 @@ export function drawCartoonPuppy(
     ctx.lineCap = 'round';
     for (const dir of [-1, 1]) {
       ctx.beginPath();
-      ctx.arc(dir * eyeOffsetX, eyeY + s * 0.02, s * 0.055, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.arc(
+        dir * eyeOffsetX,
+        eyeY + s * 0.02,
+        s * 0.055,
+        Math.PI * 1.15,
+        Math.PI * 1.85,
+      );
       ctx.stroke();
     }
   } else if (puppy.status === 'STUCK') {
@@ -170,7 +197,13 @@ export function drawCartoonPuppy(
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(dir * eyeOffsetX - s * 0.015, eyeY - s * 0.015, s * 0.016, 0, Math.PI * 2);
+      ctx.arc(
+        dir * eyeOffsetX - s * 0.015,
+        eyeY - s * 0.015,
+        s * 0.016,
+        0,
+        Math.PI * 2,
+      );
       ctx.fill();
       ctx.fillStyle = '#1e1b4b';
     }
@@ -190,7 +223,12 @@ export function drawCartoonPuppy(
     ctx.fillStyle = '#38bdf8';
     ctx.beginPath();
     ctx.moveTo(s * 0.27, dropY - s * 0.07);
-    ctx.quadraticCurveTo(s * 0.34, dropY + s * 0.02, s * 0.27, dropY + s * 0.05);
+    ctx.quadraticCurveTo(
+      s * 0.34,
+      dropY + s * 0.02,
+      s * 0.27,
+      dropY + s * 0.05,
+    );
     ctx.quadraticCurveTo(s * 0.2, dropY + s * 0.02, s * 0.27, dropY - s * 0.07);
     ctx.fill();
   } else {
@@ -201,7 +239,13 @@ export function drawCartoonPuppy(
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(dir * eyeOffsetX - s * 0.016, eyeY - s * 0.018, s * 0.02, 0, Math.PI * 2);
+      ctx.arc(
+        dir * eyeOffsetX - s * 0.016,
+        eyeY - s * 0.018,
+        s * 0.02,
+        0,
+        Math.PI * 2,
+      );
       ctx.fill();
     }
   }
@@ -227,7 +271,14 @@ export function drawCartoonPuppy(
     ctx.stroke();
   } else {
     ctx.fillStyle = '#fb7185';
-    drawRoundedRectPath(ctx, -s * 0.036, s * 0.1, s * 0.072, s * 0.072, s * 0.036);
+    drawRoundedRectPath(
+      ctx,
+      -s * 0.036,
+      s * 0.1,
+      s * 0.072,
+      s * 0.072,
+      s * 0.036,
+    );
     ctx.fill();
     ctx.strokeStyle = '#1e1b4b';
     ctx.lineWidth = Math.max(1.4, s * 0.024);
@@ -247,7 +298,14 @@ export function drawCartoonPuppy(
   const badgeY = s * 0.19;
 
   ctx.fillStyle = '#1e1b4b';
-  drawRoundedRectPath(ctx, badgeX - 1.5, badgeY - 1.5, badgeW + 3, badgeH + 3, badgeH / 2 + 1.5);
+  drawRoundedRectPath(
+    ctx,
+    badgeX - 1.5,
+    badgeY - 1.5,
+    badgeW + 3,
+    badgeH + 3,
+    badgeH / 2 + 1.5,
+  );
   ctx.fill();
 
   ctx.fillStyle = color.hex;

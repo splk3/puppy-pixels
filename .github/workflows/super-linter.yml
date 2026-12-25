@@ -29,3 +29,6 @@ jobs:
           VALIDATE_ALL_CODEBASE: true
           VALIDATE_BIOME_FORMAT: false
           VALIDATE_BIOME_LINT: false
+          ESLINT_USE_FLAT_CONFIG: false
+          LINTER_RULES_PATH: .github/linters
+          JSCPD_CONFIG_FILE: .jscpd.json

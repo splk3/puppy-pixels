@@ -21,12 +21,12 @@ import {
 export function buildSunnyCorgi(): StarterPixelArt {
   // 0: Sky Blue, 1: Corgi Orange, 2: Warm Cream, 3: Coral Rose, 4: Sunny Gold, 5: Deep Indigo
   const palette: readonly RawRgb[] = [
-    rgb(56, 189, 248),  // #38bdf8
-    rgb(249, 115, 22),  // #f97316
+    rgb(56, 189, 248), // #38bdf8
+    rgb(249, 115, 22), // #f97316
     rgb(255, 247, 237), // #fff7ed
-    rgb(244, 63, 94),   // #f43f5e
-    rgb(253, 224, 71),  // #fde047
-    rgb(30, 27, 75),    // #1e1b4b
+    rgb(244, 63, 94), // #f43f5e
+    rgb(253, 224, 71), // #fde047
+    rgb(30, 27, 75), // #1e1b4b
   ];
   const SKY = 0;
   const ORG = 1;
@@ -68,11 +68,43 @@ export function buildSunnyCorgi(): StarterPixelArt {
   fg.ellipse(23.5, 42.5, 7.5, 8, CRM);
 
   // Tall pointy corgi ears
-  fg.poly([[10, 21], [7, 6], [13, 6], [19, 16]], ORG);
-  fg.poly([[37, 21], [40, 6], [34, 6], [28, 16]], ORG);
+  fg.poly(
+    [
+      [10, 21],
+      [7, 6],
+      [13, 6],
+      [19, 16],
+    ],
+    ORG,
+  );
+  fg.poly(
+    [
+      [37, 21],
+      [40, 6],
+      [34, 6],
+      [28, 16],
+    ],
+    ORG,
+  );
   // Inner coral ears
-  fg.poly([[11.5, 19], [9.5, 9.5], [13, 9.5], [16.5, 16.5]], CRL);
-  fg.poly([[35.5, 19], [37.5, 9.5], [34, 9.5], [30.5, 16.5]], CRL);
+  fg.poly(
+    [
+      [11.5, 19],
+      [9.5, 9.5],
+      [13, 9.5],
+      [16.5, 16.5],
+    ],
+    CRL,
+  );
+  fg.poly(
+    [
+      [35.5, 19],
+      [37.5, 9.5],
+      [34, 9.5],
+      [30.5, 16.5],
+    ],
+    CRL,
+  );
   // Cream ear fluff tufts
   fg.line(12, 18, 15, 17, CRM);
   fg.line(35, 18, 32, 17, CRM);
@@ -82,7 +114,14 @@ export function buildSunnyCorgi(): StarterPixelArt {
   fg.ellipse(11.5, 28, 5, 4.5, CRM);
   fg.ellipse(35.5, 28, 5, 4.5, CRM);
   // Forehead blaze + cream muzzle
-  fg.poly([[23.5, 13.5], [19.5, 23], [27.5, 23]], CRM);
+  fg.poly(
+    [
+      [23.5, 13.5],
+      [19.5, 23],
+      [27.5, 23],
+    ],
+    CRM,
+  );
   fg.ellipse(23.5, 29.5, 10.5, 7, CRM);
 
   // Eyebrow tan/gold dots
@@ -140,11 +179,11 @@ export function buildBerryFrenchie(): StarterPixelArt {
   // 0: Berry Pink, 1: Royal Purple, 2: Deep Plum, 3: Vanilla Cream, 4: Sunny Gold, 5: Mint Leaf
   const palette: readonly RawRgb[] = [
     rgb(244, 114, 182), // #f472b6
-    rgb(147, 51, 234),  // #9333ea
-    rgb(46, 16, 101),   // #2e1065
+    rgb(147, 51, 234), // #9333ea
+    rgb(46, 16, 101), // #2e1065
     rgb(254, 243, 199), // #fef3c7
-    rgb(250, 204, 21),  // #facc15
-    rgb(45, 212, 191),  // #2dd4bf
+    rgb(250, 204, 21), // #facc15
+    rgb(45, 212, 191), // #2dd4bf
   ];
   const PNK = 0;
   const PRP = 1;
@@ -205,8 +244,22 @@ export function buildBerryFrenchie(): StarterPixelArt {
 
   // Mint hair bow perched cleanly at base of right ear with crisp plum rim
   const bow = new PixelCanvas();
-  bow.poly([[29, 11], [34, 13.5], [29, 16.5]], MNT);
-  bow.poly([[39, 11], [34, 13.5], [39, 16.5]], MNT);
+  bow.poly(
+    [
+      [29, 11],
+      [34, 13.5],
+      [29, 16.5],
+    ],
+    MNT,
+  );
+  bow.poly(
+    [
+      [39, 11],
+      [34, 13.5],
+      [39, 16.5],
+    ],
+    MNT,
+  );
   bow.circle(34, 13.8, 1.5, GLD);
   bow.addOuterOutline(PLM);
   fg.blit(bow);
@@ -215,13 +268,7 @@ export function buildBerryFrenchie(): StarterPixelArt {
   fg.ellipse(23.5, 31, 10.5, 6.2, CRM);
 
   // Bright, joyful wide-eyed puppy eyes with dual highlights & mint twinkle
-  const FR_EYE = [
-    '.###.',
-    '#W##.',
-    '#####',
-    '###M#',
-    '.###.',
-  ];
+  const FR_EYE = ['.###.', '#W##.', '#####', '###M#', '.###.'];
   fg.stamp(14, 21, FR_EYE, { '#': PLM, W: CRM, M: MNT });
   fg.stamp(29, 21, FR_EYE, { '#': PLM, W: CRM, M: MNT });
   // Cute tiny cream eyebrow dots
@@ -245,7 +292,14 @@ export function buildBerryFrenchie(): StarterPixelArt {
 
   // Sunny yellow bandana collar with cream polka dots + mint charm
   fg.roundRect(12, 36, 24, 3.5, 1.5, MNT);
-  fg.poly([[12.5, 39], [34.5, 39], [23.5, 46.5]], GLD);
+  fg.poly(
+    [
+      [12.5, 39],
+      [34.5, 39],
+      [23.5, 46.5],
+    ],
+    GLD,
+  );
   fg.set(18, 41, CRM);
   fg.set(29, 41, CRM);
   fg.set(23.5, 43.5, CRM);
@@ -267,12 +321,12 @@ export function buildBerryFrenchie(): StarterPixelArt {
 export function buildMintyShiba(): StarterPixelArt {
   // 0: Fresh Mint, 1: Honey Amber, 2: Cocoa Brown, 3: Cream, 4: Coral Pink, 5: Deep Indigo
   const palette: readonly RawRgb[] = [
-    rgb(20, 184, 166),  // #14b8a6
-    rgb(245, 158, 11),  // #f59e0b
-    rgb(146, 64, 14),   // #92400e
+    rgb(20, 184, 166), // #14b8a6
+    rgb(245, 158, 11), // #f59e0b
+    rgb(146, 64, 14), // #92400e
     rgb(255, 251, 235), // #fffbeb
     rgb(251, 113, 133), // #fb7185
-    rgb(30, 27, 75),    // #1e1b4b
+    rgb(30, 27, 75), // #1e1b4b
   ];
   const MNT = 0;
   const AMB = 1;
@@ -351,8 +405,22 @@ export function buildMintyShiba(): StarterPixelArt {
   // Coral collar & bow-tie with crisp dark outline separation
   const bowtie = new PixelCanvas();
   bowtie.roundRect(13, 35.5, 21, 3.5, 1.5, CRL);
-  bowtie.poly([[16.5, 36], [23.5, 38.5], [16.5, 42]], CRL);
-  bowtie.poly([[30.5, 36], [23.5, 38.5], [30.5, 42]], CRL);
+  bowtie.poly(
+    [
+      [16.5, 36],
+      [23.5, 38.5],
+      [16.5, 42],
+    ],
+    CRL,
+  );
+  bowtie.poly(
+    [
+      [30.5, 36],
+      [23.5, 38.5],
+      [30.5, 42],
+    ],
+    CRL,
+  );
   bowtie.circle(23.5, 39, 2.2, AMB);
   bowtie.set(22.5, 38, CRM);
   bowtie.addOuterOutline(INK);
@@ -389,11 +457,11 @@ export function buildMintyShiba(): StarterPixelArt {
 export function buildAstroHusky(): StarterPixelArt {
   // 0: Cosmic Navy, 1: Nebula Violet, 2: Ice Blue, 3: Snow White, 4: Starlight Gold, 5: Rocket Coral
   const palette: readonly RawRgb[] = [
-    rgb(23, 21, 59),    // #17153b
-    rgb(124, 58, 237),  // #7c3aed
-    rgb(56, 189, 248),  // #38bdf8
+    rgb(23, 21, 59), // #17153b
+    rgb(124, 58, 237), // #7c3aed
+    rgb(56, 189, 248), // #38bdf8
     rgb(248, 250, 252), // #f8fafc
-    rgb(250, 204, 21),  // #facc15
+    rgb(250, 204, 21), // #facc15
     rgb(251, 113, 133), // #fb7185
   ];
   const NVY = 0;
@@ -460,10 +528,38 @@ export function buildAstroHusky(): StarterPixelArt {
   fg.circle(23.5, 22, 13.8, NVY);
 
   // Husky ears inside helmet
-  fg.poly([[13, 19.5], [13, 9.5], [19, 14.5]], ICE);
-  fg.poly([[34, 19.5], [34, 9.5], [28, 14.5]], ICE);
-  fg.poly([[14.5, 18], [14.5, 12], [17.5, 14.8]], CRL);
-  fg.poly([[32.5, 18], [32.5, 12], [29.5, 14.8]], CRL);
+  fg.poly(
+    [
+      [13, 19.5],
+      [13, 9.5],
+      [19, 14.5],
+    ],
+    ICE,
+  );
+  fg.poly(
+    [
+      [34, 19.5],
+      [34, 9.5],
+      [28, 14.5],
+    ],
+    ICE,
+  );
+  fg.poly(
+    [
+      [14.5, 18],
+      [14.5, 12],
+      [17.5, 14.8],
+    ],
+    CRL,
+  );
+  fg.poly(
+    [
+      [32.5, 18],
+      [32.5, 12],
+      [29.5, 14.8],
+    ],
+    CRL,
+  );
 
   // Husky round fluffy head
   fg.ellipse(23.5, 24.5, 11.8, 9.6, ICE);
@@ -472,7 +568,14 @@ export function buildAstroHusky(): StarterPixelArt {
   fg.ellipse(28.5, 26, 5.8, 6.2, WHT);
   fg.ellipse(23.5, 27.8, 8.2, 5.2, WHT);
   // Forehead white diamond stripe
-  fg.poly([[23.5, 16], [21.5, 21], [25.5, 21]], WHT);
+  fg.poly(
+    [
+      [23.5, 16],
+      [21.5, 21],
+      [25.5, 21],
+    ],
+    WHT,
+  );
   // Cute white eyebrow ticks
   fg.rect(17, 17, 2, 1, WHT);
   fg.rect(28, 17, 2, 1, WHT);
@@ -482,13 +585,7 @@ export function buildAstroHusky(): StarterPixelArt {
   fg.ellipse(32.5, 26.8, 1.9, 1.1, CRL);
 
   // Big glossy 5×5 husky eyes with ice-blue sparkle
-  const HUSKY_EYE = [
-    '.###.',
-    '#W##.',
-    '#####',
-    '###I#',
-    '.###.',
-  ];
+  const HUSKY_EYE = ['.###.', '#W##.', '#####', '###I#', '.###.'];
   fg.stamp(15, 20, HUSKY_EYE, { '#': NVY, W: WHT, I: ICE });
   fg.stamp(27, 20, HUSKY_EYE, { '#': NVY, W: WHT, I: ICE });
 
@@ -529,9 +626,9 @@ export function buildBobaPoodle(): StarterPixelArt {
     rgb(110, 231, 183), // #6ee7b7
     rgb(244, 114, 182), // #f472b6
     rgb(255, 247, 237), // #fff7ed
-    rgb(245, 158, 11),  // #f59e0b
-    rgb(225, 29, 72),   // #e11d48
-    rgb(41, 21, 40),    // #291528
+    rgb(245, 158, 11), // #f59e0b
+    rgb(225, 29, 72), // #e11d48
+    rgb(41, 21, 40), // #291528
   ];
   const MNT = 0;
   const PNK = 1;
@@ -576,10 +673,14 @@ export function buildBobaPoodle(): StarterPixelArt {
 
   // Fluffy cotton-pink scalloped cloud ears (drawn slightly higher so cup rim is crisp!)
   const leftEarPuffs: ReadonlyArray<readonly [number, number, number]> = [
-    [11, 14, 3.8], [9.5, 18.5, 4.1], [11, 22.8, 3.7],
+    [11, 14, 3.8],
+    [9.5, 18.5, 4.1],
+    [11, 22.8, 3.7],
   ];
   const rightEarPuffs: ReadonlyArray<readonly [number, number, number]> = [
-    [35, 14, 3.8], [36.5, 18.5, 4.1], [35, 22.8, 3.7],
+    [35, 14, 3.8],
+    [36.5, 18.5, 4.1],
+    [35, 22.8, 3.7],
   ];
   for (const [cx, cy, r] of leftEarPuffs) fg.circle(cx, cy, r, PNK);
   for (const [cx, cy, r] of rightEarPuffs) fg.circle(cx, cy, r, PNK);
@@ -602,8 +703,22 @@ export function buildBobaPoodle(): StarterPixelArt {
 
   // Cute berry-rose hair bow with crisp espresso rim on left ear top
   const bow = new PixelCanvas();
-  bow.poly([[11, 7], [16, 9.5], [11, 12.5]], RSE);
-  bow.poly([[20, 7], [16, 9.5], [20, 12.5]], RSE);
+  bow.poly(
+    [
+      [11, 7],
+      [16, 9.5],
+      [11, 12.5],
+    ],
+    RSE,
+  );
+  bow.poly(
+    [
+      [20, 7],
+      [16, 9.5],
+      [20, 12.5],
+    ],
+    RSE,
+  );
   bow.circle(15.5, 9.8, 1.4, CRM);
   bow.addOuterOutline(ESP);
   fg.blit(bow);
@@ -627,7 +742,15 @@ export function buildBobaPoodle(): StarterPixelArt {
   fg.set(23, 22.2, RSE);
 
   // Caramel milk-tea boba cup trapezoid (wider & taller for clear pearls!)
-  fg.poly([[10, 27], [36, 27], [33.5, 45], [12.5, 45]], TEA);
+  fg.poly(
+    [
+      [10, 27],
+      [36, 27],
+      [33.5, 45],
+      [12.5, 45],
+    ],
+    TEA,
+  );
   // Crisp glass highlight reflection on left side
   fg.line(13.5, 30, 14.5, 36.5, CRM, 1);
 
@@ -636,8 +759,11 @@ export function buildBobaPoodle(): StarterPixelArt {
 
   // Glossy dark espresso tapioca boba pearls with clear caramel tea gaps between!
   const pearls: ReadonlyArray<readonly [number, number]> = [
-    [16.2, 42.2], [23, 42.2], [29.8, 42.2],
-    [19.5, 38.2], [26.5, 38.2],
+    [16.2, 42.2],
+    [23, 42.2],
+    [29.8, 42.2],
+    [19.5, 38.2],
+    [26.5, 38.2],
   ];
   for (const [px, py] of pearls) {
     fg.circle(px, py, 2.0, ESP);
@@ -674,12 +800,12 @@ export function buildBobaPoodle(): StarterPixelArt {
 export function buildPiratePug(): StarterPixelArt {
   // 0: Ocean Sky, 1: Pug Fawn, 2: Pirate Crimson, 3: Treasure Gold, 4: Sail White, 5: Charcoal Ink
   const palette: readonly RawRgb[] = [
-    rgb(14, 165, 233),  // #0ea5e9
+    rgb(14, 165, 233), // #0ea5e9
     rgb(245, 185, 113), // #f5b971
-    rgb(239, 68, 68),   // #ef4444
-    rgb(250, 204, 21),  // #facc15
+    rgb(239, 68, 68), // #ef4444
+    rgb(250, 204, 21), // #facc15
     rgb(248, 250, 252), // #f8fafc
-    rgb(30, 36, 51),    // #1e2433
+    rgb(30, 36, 51), // #1e2433
   ];
   const SKY = 0;
   const FWN = 1;
@@ -734,7 +860,14 @@ export function buildPiratePug(): StarterPixelArt {
   // Pug chubby shoulders + crimson captain bandana
   fg.ellipse(23.5, 42.5, 13.5, 8, FWN);
   fg.roundRect(11.5, 36.5, 24, 4, 1.8, RED);
-  fg.poly([[12.5, 39], [34.5, 39], [23.5, 46.5]], RED);
+  fg.poly(
+    [
+      [12.5, 39],
+      [34.5, 39],
+      [23.5, 46.5],
+    ],
+    RED,
+  );
   // Crisp white pirate bandana polka dots
   fg.set(17, 41, WHT);
   fg.set(29, 41, WHT);
@@ -747,8 +880,24 @@ export function buildPiratePug(): StarterPixelArt {
   fg.set(22.5, 38.2, WHT);
 
   // Cute folded dark pug ears (cleanly outside cheeks)
-  fg.poly([[10, 19], [5.5, 25], [9.5, 30.5], [13.5, 23]], INK);
-  fg.poly([[37, 19], [41.5, 25], [37.5, 30.5], [33.5, 23]], INK);
+  fg.poly(
+    [
+      [10, 19],
+      [5.5, 25],
+      [9.5, 30.5],
+      [13.5, 23],
+    ],
+    INK,
+  );
+  fg.poly(
+    [
+      [37, 19],
+      [41.5, 25],
+      [37.5, 30.5],
+      [33.5, 23],
+    ],
+    INK,
+  );
 
   // Bright, chubby fawn pug head
   fg.ellipse(23.5, 26, 13.2, 11.2, FWN);
@@ -785,9 +934,28 @@ export function buildPiratePug(): StarterPixelArt {
   fg.set(23.5, 33, INK);
 
   // Iconic Captain Tricorn Pirate Hat!
-  fg.poly([[11, 16], [14, 7], [23.5, 3.5], [33, 7], [36, 16]], INK);
+  fg.poly(
+    [
+      [11, 16],
+      [14, 7],
+      [23.5, 3.5],
+      [33, 7],
+      [36, 16],
+    ],
+    INK,
+  );
   // Hat curved brim
-  fg.poly([[5, 15], [14, 17], [33, 17], [42, 15], [38, 12], [9, 12]], INK);
+  fg.poly(
+    [
+      [5, 15],
+      [14, 17],
+      [33, 17],
+      [42, 15],
+      [38, 12],
+      [9, 12],
+    ],
+    INK,
+  );
   // Crisp treasure-gold hat trim
   fg.line(6, 14.5, 13, 8, GLD, 1);
   fg.line(13, 8, 23.5, 4.5, GLD, 1);
@@ -799,7 +967,15 @@ export function buildPiratePug(): StarterPixelArt {
   fg.stamp(20, 9.2, BONE_SM, { '#': WHT });
 
   // Red captain feather plume poking right side of hat
-  fg.poly([[36, 11], [43, 5], [44, 8], [39, 13]], RED);
+  fg.poly(
+    [
+      [36, 11],
+      [43, 5],
+      [44, 8],
+      [39, 13],
+    ],
+    RED,
+  );
   fg.set(42, 6, WHT);
 
   fg.addOuterOutline(INK);
@@ -816,12 +992,12 @@ export function buildPiratePug(): StarterPixelArt {
 export function buildWizardDachshund(): StarterPixelArt {
   // 0: Magic Violet, 1: Caramel Gold, 2: Cream, 3: Mystic Rose, 4: Arcane Cyan, 5: Midnight Ink
   const palette: readonly RawRgb[] = [
-    rgb(124, 58, 237),  // #7c3aed
-    rgb(245, 158, 11),  // #f59e0b
+    rgb(124, 58, 237), // #7c3aed
+    rgb(245, 158, 11), // #f59e0b
     rgb(255, 251, 235), // #fffbeb
     rgb(251, 113, 133), // #fb7185
-    rgb(45, 212, 191),  // #2dd4bf
-    rgb(23, 21, 59),    // #17153b
+    rgb(45, 212, 191), // #2dd4bf
+    rgb(23, 21, 59), // #17153b
   ];
   const VLT = 0;
   const GLD = 1;
@@ -860,7 +1036,15 @@ export function buildWizardDachshund(): StarterPixelArt {
   const fg = new PixelCanvas();
 
   // Flowing Mystic Rose wizard cape & gold clasp
-  fg.poly([[10, 47], [15, 36], [32, 36], [37, 47]], RSE);
+  fg.poly(
+    [
+      [10, 47],
+      [15, 36],
+      [32, 36],
+      [37, 47],
+    ],
+    RSE,
+  );
   fg.ellipse(23.5, 43, 7, 6.5, CRM);
   fg.roundRect(13, 35.5, 21, 3.5, 1.4, CYN);
   fg.circle(23.5, 37.5, 2.3, GLD);
@@ -898,7 +1082,16 @@ export function buildWizardDachshund(): StarterPixelArt {
   fg.roundRect(22, 32, 3.8, 3, 1.2, RSE);
 
   // Tall pointy starry wizard hat
-  fg.poly([[11, 18], [22, 2], [30, 4], [27, 9], [36, 18]], INK);
+  fg.poly(
+    [
+      [11, 18],
+      [22, 2],
+      [30, 4],
+      [27, 9],
+      [36, 18],
+    ],
+    INK,
+  );
   // Floppy curved brim
   fg.ellipse(23.5, 17.5, 16, 3.5, INK);
   // Arcane cyan hat band + gold buckle
@@ -926,12 +1119,12 @@ export function buildWizardDachshund(): StarterPixelArt {
 export function buildChefSamoyed(): StarterPixelArt {
   // 0: Bakery Sky, 1: Cloud White, 2: Pastry Gold, 3: Strawberry Red, 4: Frosting Pink, 5: Espresso Ink
   const palette: readonly RawRgb[] = [
-    rgb(56, 189, 248),  // #38bdf8
+    rgb(56, 189, 248), // #38bdf8
     rgb(248, 250, 252), // #f8fafc
-    rgb(245, 158, 11),  // #f59e0b
-    rgb(239, 68, 68),   // #ef4444
+    rgb(245, 158, 11), // #f59e0b
+    rgb(239, 68, 68), // #ef4444
     rgb(244, 114, 182), // #f472b6
-    rgb(30, 27, 75),    // #1e1b4b
+    rgb(30, 27, 75), // #1e1b4b
   ];
   const SKY = 0;
   const WHT = 1;
@@ -960,7 +1153,15 @@ export function buildChefSamoyed(): StarterPixelArt {
 
   // Cute frosted cupcake sitting on right side of counter
   const cup = new PixelCanvas();
-  cup.poly([[38, 37], [46, 37], [45, 42], [39, 42]], GLD);
+  cup.poly(
+    [
+      [38, 37],
+      [46, 37],
+      [45, 42],
+      [39, 42],
+    ],
+    GLD,
+  );
   cup.ellipse(42, 35.5, 4.3, 3, PNK);
   cup.circle(42, 32.5, 1.4, RED);
   cup.set(41, 35, WHT);
@@ -976,10 +1177,38 @@ export function buildChefSamoyed(): StarterPixelArt {
   fg.rect(17, 40, 9, 1, WHT);
 
   // Triangular fluffy white Samoyed ears peeking under chef toque
-  fg.poly([[10, 22], [7, 12], [14, 15]], WHT);
-  fg.poly([[33, 22], [36, 12], [29, 15]], WHT);
-  fg.poly([[10.5, 20], [9, 14.5], [13, 16.5]], PNK);
-  fg.poly([[32.5, 20], [34, 14.5], [30, 16.5]], PNK);
+  fg.poly(
+    [
+      [10, 22],
+      [7, 12],
+      [14, 15],
+    ],
+    WHT,
+  );
+  fg.poly(
+    [
+      [33, 22],
+      [36, 12],
+      [29, 15],
+    ],
+    WHT,
+  );
+  fg.poly(
+    [
+      [10.5, 20],
+      [9, 14.5],
+      [13, 16.5],
+    ],
+    PNK,
+  );
+  fg.poly(
+    [
+      [32.5, 20],
+      [34, 14.5],
+      [30, 16.5],
+    ],
+    PNK,
+  );
 
   // Big cloud-fluffy Samoyed head!
   fg.circle(10.5, 26, 4.2, WHT);
@@ -1005,7 +1234,15 @@ export function buildChefSamoyed(): StarterPixelArt {
   // Strawberry-red chef neckerchief with golden knot button
   const scarf = new PixelCanvas();
   scarf.roundRect(12, 35, 19, 3.5, 1.5, RED);
-  scarf.poly([[18, 37], [25, 37], [23, 43], [19, 41]], RED);
+  scarf.poly(
+    [
+      [18, 37],
+      [25, 37],
+      [23, 43],
+      [19, 41],
+    ],
+    RED,
+  );
   scarf.circle(21.5, 37, 2.0, GLD);
   scarf.set(21, 36.2, WHT);
   scarf.addOuterOutline(INK);
@@ -1039,12 +1276,12 @@ export function buildChefSamoyed(): StarterPixelArt {
 export function buildNinjaAkita(): StarterPixelArt {
   // 0: Bamboo Teal, 1: Akita Gold, 2: Cream White, 3: Ninja Crimson, 4: Sakura Pink, 5: Shadow Navy
   const palette: readonly RawRgb[] = [
-    rgb(15, 118, 110),  // #0f766e
-    rgb(245, 158, 11),  // #f59e0b
+    rgb(15, 118, 110), // #0f766e
+    rgb(245, 158, 11), // #f59e0b
     rgb(255, 251, 235), // #fffbeb
-    rgb(225, 29, 72),   // #e11d48
+    rgb(225, 29, 72), // #e11d48
     rgb(249, 168, 212), // #f9a8d4
-    rgb(24, 24, 47),    // #18182f
+    rgb(24, 24, 47), // #18182f
   ];
   const TEL = 0;
   const GLD = 1;
@@ -1084,20 +1321,75 @@ export function buildNinjaAkita(): StarterPixelArt {
   const fg = new PixelCanvas();
 
   // Fluttering crimson headband ribbon tails behind head on right!
-  fg.poly([[33, 18], [43, 13], [41, 18], [34, 21]], RED);
-  fg.poly([[34, 20], [44, 20], [42, 24], [33, 22]], RED);
+  fg.poly(
+    [
+      [33, 18],
+      [43, 13],
+      [41, 18],
+      [34, 21],
+    ],
+    RED,
+  );
+  fg.poly(
+    [
+      [34, 20],
+      [44, 20],
+      [42, 24],
+      [33, 22],
+    ],
+    RED,
+  );
 
   // Dark ninja tunic shoulders with gold trim
   fg.ellipse(22.5, 43.5, 13.5, 8, NVY);
-  fg.poly([[17, 38], [22.5, 46], [28, 38]], CRM);
+  fg.poly(
+    [
+      [17, 38],
+      [22.5, 46],
+      [28, 38],
+    ],
+    CRM,
+  );
   fg.line(17, 38, 22.5, 46, GLD, 1);
   fg.line(28, 38, 22.5, 46, GLD, 1);
 
   // Pointy Akita ears
-  fg.poly([[10, 21], [8, 7], [14, 7], [18, 16]], GLD);
-  fg.poly([[35, 21], [37, 7], [31, 7], [27, 16]], GLD);
-  fg.poly([[11.5, 18.5], [10.5, 10], [13.5, 10], [16, 16]], PNK);
-  fg.poly([[33.5, 18.5], [34.5, 10], [31.5, 10], [29, 16]], PNK);
+  fg.poly(
+    [
+      [10, 21],
+      [8, 7],
+      [14, 7],
+      [18, 16],
+    ],
+    GLD,
+  );
+  fg.poly(
+    [
+      [35, 21],
+      [37, 7],
+      [31, 7],
+      [27, 16],
+    ],
+    GLD,
+  );
+  fg.poly(
+    [
+      [11.5, 18.5],
+      [10.5, 10],
+      [13.5, 10],
+      [16, 16],
+    ],
+    PNK,
+  );
+  fg.poly(
+    [
+      [33.5, 18.5],
+      [34.5, 10],
+      [31.5, 10],
+      [29, 16],
+    ],
+    PNK,
+  );
 
   // Cute round Akita head
   fg.ellipse(22.5, 25, 13.5, 11, GLD);
@@ -1148,12 +1440,12 @@ export function buildNinjaAkita(): StarterPixelArt {
 export function buildBeeChihuahua(): StarterPixelArt {
   // 0: Meadow Green, 1: Honey Yellow, 2: Sky-Wing Blue, 3: Biscuit Cream, 4: Blossom Pink, 5: Bumble Ink
   const palette: readonly RawRgb[] = [
-    rgb(34, 197, 94),   // #22c55e
-    rgb(250, 204, 21),  // #facc15
-    rgb(56, 189, 248),  // #38bdf8
+    rgb(34, 197, 94), // #22c55e
+    rgb(250, 204, 21), // #facc15
+    rgb(56, 189, 248), // #38bdf8
     rgb(254, 243, 199), // #fef3c7
     rgb(251, 113, 133), // #fb7185
-    rgb(28, 25, 23),    // #1c1917
+    rgb(28, 25, 23), // #1c1917
   ];
   const GRN = 0;
   const YLW = 1;
@@ -1204,10 +1496,42 @@ export function buildBeeChihuahua(): StarterPixelArt {
   fg.set(31, 3.2, CRM);
 
   // Huge adorable Chihuahua ears sticking out sides of hoodie!
-  fg.poly([[11, 22], [4, 10], [11, 11], [17, 16]], YLW);
-  fg.poly([[36, 22], [43, 10], [36, 11], [30, 16]], YLW);
-  fg.poly([[11.5, 20], [7, 12.5], [11, 13], [15, 17]], PNK);
-  fg.poly([[35.5, 20], [40, 12.5], [36, 13], [32, 17]], PNK);
+  fg.poly(
+    [
+      [11, 22],
+      [4, 10],
+      [11, 11],
+      [17, 16],
+    ],
+    YLW,
+  );
+  fg.poly(
+    [
+      [36, 22],
+      [43, 10],
+      [36, 11],
+      [30, 16],
+    ],
+    YLW,
+  );
+  fg.poly(
+    [
+      [11.5, 20],
+      [7, 12.5],
+      [11, 13],
+      [15, 17],
+    ],
+    PNK,
+  );
+  fg.poly(
+    [
+      [35.5, 20],
+      [40, 12.5],
+      [36, 13],
+      [32, 17],
+    ],
+    PNK,
+  );
 
   // Yellow hoodie rim around biscuit-cream Chihuahua head
   fg.ellipse(23.5, 24.5, 13.5, 11.8, YLW);
@@ -1249,12 +1573,12 @@ export function buildBeeChihuahua(): StarterPixelArt {
 export function buildRoyalCavalier(): StarterPixelArt {
   // 0: Royal Indigo, 1: Chestnut Coat, 2: Ermine White, 3: Crown Gold, 4: Velvet Crimson, 5: Deep Ink
   const palette: readonly RawRgb[] = [
-    rgb(67, 56, 202),   // #4338ca
-    rgb(180, 83, 9),    // #b45309
+    rgb(67, 56, 202), // #4338ca
+    rgb(180, 83, 9), // #b45309
     rgb(248, 250, 252), // #f8fafc
-    rgb(250, 204, 21),  // #facc15
-    rgb(225, 29, 72),   // #e11d48
-    rgb(23, 21, 59),    // #17153b
+    rgb(250, 204, 21), // #facc15
+    rgb(225, 29, 72), // #e11d48
+    rgb(23, 21, 59), // #17153b
   ];
   const IND = 0;
   const CHN = 1;
@@ -1284,7 +1608,15 @@ export function buildRoyalCavalier(): StarterPixelArt {
   const fg = new PixelCanvas();
 
   // Velvet crimson royal cape with spotted ermine white trim!
-  fg.poly([[9, 47], [13, 35], [34, 35], [38, 47]], RED);
+  fg.poly(
+    [
+      [9, 47],
+      [13, 35],
+      [34, 35],
+      [38, 47],
+    ],
+    RED,
+  );
   fg.roundRect(10.5, 34.5, 26, 4.8, 2, WHT);
   // Classic ermine spots on white fur trim
   for (const sx of [14, 19, 28, 33]) {
@@ -1310,7 +1642,14 @@ export function buildRoyalCavalier(): StarterPixelArt {
   fg.ellipse(15.5, 20.5, 6.2, 6, CHN);
   fg.ellipse(31.5, 20.5, 6.2, 6, CHN);
   // Soft white forehead diamond ("Blenheim spot" vibe!)
-  fg.poly([[23.5, 15.5], [20, 23], [27, 23]], WHT);
+  fg.poly(
+    [
+      [23.5, 15.5],
+      [20, 23],
+      [27, 23],
+    ],
+    WHT,
+  );
   fg.circle(23.5, 17, 1.4, CHN);
 
   // Big dreamy expressive puppy eyes
@@ -1330,7 +1669,18 @@ export function buildRoyalCavalier(): StarterPixelArt {
 
   // Jeweled golden crown perched majestically atop head!
   const crown = new PixelCanvas();
-  crown.poly([[14, 15.5], [13, 6], [19, 10.5], [23.5, 4], [28, 10.5], [34, 6], [33, 15.5]], GLD);
+  crown.poly(
+    [
+      [14, 15.5],
+      [13, 6],
+      [19, 10.5],
+      [23.5, 4],
+      [28, 10.5],
+      [34, 6],
+      [33, 15.5],
+    ],
+    GLD,
+  );
   crown.rect(14, 13.2, 19, 2.5, RED);
   // Crown jewels & pearls on tips
   crown.circle(23.5, 14.2, 1.3, WHT);
@@ -1356,12 +1706,12 @@ export function buildRoyalCavalier(): StarterPixelArt {
 export function buildDjDalmatian(): StarterPixelArt {
   // 0: Synth Purple, 1: Snow White, 2: Neon Cyan, 3: Hot Magenta, 4: Beat Gold, 5: Spot Ink
   const palette: readonly RawRgb[] = [
-    rgb(109, 40, 217),  // #6d28d9
+    rgb(109, 40, 217), // #6d28d9
     rgb(248, 250, 252), // #f8fafc
-    rgb(34, 211, 238),  // #22d3ee
-    rgb(236, 72, 153),  // #ec4899
-    rgb(250, 204, 21),  // #facc15
-    rgb(20, 18, 41),    // #141229
+    rgb(34, 211, 238), // #22d3ee
+    rgb(236, 72, 153), // #ec4899
+    rgb(250, 204, 21), // #facc15
+    rgb(20, 18, 41), // #141229
   ];
   const PRP = 0;
   const WHT = 1;
@@ -1471,12 +1821,12 @@ export function buildDjDalmatian(): StarterPixelArt {
 export function buildSurferGolden(): StarterPixelArt {
   // 0: Ocean Teal, 1: Golden Coat, 2: Surf White, 3: Coral Sunset, 4: Sunny Yellow, 5: Deep Navy
   const palette: readonly RawRgb[] = [
-    rgb(14, 165, 233),  // #0ea5e9
-    rgb(245, 158, 11),  // #f59e0b
+    rgb(14, 165, 233), // #0ea5e9
+    rgb(245, 158, 11), // #f59e0b
     rgb(248, 250, 252), // #f8fafc
-    rgb(244, 63, 94),   // #f43f5e
-    rgb(253, 224, 71),  // #fde047
-    rgb(23, 21, 59),    // #17153b
+    rgb(244, 63, 94), // #f43f5e
+    rgb(253, 224, 71), // #fde047
+    rgb(23, 21, 59), // #17153b
   ];
   const SKY = 0;
   const GLD = 1;
@@ -1553,18 +1903,23 @@ export function buildSurferGolden(): StarterPixelArt {
   fg.addOuterOutline(INK);
   bg.blit(fg);
 
-  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+  return {
+    width: GRID_SIZE,
+    height: GRID_SIZE,
+    palette,
+    rgba: bg.toRgba(palette),
+  };
 }
 
 export function buildDetectiveBloodhound(): StarterPixelArt {
   // 0: Sage Fog, 1: Hound Tan, 2: Cream, 3: Trench Gold, 4: Lens Cyan, 5: Ink Brown
   const palette: readonly RawRgb[] = [
-    rgb(16, 185, 129),  // #10b981
-    rgb(180, 83, 9),    // #b45309
+    rgb(16, 185, 129), // #10b981
+    rgb(180, 83, 9), // #b45309
     rgb(255, 251, 235), // #fffbeb
-    rgb(250, 204, 21),  // #facc15
-    rgb(56, 189, 248),  // #38bdf8
-    rgb(30, 27, 45),    // #1e1b2d
+    rgb(250, 204, 21), // #facc15
+    rgb(56, 189, 248), // #38bdf8
+    rgb(30, 27, 45), // #1e1b2d
   ];
   const FOG = 0;
   const TAN = 1;
@@ -1588,10 +1943,39 @@ export function buildDetectiveBloodhound(): StarterPixelArt {
   const fg = new PixelCanvas();
 
   // Cozy golden detective trench coat collar & bowtie
-  fg.poly([[10, 47], [14, 35], [33, 35], [37, 47]], GLD);
-  fg.poly([[15, 35], [23.5, 44], [32, 35]], CRM);
-  fg.poly([[19, 36], [23.5, 38], [19, 41]], INK);
-  fg.poly([[28, 36], [23.5, 38], [28, 41]], INK);
+  fg.poly(
+    [
+      [10, 47],
+      [14, 35],
+      [33, 35],
+      [37, 47],
+    ],
+    GLD,
+  );
+  fg.poly(
+    [
+      [15, 35],
+      [23.5, 44],
+      [32, 35],
+    ],
+    CRM,
+  );
+  fg.poly(
+    [
+      [19, 36],
+      [23.5, 38],
+      [19, 41],
+    ],
+    INK,
+  );
+  fg.poly(
+    [
+      [28, 36],
+      [23.5, 38],
+      [28, 41],
+    ],
+    INK,
+  );
   fg.circle(23.5, 38.5, 1.5, TAN);
 
   // Iconic long droopy Bloodhound ears
@@ -1641,7 +2025,12 @@ export function buildDetectiveBloodhound(): StarterPixelArt {
   fg.addOuterOutline(INK);
   bg.blit(fg);
 
-  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+  return {
+    width: GRID_SIZE,
+    height: GRID_SIZE,
+    palette,
+    rgba: bg.toRgba(palette),
+  };
 }
 
 export function buildGardenerBichon(): StarterPixelArt {
@@ -1649,10 +2038,10 @@ export function buildGardenerBichon(): StarterPixelArt {
   const palette: readonly RawRgb[] = [
     rgb(125, 211, 252), // #7dd3fc
     rgb(255, 251, 235), // #fffbeb
-    rgb(34, 197, 94),   // #22c55e
-    rgb(245, 158, 11),  // #f59e0b
+    rgb(34, 197, 94), // #22c55e
+    rgb(245, 158, 11), // #f59e0b
     rgb(244, 114, 182), // #f472b6
-    rgb(41, 28, 28),    // #291c1c
+    rgb(41, 28, 28), // #291c1c
   ];
   const SKY = 0;
   const WHT = 1;
@@ -1675,8 +2064,24 @@ export function buildGardenerBichon(): StarterPixelArt {
 
   // Cute blooming pink tulip flower beside pup
   bg.rect(41, 31, 2, 10, GRN);
-  bg.poly([[39, 34], [41, 36], [39, 37]], GRN);
-  bg.poly([[38.5, 28], [42, 24], [45.5, 28], [44, 32], [40, 32]], PNK);
+  bg.poly(
+    [
+      [39, 34],
+      [41, 36],
+      [39, 37],
+    ],
+    GRN,
+  );
+  bg.poly(
+    [
+      [38.5, 28],
+      [42, 24],
+      [45.5, 28],
+      [44, 32],
+      [40, 32],
+    ],
+    PNK,
+  );
   bg.set(41, 28, WHT);
 
   const fg = new PixelCanvas();
@@ -1689,8 +2094,12 @@ export function buildGardenerBichon(): StarterPixelArt {
 
   // Super round fluffy cloud-puff Bichon head!
   const puffs: ReadonlyArray<readonly [number, number, number]> = [
-    [10, 25, 5], [33, 25, 5], [12, 19, 4.5], [31, 19, 4.5],
-    [13, 30, 4.5], [30, 30, 4.5],
+    [10, 25, 5],
+    [33, 25, 5],
+    [12, 19, 4.5],
+    [31, 19, 4.5],
+    [13, 30, 4.5],
+    [30, 30, 4.5],
   ];
   for (const [px, py, pr] of puffs) fg.circle(px, py, pr, WHT);
   fg.ellipse(21.5, 24.5, 11.5, 9.8, WHT);
@@ -1720,18 +2129,23 @@ export function buildGardenerBichon(): StarterPixelArt {
   fg.addOuterOutline(INK);
   bg.blit(fg);
 
-  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+  return {
+    width: GRID_SIZE,
+    height: GRID_SIZE,
+    palette,
+    rgba: bg.toRgba(palette),
+  };
 }
 
 export function buildPainterBeagle(): StarterPixelArt {
   // 0: Cream Canvas, 1: Beagle Amber, 2: Cocoa Ear, 3: Beret Crimson, 4: Paint Blue, 5: Ink Navy
   const palette: readonly RawRgb[] = [
     rgb(254, 243, 199), // #fef3c7
-    rgb(245, 158, 11),  // #f59e0b
-    rgb(146, 64, 14),   // #92400e
-    rgb(225, 29, 72),   // #e11d48
-    rgb(14, 165, 233),  // #0ea5e9
-    rgb(23, 21, 59),    // #17153b
+    rgb(245, 158, 11), // #f59e0b
+    rgb(146, 64, 14), // #92400e
+    rgb(225, 29, 72), // #e11d48
+    rgb(14, 165, 233), // #0ea5e9
+    rgb(23, 21, 59), // #17153b
   ];
   const CRM = 0;
   const AMB = 1;
@@ -1802,7 +2216,12 @@ export function buildPainterBeagle(): StarterPixelArt {
   fg.addOuterOutline(INK);
   bg.blit(fg);
 
-  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+  return {
+    width: GRID_SIZE,
+    height: GRID_SIZE,
+    palette,
+    rgba: bg.toRgba(palette),
+  };
 }
 
 export function buildSkaterBullterrier(): StarterPixelArt {
@@ -1810,10 +2229,10 @@ export function buildSkaterBullterrier(): StarterPixelArt {
   const palette: readonly RawRgb[] = [
     rgb(251, 113, 133), // #fb7185
     rgb(248, 250, 252), // #f8fafc
-    rgb(45, 212, 191),  // #2dd4bf
-    rgb(250, 204, 21),  // #facc15
-    rgb(124, 58, 237),  // #7c3aed
-    rgb(24, 24, 47),    // #18182f
+    rgb(45, 212, 191), // #2dd4bf
+    rgb(250, 204, 21), // #facc15
+    rgb(124, 58, 237), // #7c3aed
+    rgb(24, 24, 47), // #18182f
   ];
   const CRL = 0;
   const WHT = 1;
@@ -1851,8 +2270,24 @@ export function buildSkaterBullterrier(): StarterPixelArt {
   fg.rect(18, 31, 11, 5, TEL);
 
   // Pointy ears poking around backwards snapback
-  fg.poly([[12, 18], [9, 6], [15, 7], [18, 15]], WHT);
-  fg.poly([[35, 18], [38, 6], [32, 7], [29, 15]], WHT);
+  fg.poly(
+    [
+      [12, 18],
+      [9, 6],
+      [15, 7],
+      [18, 15],
+    ],
+    WHT,
+  );
+  fg.poly(
+    [
+      [35, 18],
+      [38, 6],
+      [32, 7],
+      [29, 15],
+    ],
+    WHT,
+  );
 
   // Cute round skater pup head with classic purple eye-patch spot
   fg.ellipse(23.5, 22.5, 11.8, 9.8, WHT);
@@ -1880,18 +2315,23 @@ export function buildSkaterBullterrier(): StarterPixelArt {
   fg.addOuterOutline(INK);
   bg.blit(fg);
 
-  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+  return {
+    width: GRID_SIZE,
+    height: GRID_SIZE,
+    palette,
+    rgba: bg.toRgba(palette),
+  };
 }
 
 export function buildSleepyLab(): StarterPixelArt {
   // 0: Night Indigo, 1: Honey Lab, 2: Pillow White, 3: Star Gold, 4: Pajama Rose, 5: Deep Ink
   const palette: readonly RawRgb[] = [
-    rgb(67, 56, 202),   // #4338ca
+    rgb(67, 56, 202), // #4338ca
     rgb(245, 185, 113), // #f5b971
     rgb(248, 250, 252), // #f8fafc
-    rgb(250, 204, 21),  // #facc15
+    rgb(250, 204, 21), // #facc15
     rgb(244, 114, 182), // #f472b6
-    rgb(23, 21, 59),    // #17153b
+    rgb(23, 21, 59), // #17153b
   ];
   const SKY = 0;
   const LAB = 1;
@@ -1923,7 +2363,13 @@ export function buildSleepyLab(): StarterPixelArt {
 
   // Cozy pink polka-dot blanket tucked up to chin
   fg.roundRect(9, 36, 30, 11, 4, PNK);
-  for (const [bx, by] of [[15, 40], [23, 42], [31, 40], [19, 44], [28, 44]]) {
+  for (const [bx, by] of [
+    [15, 40],
+    [23, 42],
+    [31, 40],
+    [19, 44],
+    [28, 44],
+  ]) {
     fg.circle(bx, by, 1.4, WHT);
   }
 
@@ -1949,7 +2395,18 @@ export function buildSleepyLab(): StarterPixelArt {
 
   // Drooping starry pink nightcap with golden pom-pom!
   const cap = new PixelCanvas();
-  cap.poly([[12, 20], [23, 7], [34, 12], [39, 20], [34, 21], [31, 16], [34, 20]], PNK);
+  cap.poly(
+    [
+      [12, 20],
+      [23, 7],
+      [34, 12],
+      [39, 20],
+      [34, 21],
+      [31, 16],
+      [34, 20],
+    ],
+    PNK,
+  );
   cap.roundRect(12, 18.5, 23, 3, 1.4, WHT);
   cap.circle(39, 20.5, 2.6, GLD);
   cap.stamp(22, 11, SPARKLE_SM, { '#': GLD });
@@ -1959,5 +2416,10 @@ export function buildSleepyLab(): StarterPixelArt {
   fg.addOuterOutline(INK);
   bg.blit(fg);
 
-  return { width: GRID_SIZE, height: GRID_SIZE, palette, rgba: bg.toRgba(palette) };
+  return {
+    width: GRID_SIZE,
+    height: GRID_SIZE,
+    palette,
+    rgba: bg.toRgba(palette),
+  };
 }

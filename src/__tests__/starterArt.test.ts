@@ -92,9 +92,14 @@ describe('starter pixel art collection (66 puppies across 11 series)', () => {
       for (let i = 0; i < quantized.palette.length; i++) {
         const pal = quantized.palette[i];
         expect(pal.id).toBe(i);
-        expect(pal.totalPixels, `${def.id} color ${pal.hex}`).toBeGreaterThanOrEqual(30);
+        expect(
+          pal.totalPixels,
+          `${def.id} color ${pal.hex}`,
+        ).toBeGreaterThanOrEqual(30);
         if (i > 0) {
-          expect(pal.totalPixels).toBeLessThanOrEqual(quantized.palette[i - 1].totalPixels);
+          expect(pal.totalPixels).toBeLessThanOrEqual(
+            quantized.palette[i - 1].totalPixels,
+          );
         }
       }
 

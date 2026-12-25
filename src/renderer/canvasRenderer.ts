@@ -13,25 +13,7 @@ import {
   gridCellToCanvasPoint,
   orbitPosToSlotRect,
 } from './layout';
-import { drawCartoonPuppy } from './puppySprite';
-
-function drawRoundedRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-): void {
-  const radius = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.arcTo(x + w, y, x + w, y + h, radius);
-  ctx.arcTo(x + w, y + h, x, y + h, radius);
-  ctx.arcTo(x, y + h, x, y, radius);
-  ctx.arcTo(x, y, x + w, y, radius);
-  ctx.closePath();
-}
+import { drawCartoonPuppy, drawRoundedRectPath } from './puppySprite';
 
 function drawStar(
   ctx: CanvasRenderingContext2D,
@@ -130,7 +112,10 @@ export class CanvasRenderer {
   handleResize(): void {
     const rect = this.canvas.getBoundingClientRect();
     const width = Math.max(240, Math.round(rect.width || window.innerWidth));
-    const height = Math.max(360, Math.round(rect.height || window.innerHeight - 64));
+    const height = Math.max(
+      360,
+      Math.round(rect.height || window.innerHeight - 64),
+    );
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
 
     if (
@@ -176,7 +161,11 @@ export class CanvasRenderer {
     window.removeEventListener('resize', this.handleWindowResize);
   }
 
-  private renderBackground(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+  private renderBackground(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+  ): void {
     const bg = ctx.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, '#1e1b4b');
     bg.addColorStop(0.55, '#2e1a5a');
@@ -207,7 +196,7 @@ export class CanvasRenderer {
     ctx.shadowBlur = 22;
     ctx.shadowOffsetY = 8;
     ctx.fillStyle = '#312e81';
-    drawRoundedRect(
+    drawRoundedRectPath(
       ctx,
       gridX - pad,
       gridY - pad,
@@ -220,13 +209,20 @@ export class CanvasRenderer {
 
     // Inner recessed pixel well
     ctx.fillStyle = '#13112b';
-    drawRoundedRect(ctx, gridX - 2, gridY - 2, gridSizePx + 4, gridSizePx + 4, 8);
+    drawRoundedRectPath(
+      ctx,
+      gridX - 2,
+      gridY - 2,
+      gridSizePx + 4,
+      gridSizePx + 4,
+      8,
+    );
     ctx.fill();
 
     // Frame border accent
     ctx.strokeStyle = 'rgba(165, 180, 252, 0.35)';
     ctx.lineWidth = 1.5;
-    drawRoundedRect(
+    drawRoundedRectPath(
       ctx,
       gridX - pad,
       gridY - pad,
@@ -320,7 +316,7 @@ export class CanvasRenderer {
     ctx.fillStyle = isActiveTray
       ? 'rgba(30, 27, 75, 0.82)'
       : 'rgba(49, 46, 129, 0.65)';
-    drawRoundedRect(ctx, x, trayY, w, trayHeight, 16);
+    drawRoundedRectPath(ctx, x, trayY, w, trayHeight, 16);
     ctx.fill();
 
     ctx.strokeStyle =
@@ -330,7 +326,7 @@ export class CanvasRenderer {
           ? 'rgba(165, 180, 252, 0.28)'
           : 'rgba(244, 114, 182, 0.34)';
     ctx.lineWidth = isActiveTray && stalemateRatio > 0 ? 2.5 : 1.25;
-    drawRoundedRect(ctx, x, trayY, w, trayHeight, 16);
+    drawRoundedRectPath(ctx, x, trayY, w, trayHeight, 16);
     ctx.stroke();
 
     ctx.fillStyle =
@@ -353,7 +349,11 @@ export class CanvasRenderer {
 
       const isHovered = !isActiveTray && this.hoveredQueueSlot === slot.index;
       const isPressed = !isActiveTray && this.pressedQueueSlot === slot.index;
-      const canTap = !isActiveTray && puppy !== null && hasOpenActive && this.engine.state === 'PLAYING';
+      const canTap =
+        !isActiveTray &&
+        puppy !== null &&
+        hasOpenActive &&
+        this.engine.state === 'PLAYING';
 
       const pad = isPressed ? 2 : 0;
       const sx = slot.x + pad;
@@ -371,7 +371,7 @@ export class CanvasRenderer {
               : 'rgba(255, 255, 255, 0.11)'
             : 'rgba(15, 12, 41, 0.42)'
         : 'rgba(15, 12, 41, 0.35)';
-      drawRoundedRect(ctx, sx, sy, sw, sh, 12);
+      drawRoundedRectPath(ctx, sx, sy, sw, sh, 12);
       ctx.fill();
 
       // Slot border
@@ -391,7 +391,7 @@ export class CanvasRenderer {
         ctx.strokeStyle = 'rgba(165, 180, 252, 0.16)';
         ctx.lineWidth = 1.2;
       }
-      drawRoundedRect(ctx, sx, sy, sw, sh, 12);
+      drawRoundedRectPath(ctx, sx, sy, sw, sh, 12);
       ctx.stroke();
 
       // Empty slot subtle paw dot
@@ -437,7 +437,7 @@ export class CanvasRenderer {
     const h = orbitBottom - orbitTop;
 
     ctx.save();
-    drawRoundedRect(ctx, x, y, w, h, orbitCornerRadius);
+    drawRoundedRectPath(ctx, x, y, w, h, orbitCornerRadius);
     ctx.strokeStyle =
       stalemateRatio > 0
         ? `rgba(248, 113, 113, ${(0.35 + Math.sin(timeMs / 95) * 0.28).toFixed(2)})`
@@ -462,7 +462,7 @@ export class CanvasRenderer {
 
     ctx.save();
     ctx.fillStyle = 'rgba(30, 27, 75, 0.85)';
-    drawRoundedRect(ctx, x, y, w, h, h / 2);
+    drawRoundedRectPath(ctx, x, y, w, h, h / 2);
     ctx.fill();
 
     ctx.strokeStyle =
@@ -470,7 +470,7 @@ export class CanvasRenderer {
         ? `rgba(251, 146, 60, ${(0.55 + Math.sin(timeMs / 90) * 0.4).toFixed(2)})`
         : 'rgba(165, 180, 252, 0.26)';
     ctx.lineWidth = stalemateRatio > 0 ? 2 : 1.1;
-    drawRoundedRect(ctx, x, y, w, h, h / 2);
+    drawRoundedRectPath(ctx, x, y, w, h, h / 2);
     ctx.stroke();
 
     const label =
@@ -648,7 +648,14 @@ export class CanvasRenderer {
       ctx.save();
       ctx.globalAlpha = alpha;
       if (p.kind === 'star') {
-        drawStar(ctx, p.x, p.y, p.size * (0.6 + alpha * 0.5), p.color, p.rotation);
+        drawStar(
+          ctx,
+          p.x,
+          p.y,
+          p.size * (0.6 + alpha * 0.5),
+          p.color,
+          p.rotation,
+        );
       } else if (p.kind === 'heart') {
         drawHeart(ctx, p.x, p.y, p.size * (0.7 + alpha * 0.4), p.color);
       } else {

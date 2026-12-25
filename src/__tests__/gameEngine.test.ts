@@ -4,7 +4,11 @@ import { getExposedColorIds } from '../engine/perimeter';
 import { buildPaletteColor } from '../pipeline/colorUtils';
 import { quantizeRgbaBufferToGrid } from '../pipeline/quantizePixels';
 import { renderStarterArt } from '../pipeline/starterArt';
-import { computePlayfieldLayout, gridCellToOrbitPos, shortestOrbitDelta } from '../renderer/layout';
+import {
+  computePlayfieldLayout,
+  gridCellToOrbitPos,
+  shortestOrbitDelta,
+} from '../renderer/layout';
 import {
   ACTIVE_SLOT_COUNT,
   GRID_SIZE,
@@ -35,7 +39,10 @@ function makeLayeredLevel(outerColor: number, innerColor: number): LevelData {
     const r: GridCell[] = [];
     for (let col = 0; col < GRID_SIZE; col++) {
       const isBorder =
-        row === 0 || row === GRID_SIZE - 1 || col === 0 || col === GRID_SIZE - 1;
+        row === 0 ||
+        row === GRID_SIZE - 1 ||
+        col === 0 ||
+        col === GRID_SIZE - 1;
       const colorId = isBorder ? outerColor : innerColor;
       if (isBorder) outerCount++;
       else innerCount++;

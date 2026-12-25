@@ -8,7 +8,11 @@ function publicFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true })
     .flatMap((entry) => {
       const path = join(directory, entry.name);
-      return entry.isDirectory() ? publicFiles(path) : entry.isFile() ? [path] : [];
+      return entry.isDirectory()
+        ? publicFiles(path)
+        : entry.isFile()
+          ? [path]
+          : [];
     })
     .sort();
 }
@@ -21,7 +25,10 @@ export function precacheBuildAssets(): Plugin {
       order: 'post',
       handler(_options, bundle) {
         const assets = Object.values(bundle)
-          .filter((entry) => entry.type === 'chunk' || entry.fileName.endsWith('.css'))
+          .filter(
+            (entry) =>
+              entry.type === 'chunk' || entry.fileName.endsWith('.css'),
+          )
           .map((entry) => `./${entry.fileName}`)
           .sort();
         const marker = '/* BUILD_ASSETS */ []';
@@ -31,7 +38,8 @@ export function precacheBuildAssets(): Plugin {
         if (!worker.includes(marker) || !worker.includes(versionMarker)) {
           throw new Error('Service worker build marker is missing');
         }
-        if (!html || html.type !== 'asset') throw new Error('Built index.html is missing');
+        if (!html || html.type !== 'asset')
+          throw new Error('Built index.html is missing');
         const hash = createHash('sha256')
           .update(JSON.stringify(assets))
           .update(html.source);
