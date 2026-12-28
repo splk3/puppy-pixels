@@ -111,6 +111,32 @@ dialog[open] {
   flex-direction: column;
 }
 
+@media (max-height: 850px) {
+  #menu-dialog > div {
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  #series-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    touch-action: pan-x pinch-zoom;
+  }
+
+  #series-tabs > button {
+    flex: none;
+  }
+
+  #starter-grid button > div:first-child {
+    max-width: clamp(2.5rem, 9dvh, 5rem);
+  }
+
+  #btn-upload-menu {
+    padding-block: 0.5rem;
+  }
+}
+
 .safe-pt {
   padding-top: max(0.5rem, env(safe-area-inset-top));
 }
