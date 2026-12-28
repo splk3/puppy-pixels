@@ -37,7 +37,7 @@ export function hasVisiblePixels(
 
 export function hasTransparentPixels(
   rgba: Uint8ClampedArray,
-  alphaThreshold = 128,
+  alphaThreshold = 255,
 ): boolean {
   for (let i = 3; i < rgba.length; i += 4) {
     if (rgba[i] < alphaThreshold) {
@@ -421,7 +421,9 @@ export async function buildUploadedImageLevel(file: File): Promise<LevelData> {
 
     const sourceData = ctx.getImageData(0, 0, targetW, targetH);
     if (!hasVisiblePixels(sourceData.data)) {
-      throw new Error('This image has no visible pixels to turn into a puzzle.');
+      throw new Error(
+        'This image has no visible pixels to turn into a puzzle.',
+      );
     }
 
     const hasTransparency = hasTransparentPixels(sourceData.data);

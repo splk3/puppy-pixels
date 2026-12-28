@@ -56,7 +56,8 @@ export class HudController {
   private difficultyMenuOpen = false;
 
   private readonly hudDifficulty = mustGet<HTMLButtonElement>('hud-difficulty');
-  private readonly hudDifficultyDot = mustGet<HTMLElement>('hud-difficulty-dot');
+  private readonly hudDifficultyDot =
+    mustGet<HTMLElement>('hud-difficulty-dot');
   private readonly hudDifficultyLabel = mustGet<HTMLElement>(
     'hud-difficulty-label',
   );
@@ -69,9 +70,8 @@ export class HudController {
   private readonly difficultyCurrentLabel = mustGet<HTMLElement>(
     'difficulty-current-label',
   );
-  private readonly difficultyChevron = mustGet<HTMLElement>(
-    'difficulty-chevron',
-  );
+  private readonly difficultyChevron =
+    mustGet<HTMLElement>('difficulty-chevron');
   private readonly difficultyMenu = mustGet<HTMLElement>('difficulty-menu');
   private readonly winDifficulty = mustGet<HTMLElement>('win-difficulty');
   private readonly gameOverDifficulty = mustGet<HTMLElement>(
@@ -407,17 +407,26 @@ export class HudController {
     }
   }
 
-  private setDifficultyMenuOpen(open: boolean): void {
+  private setDifficultyMenuOpen(open: boolean, restoreFocus = false): void {
     this.difficultyMenuOpen = open;
     this.btnDifficultySelect.setAttribute('aria-expanded', String(open));
     this.difficultyMenu.classList.toggle('hidden', !open);
     this.difficultyMenu.classList.toggle('flex', open);
     this.difficultyChevron.classList.toggle('rotate-180', open);
+    if (open) {
+      this.difficultyMenu
+        .querySelector<HTMLButtonElement>(
+          '[role="option"][aria-selected="true"]',
+        )
+        ?.focus();
+    } else if (restoreFocus) {
+      this.btnDifficultySelect.focus();
+    }
   }
 
   private selectDifficulty(next: Difficulty): void {
     this.sound.unlock();
-    this.setDifficultyMenuOpen(false);
+    this.setDifficultyMenuOpen(false, true);
     if (this.engine.difficulty === next) {
       return;
     }
@@ -430,9 +439,7 @@ export class HudController {
     this.buildStarterCards();
     this.btnResumeMenu.classList.toggle('hidden', !this.engine.canResumeGame());
     this.showToast(
-      next === 'hard'
-        ? 'Difficulty set to Hard'
-        : 'Difficulty set to Normal',
+      next === 'hard' ? 'Difficulty set to Hard' : 'Difficulty set to Normal',
     );
   }
 
@@ -442,7 +449,10 @@ export class HudController {
 
     // Top HUD compact badge
     this.hudDifficultyLabel.textContent = label;
-    this.hudDifficulty.setAttribute('aria-label', `Current difficulty: ${label}`);
+    this.hudDifficulty.setAttribute(
+      'aria-label',
+      `Current difficulty: ${label}`,
+    );
     this.hudDifficulty.className = isHard
       ? 'flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-pink-300/45 bg-pink-500/20 px-2.5 text-[11px] font-extrabold text-pink-100 shadow-sm transition hover:bg-pink-500/30 active:scale-95'
       : 'flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-indigo-300/25 bg-slate-950/70 px-2.5 text-[11px] font-extrabold text-indigo-100 shadow-sm transition hover:border-indigo-300/45 hover:bg-indigo-900/70 active:scale-95';
@@ -662,7 +672,10 @@ export class HudController {
 
     this.btnDifficultySelect.addEventListener('click', () => {
       this.sound.unlock();
-      this.setDifficultyMenuOpen(!this.difficultyMenuOpen);
+      this.setDifficultyMenuOpen(
+        !this.difficultyMenuOpen,
+        this.difficultyMenuOpen,
+      );
     });
 
     this.difficultyMenu
@@ -676,13 +689,60 @@ export class HudController {
         });
       });
 
+    this.difficultyMenu.addEventListener('keydown', (event) => {
+      const options = Array.from(
+        this.difficultyMenu.querySelectorAll<HTMLButtonElement>(
+          '[role="option"]',
+        ),
+      );
+      const activeIndex = options.indexOf(
+        document.activeElement as HTMLButtonElement,
+      );
+      if (activeIndex === -1) {
+        return;
+      }
+
+      let nextIndex: number | null = null;
+      switch (event.key) {
+        case 'ArrowDown':
+          nextIndex = (activeIndex + 1) % options.length;
+          break;
+        case 'ArrowUp':
+          nextIndex = (activeIndex - 1 + options.length) % options.length;
+          break;
+        case 'Home':
+          nextIndex = 0;
+          break;
+        case 'End':
+          nextIndex = options.length - 1;
+          break;
+      }
+      if (nextIndex !== null) {
+        event.preventDefault();
+        options[nextIndex]?.focus();
+      }
+    });
+
+    this.difficultySelector.addEventListener('focusout', (event) => {
+      if (
+        this.difficultyMenuOpen &&
+        (!(event.relatedTarget instanceof Node) ||
+          !this.difficultySelector.contains(event.relatedTarget))
+      ) {
+        this.setDifficultyMenuOpen(false);
+      }
+    });
+
     this.menuDialog.addEventListener('click', (event) => {
       if (
         this.difficultyMenuOpen &&
         event.target instanceof Node &&
         !this.difficultySelector.contains(event.target)
       ) {
-        this.setDifficultyMenuOpen(false);
+        this.setDifficultyMenuOpen(
+          false,
+          this.difficultyMenu.contains(document.activeElement),
+        );
       }
     });
 
@@ -755,8 +815,7 @@ export class HudController {
     this.menuDialog.addEventListener('cancel', (event) => {
       event.preventDefault();
       if (this.difficultyMenuOpen) {
-        this.setDifficultyMenuOpen(false);
-        this.btnDifficultySelect.focus();
+        this.setDifficultyMenuOpen(false, true);
         return;
       }
       if (this.engine.canResumeGame()) {

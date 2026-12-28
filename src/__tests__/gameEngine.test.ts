@@ -4,6 +4,7 @@ import { getExposedColorIds } from '../engine/perimeter';
 import { buildPaletteColor } from '../pipeline/colorUtils';
 import { quantizeRgbaBufferToGrid } from '../pipeline/quantizePixels';
 import { renderStarterArt } from '../pipeline/starterArt';
+import { createAccessibilitySnapshot } from '../ui/accessibilityController';
 import {
   computePlayfieldLayout,
   gridCellEdgeToOrbitPos,
@@ -75,6 +76,16 @@ function makeLayeredLevel(outerColor: number, innerColor: number): LevelData {
   };
 }
 
+function prepareUnplayableQueue(engine: GameEngine): void {
+  for (const slot of engine.queueSlots) {
+    slot!.colorId = 1;
+  }
+  for (const puppy of engine.deck) {
+    puppy.colorId = 1;
+  }
+  engine.deck[engine.deck.length - 1].colorId = 0;
+}
+
 describe('6-slot floating perimeter GameEngine', () => {
   it('flushes a throttled final stats update on a later frame without another event', () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
@@ -122,6 +133,69 @@ describe('6-slot floating perimeter GameEngine', () => {
 
     engine.openMenu();
     expect(engine.canResumeGame()).toBe(true);
+  });
+
+  it('clears all paused run state when changing difficulty', () => {
+    const engine = new GameEngine();
+    engine.loadLevel(makeLayeredLevel(0, 1), makeSeededRng(8));
+    expect(engine.deployQueuePuppy(0)).toBe(true);
+    const puppy = engine.activeSlots[0]!;
+    engine.tongues.push({
+      id: 'tongue-test',
+      puppyId: puppy.id,
+      activeSlotIndex: 0,
+      colorId: puppy.colorId,
+      targetRow: 1,
+      targetCol: 1,
+      progress: 0.5,
+      durationMs: 48,
+      blockDetached: true,
+    });
+    engine.particles.push({
+      x: 10,
+      y: 10,
+      vx: 1,
+      vy: 1,
+      size: 2,
+      color: '#fff',
+      life: 0.5,
+      maxLife: 0.5,
+      rotation: 0,
+      vRot: 0,
+      kind: 'crumb',
+    });
+    engine.eatenPixels = 2;
+    engine.remainingPixels = engine.totalPixels - engine.eatenPixels;
+    engine.elapsedMs = 500;
+    engine.stalemateTimerMs = 300;
+    engine.openMenu();
+
+    engine.setDifficulty('hard');
+
+    expect(engine.state).toBe('MENU');
+    expect(engine.currentLevel).toBeNull();
+    expect(engine.grid).toEqual([]);
+    expect(engine.palette).toEqual([]);
+    expect(engine.activeSlots).toEqual(Array(ACTIVE_SLOT_COUNT).fill(null));
+    expect(engine.queueSlots).toEqual(Array(QUEUE_SLOT_COUNT).fill(null));
+    expect(engine.deck).toEqual([]);
+    expect(engine.tongues).toEqual([]);
+    expect(engine.particles).toEqual([]);
+    expect(engine.totalPixels).toBe(0);
+    expect(engine.eatenPixels).toBe(0);
+    expect(engine.remainingPixels).toBe(0);
+    expect(engine.puppiesDeployed).toBe(0);
+    expect(engine.elapsedMs).toBe(0);
+    expect(engine.stalemateTimerMs).toBe(0);
+    expect(engine.canResumeGame()).toBe(false);
+
+    const snapshot = createAccessibilitySnapshot(engine);
+    expect(snapshot.description).toContain('Puzzle: No puzzle loaded.');
+    expect(snapshot.description).toContain('Exposed target colors: none.');
+    expect(snapshot.queueButtons.every((button) => button.disabled)).toBe(true);
+    expect(
+      snapshot.queueButtons.every((button) => button.label.endsWith('empty.')),
+    ).toBe(true);
   });
 
   it('does not resume a terminal level after opening the menu', () => {
@@ -296,13 +370,7 @@ describe('6-slot floating perimeter GameEngine', () => {
     engine.loadLevel(level, makeSeededRng(55));
 
     // Case 1: All 5 remaining queue slots are unexposed (1) → must pull exposed (0) from back of deck
-    for (const slot of engine.queueSlots) {
-      slot!.colorId = 1;
-    }
-    for (const pup of engine.deck) {
-      pup.colorId = 1;
-    }
-    engine.deck[engine.deck.length - 1].colorId = 0;
+    prepareUnplayableQueue(engine);
 
     expect(engine.deployQueuePuppy(0)).toBe(true);
     expect(engine.queueSlots[0]!.colorId).toBe(0);
@@ -403,13 +471,7 @@ describe('6-slot floating perimeter GameEngine', () => {
 
     // Smart draw is disabled in Hard mode: when remaining queue has no exposed color,
     // replacement still comes strictly from deck[0].
-    for (const slot of engine.queueSlots) {
-      slot!.colorId = 1;
-    }
-    for (const pup of engine.deck) {
-      pup.colorId = 1;
-    }
-    engine.deck[engine.deck.length - 1].colorId = 0;
+    prepareUnplayableQueue(engine);
     const expectedNext = engine.deck[0];
 
     expect(engine.deployQueuePuppy(0)).toBe(true);

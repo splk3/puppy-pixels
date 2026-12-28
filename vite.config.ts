@@ -62,14 +62,16 @@ export function devUnregisterServiceWorker(): Plugin {
   const devSwSource = `
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
+  const devCacheName =
+    'puppy-pixels-' + encodeURIComponent(self.registration.scope) + '-dev';
   event.waitUntil(
     caches
       .keys()
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => k.endsWith('-dev'))
-            .map((k) => caches.delete(k)),
+            .filter((key) => key === devCacheName)
+            .map((key) => caches.delete(key)),
         ),
       )
       .then(() => self.registration.unregister())

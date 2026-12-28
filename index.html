@@ -322,7 +322,9 @@
             class="inline-flex items-center gap-1.5 rounded-full border border-indigo-300/25 bg-slate-950/60 px-3.5 py-1.5 text-xs font-bold text-indigo-200/90 transition hover:border-indigo-300/45 hover:bg-indigo-900/60 hover:text-white active:scale-95"
           >
             <span>Difficulty:</span>
-            <span id="difficulty-current-label" class="font-black text-amber-200"
+            <span
+              id="difficulty-current-label"
+              class="font-black text-amber-200"
               >Normal</span
             >
             <svg
@@ -349,6 +351,7 @@
             <button
               type="button"
               role="option"
+              tabindex="-1"
               aria-selected="true"
               data-difficulty-option="normal"
               class="flex w-full items-start justify-between gap-2 rounded-xl border border-amber-300/40 bg-gradient-to-r from-amber-400/15 to-pink-400/15 px-3 py-2 text-left text-white transition active:scale-[0.99]"
@@ -372,6 +375,7 @@
             <button
               type="button"
               role="option"
+              tabindex="-1"
               aria-selected="false"
               data-difficulty-option="hard"
               class="flex w-full items-start justify-between gap-2 rounded-xl border border-transparent bg-indigo-950/60 px-3 py-2 text-left text-indigo-200/85 transition hover:bg-indigo-800/50 hover:text-white active:scale-[0.99]"

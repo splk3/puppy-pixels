@@ -105,9 +105,7 @@ describe('balanced puppy deck generator', () => {
   });
 
   it('partitions Hard mode counts with exact sum and [15, 50] bounds, using fewer puppies', () => {
-    const hardEdgeCounts = [
-      15, 25, 30, 50, 51, 64, 65, 77, 199, 640, 2304,
-    ];
+    const hardEdgeCounts = [15, 25, 30, 50, 51, 64, 65, 77, 199, 640, 2304];
     const rng = makeSeededRng(777);
     for (const count of hardEdgeCounts) {
       for (let trial = 0; trial < 20; trial++) {

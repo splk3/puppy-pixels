@@ -59,6 +59,34 @@ export function shouldRegisterServiceWorker(
   );
 }
 
+export function cleanupDevelopmentServiceWorker(appScope: string): void {
+  const devCacheName = `puppy-pixels-${encodeURIComponent(appScope)}-dev`;
+  if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
+    void navigator.serviceWorker
+      .getRegistrations?.()
+      .then((registrations) =>
+        Promise.all(
+          registrations
+            .filter((registration) => registration.scope === appScope)
+            .map((registration) => registration.unregister()),
+        ),
+      )
+      .catch(() => {});
+  }
+  if (typeof caches !== 'undefined') {
+    void caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key === devCacheName)
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .catch(() => {});
+  }
+}
+
 export function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (typeof window === 'undefined') {
     return Promise.resolve(null);
@@ -69,24 +97,8 @@ export function registerServiceWorker(): Promise<ServiceWorkerRegistration | nul
   const mode = (import.meta as ImportMeta & { env?: { MODE?: string } }).env
     ?.MODE;
   if (mode === 'development') {
-    if ('serviceWorker' in navigator && navigator.serviceWorker) {
-      void navigator.serviceWorker
-        .getRegistrations?.()
-        .then((regs) => Promise.all(regs.map((r) => r.unregister())))
-        .catch(() => {});
-    }
-    if (typeof caches !== 'undefined') {
-      void caches
-        .keys()
-        .then((keys) =>
-          Promise.all(
-            keys
-              .filter((k) => k.endsWith('-dev'))
-              .map((k) => caches.delete(k)),
-          ),
-        )
-        .catch(() => {});
-    }
+    const appScope = new URL('./', window.location.href).href;
+    cleanupDevelopmentServiceWorker(appScope);
     return Promise.resolve(null);
   }
 
@@ -145,9 +157,9 @@ export class PwaUpdateController {
     this.hadController = Boolean(sw.controller);
 
     sw.addEventListener('controllerchange', () => {
-      if (this.hadController) {
+      if (this.hadController && sw.controller) {
         this.setUpdateAvailable(true);
-      } else {
+      } else if (sw.controller) {
         this.hadController = true;
       }
     });
@@ -158,23 +170,6 @@ export class PwaUpdateController {
         return null;
       }
       this.registration = registration;
-      if (this.hadController && registration.waiting) {
-        this.setUpdateAvailable(true);
-      }
-      registration.addEventListener?.('updatefound', () => {
-        const installing = registration.installing;
-        if (!installing) {
-          return;
-        }
-        installing.addEventListener?.('statechange', () => {
-          if (
-            installing.state === 'installed' &&
-            Boolean(navigator.serviceWorker.controller)
-          ) {
-            this.setUpdateAvailable(true);
-          }
-        });
-      });
       return registration;
     });
 

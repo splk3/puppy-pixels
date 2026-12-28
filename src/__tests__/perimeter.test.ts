@@ -8,10 +8,7 @@ import {
   isCellExposed,
   updateExposureAfterEat,
 } from '../engine/perimeter';
-import {
-  gridCellEdgeToOrbitPos,
-  shortestOrbitDelta,
-} from '../renderer/layout';
+import { gridCellEdgeToOrbitPos, shortestOrbitDelta } from '../renderer/layout';
 import { GRID_SIZE, type GridCell } from '../types';
 
 function makeSolidGrid(colorId = 0): GridCell[][] {

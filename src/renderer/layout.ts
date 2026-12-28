@@ -235,9 +235,7 @@ export function gridCellEdgeToOrbitPos(
       return normalizeOrbitPos(((targetX - layout.orbitLeft) / w) * 0.25);
     }
     if (edge === 'right') {
-      return normalizeOrbitPos(
-        0.25 + ((targetY - layout.orbitTop) / h) * 0.25,
-      );
+      return normalizeOrbitPos(0.25 + ((targetY - layout.orbitTop) / h) * 0.25);
     }
     if (edge === 'bottom') {
       return normalizeOrbitPos(

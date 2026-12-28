@@ -141,7 +141,19 @@ export class GameEngine {
     // Changing difficulty clears any paused run so every run uses one difficulty cleanly
     this.pausedFromPlaying = false;
     this.currentLevel = null;
+    this.grid = [];
+    this.palette = [];
+    this.activeSlots = Array(ACTIVE_SLOT_COUNT).fill(null);
+    this.queueSlots = Array(QUEUE_SLOT_COUNT).fill(null);
+    this.deck = [];
+    this.tongues = [];
+    this.particles = [];
+    this.totalPixels = 0;
+    this.eatenPixels = 0;
     this.remainingPixels = 0;
+    this.puppiesDeployed = 0;
+    this.elapsedMs = 0;
+    this.stalemateTimerMs = 0;
     this.emitStats(true);
   }
 
@@ -539,29 +551,14 @@ export class GameEngine {
       }
     }
 
-    const fireHardTongue = (
+    const fireTongue = (
       slotIndex: number,
       puppy: PuppyUnit,
       targetRow: number,
       targetCol: number,
-      targetEdge: GridEdge,
+      speedBoost: number,
+      straightEdge?: GridEdge,
     ) => {
-      const goal = gridCellEdgeToOrbitPos(
-        targetRow,
-        targetCol,
-        targetEdge,
-        layout,
-      );
-      puppy.orbitPos = goal;
-      const nearby = countNearbyExposedMatches(
-        this.grid,
-        puppy.colorId,
-        targetRow,
-        targetCol,
-        4,
-      );
-      const clusterFactor = Math.min(1, nearby / 6);
-      const speedBoost = 0.3 + 0.7 * clusterFactor;
       const durationMs = Math.round(
         LICK_DURATION_MS -
           (LICK_DURATION_MS - MIN_LICK_DURATION_MS) * speedBoost,
@@ -583,13 +580,46 @@ export class GameEngine {
         progress: initialProgress,
         durationMs,
         blockDetached: false,
-        straightEdge: targetEdge,
+        ...(straightEdge === undefined ? {} : { straightEdge }),
       });
       puppy.status = 'EATING';
       puppy.cooldownMs = gapMs;
       puppy.targetRow = targetRow;
       puppy.targetCol = targetCol;
-      puppy.targetEdge = targetEdge;
+      if (straightEdge !== undefined) {
+        puppy.targetEdge = straightEdge;
+      }
+    };
+
+    const fireHardTongue = (
+      slotIndex: number,
+      puppy: PuppyUnit,
+      targetRow: number,
+      targetCol: number,
+      targetEdge: GridEdge,
+    ) => {
+      puppy.orbitPos = gridCellEdgeToOrbitPos(
+        targetRow,
+        targetCol,
+        targetEdge,
+        layout,
+      );
+      const nearby = countNearbyExposedMatches(
+        this.grid,
+        puppy.colorId,
+        targetRow,
+        targetCol,
+        4,
+      );
+      const clusterFactor = Math.min(1, nearby / 6);
+      fireTongue(
+        slotIndex,
+        puppy,
+        targetRow,
+        targetCol,
+        0.3 + 0.7 * clusterFactor,
+        targetEdge,
+      );
     };
 
     // Auto-targeting for active puppies from their live perimeter anchor
@@ -710,32 +740,7 @@ export class GameEngine {
           const proximityFactor = orbitDist <= 0.16 ? 1 - orbitDist / 0.16 : 0;
           const clusterFactor = Math.min(1, nearby / 6);
           const speedBoost = proximityFactor * (0.3 + 0.7 * clusterFactor);
-          const durationMs = Math.round(
-            LICK_DURATION_MS -
-              (LICK_DURATION_MS - MIN_LICK_DURATION_MS) * speedBoost,
-          );
-          const gapMs = speedBoost >= 0.4 ? 0 : LICK_COOLDOWN_GAP_MS;
-          const initialProgress =
-            gapMs === 0
-              ? Math.min(0.42, (carryoverMs.get(puppy.id) ?? 0) / durationMs)
-              : 0;
-
-          this.tongueSeq++;
-          this.tongues.push({
-            id: `tongue-${this.tongueSeq}`,
-            puppyId: puppy.id,
-            activeSlotIndex: i,
-            colorId: puppy.colorId,
-            targetRow: target.row,
-            targetCol: target.col,
-            progress: initialProgress,
-            durationMs,
-            blockDetached: false,
-          });
-          puppy.status = 'EATING';
-          puppy.cooldownMs = gapMs;
-          puppy.targetRow = target.row;
-          puppy.targetCol = target.col;
+          fireTongue(i, puppy, target.row, target.col, speedBoost);
           allActiveStuck = false;
         } else {
           puppy.status = 'STUCK';

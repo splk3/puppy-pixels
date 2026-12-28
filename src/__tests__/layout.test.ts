@@ -118,10 +118,11 @@ describe('playfield coordinate mapping & 360° perimeter orbit', () => {
     for (const { row, col } of cells) {
       const target = gridCellToCanvasPoint(layout, row, col);
 
-      for (const edge of ['top', 'bottom'] as const) {
+      for (const edge of ['top', 'bottom', 'left', 'right'] as const) {
+        const axis = edge === 'top' || edge === 'bottom' ? 'x' : 'y';
         const u = gridCellEdgeToOrbitPos(row, col, edge, layout);
         const pt = orbitPosToPoint(layout, u);
-        expect(pt.x).toBeCloseTo(target.x, 3);
+        expect(pt[axis]).toBeCloseTo(target[axis], 3);
 
         const curve = computeTongueCurve(
           {
@@ -139,35 +140,9 @@ describe('playfield coordinate mapping & 360° perimeter orbit', () => {
           layout,
           edge,
         );
-        expect(curve.p0.x).toBeCloseTo(target.x, 3);
-        expect(curve.cp.x).toBeCloseTo(target.x, 3);
-        expect(curve.p1.x).toBeCloseTo(target.x, 3);
-      }
-
-      for (const edge of ['left', 'right'] as const) {
-        const u = gridCellEdgeToOrbitPos(row, col, edge, layout);
-        const pt = orbitPosToPoint(layout, u);
-        expect(pt.y).toBeCloseTo(target.y, 3);
-
-        const curve = computeTongueCurve(
-          {
-            index: 0,
-            x: pt.x - 20,
-            y: pt.y - 20,
-            width: 40,
-            height: 40,
-            centerX: pt.x,
-            centerY: pt.y,
-            mouthX: pt.x,
-            mouthY: pt.y,
-          },
-          target,
-          layout,
-          edge,
-        );
-        expect(curve.p0.y).toBeCloseTo(target.y, 3);
-        expect(curve.cp.y).toBeCloseTo(target.y, 3);
-        expect(curve.p1.y).toBeCloseTo(target.y, 3);
+        expect(curve.p0[axis]).toBeCloseTo(target[axis], 3);
+        expect(curve.cp[axis]).toBeCloseTo(target[axis], 3);
+        expect(curve.p1[axis]).toBeCloseTo(target[axis], 3);
       }
     }
   });

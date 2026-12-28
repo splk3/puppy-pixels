@@ -5,6 +5,7 @@ import {
   PwaInstallController,
   PwaUpdateController,
   type BeforeInstallPromptEvent,
+  cleanupDevelopmentServiceWorker,
   isIosSafari,
   isStandaloneDisplayMode,
   shouldRegisterServiceWorker,
@@ -45,6 +46,7 @@ function trackInstallButtonVisibility(
 beforeEach(() => {
   const testWindow = Object.assign(new EventTarget(), {
     navigator: {} as Navigator,
+    location: { href: 'http://localhost:4173/puppy-pixels/' },
     matchMedia: vi.fn(() => ({ matches: false }) as MediaQueryList),
   });
   vi.stubGlobal('window', testWindow);
@@ -141,6 +143,43 @@ describe('PWA helpers', () => {
         {},
       ),
     ).toBe(false);
+  });
+
+  it('cleans only this app scope registration and development cache', async () => {
+    const appScope = 'http://localhost:4173/puppy-pixels/';
+    const appRegistration = {
+      scope: appScope,
+      unregister: vi.fn(async () => true),
+    };
+    const otherRegistration = {
+      scope: 'http://localhost:4173/another-app/',
+      unregister: vi.fn(async () => true),
+    };
+    const getRegistrations = vi.fn(async () => [
+      appRegistration,
+      otherRegistration,
+    ]);
+    const swContainer = { getRegistrations };
+    const devCache = `puppy-pixels-${encodeURIComponent(appScope)}-dev`;
+    const cacheStorage = {
+      keys: vi.fn(async () => [
+        devCache,
+        `puppy-pixels-${encodeURIComponent(otherRegistration.scope)}-dev`,
+        'another-app-dev',
+      ]),
+      delete: vi.fn(async () => true),
+    };
+    vi.stubGlobal('navigator', { serviceWorker: swContainer });
+    vi.stubGlobal('caches', cacheStorage);
+
+    cleanupDevelopmentServiceWorker(appScope);
+    await vi.waitFor(() => {
+      expect(appRegistration.unregister).toHaveBeenCalledOnce();
+      expect(cacheStorage.delete).toHaveBeenCalledOnce();
+    });
+
+    expect(otherRegistration.unregister).not.toHaveBeenCalled();
+    expect(cacheStorage.delete).toHaveBeenCalledWith(devCache);
   });
 
   it('ships a valid standalone web manifest with existing icon files', () => {
@@ -307,6 +346,32 @@ describe('PWA update controller', () => {
     // Only reloads when the user clicks Refresh in the menu
     controller.applyUpdate();
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('exposes refresh only after a replacement controller takes over', async () => {
+    const { swContainer, registration } = setupServiceWorkerEnv({
+      hasController: true,
+      hasWaiting: true,
+    });
+    const controller = new PwaUpdateController({ reload: vi.fn() });
+    const states: boolean[] = [];
+    controller.subscribe((available) => states.push(available));
+    await Promise.resolve();
+
+    expect(controller.isUpdateAvailable()).toBe(false);
+
+    const installing = Object.assign(new EventTarget(), {
+      state: 'installed',
+    }) as ServiceWorker;
+    Object.defineProperty(registration, 'installing', { value: installing });
+    registration.dispatchEvent(new Event('updatefound'));
+    installing.dispatchEvent(new Event('statechange'));
+    expect(controller.isUpdateAvailable()).toBe(false);
+
+    swContainer.controller = {} as ServiceWorker;
+    swContainer.dispatchEvent(new Event('controllerchange'));
+    expect(controller.isUpdateAvailable()).toBe(true);
+    expect(states).toEqual([false, true]);
   });
 
   it('checks for updates on menu/visibility/online triggers and skips when offline or already updated', async () => {

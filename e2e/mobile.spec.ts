@@ -1,4 +1,11 @@
-import { expect, tapQueue, test, upload } from './helpers';
+import {
+  expect,
+  resetRandom,
+  tapQueue,
+  test,
+  upload,
+  uploadShortPuzzle,
+} from './helpers';
 import { computePlayfieldLayout } from '../src/renderer/layout';
 
 test('PWA install button follows the browser prompt lifecycle', async ({
@@ -42,14 +49,14 @@ test('PWA install button follows the browser prompt lifecycle', async ({
 test('HUD counters remain readable without live announcements', async ({
   healthyPage: page,
 }) => {
-  await upload(page);
+  await uploadShortPuzzle(page);
 
   const pixels = page.locator('#hud-pixels');
   const deck = page.locator('#hud-deck');
   const counters = pixels.locator('..').locator('..');
-  await expect(counters).toContainText('Pixels remaining: 16');
+  await expect(counters).toContainText('Pixels remaining: 48');
   await expect(counters).toContainText(
-    'Puppies remaining in deck and queue: 1',
+    'Puppies remaining in deck and queue: 3',
   );
   for (const counter of [pixels, deck]) {
     expect(
@@ -71,14 +78,38 @@ test('HUD counters remain readable without live announcements', async ({
   await expect(page.locator('#board-status-announcements')).toContainText(
     'Queue updated:',
   );
+  await page.locator('#accessible-queue-1').press('Enter');
+  await page.locator('#accessible-queue-2').press('Enter');
   await expect(page.locator('#win-dialog')).toBeVisible();
   await expect(pixels).toHaveText('0');
   await expect(deck).toHaveText('0');
+  await resetRandom(page);
   await page.locator('#btn-win-replay').click();
-  await expect(counters).toContainText('Pixels remaining: 16');
+  await expect(counters).toContainText('Pixels remaining: 48');
   await expect(counters).toContainText(
-    'Puppies remaining in deck and queue: 1',
+    'Puppies remaining in deck and queue: 3',
   );
+});
+
+test('transparent uploads have a playable white background on mobile', async ({
+  healthyPage: page,
+}) => {
+  await upload(page);
+  await expect(page.locator('#board-status-description')).toContainText(
+    'white (#FFFFFF)',
+  );
+  const whiteSlot = await page
+    .locator('#accessible-queue-controls button')
+    .evaluateAll((buttons) =>
+      buttons.findIndex((button) =>
+        button.textContent?.includes('white (#FFFFFF)'),
+      ),
+    );
+  expect(whiteSlot).toBeGreaterThanOrEqual(0);
+  await tapQueue(page, whiteSlot);
+  await expect
+    .poll(async () => Number(await page.locator('#hud-pixels').textContent()))
+    .toBeLessThan(2304);
 });
 
 test('accessible queue buttons track the board and deploy from the keyboard', async ({
@@ -174,7 +205,7 @@ for (const viewport of [
     healthyPage: page,
   }) => {
     await page.setViewportSize(viewport);
-    await upload(page);
+    await uploadShortPuzzle(page);
     const canvas = page.locator('#game-canvas');
     await expect
       .poll(async () => (await canvas.boundingBox())?.width)
@@ -207,10 +238,13 @@ for (const viewport of [
       geometry.viewportHeight + 1,
     );
     await tapQueue(page, 0);
+    await tapQueue(page, 1);
+    await tapQueue(page, 2);
     await expect(page.locator('#win-dialog')).toBeVisible();
     await expect(page.locator('#hud-pixels')).toHaveText('0');
+    await resetRandom(page);
     await page.locator('#btn-win-replay').tap();
-    await expect(page.locator('#hud-pixels')).toHaveText('16');
+    await expect(page.locator('#hud-pixels')).toHaveText('48');
     await page.getByRole('button', { name: 'Open menu', exact: true }).tap();
     await expect(page.locator('#menu-dialog')).toBeVisible();
     await page.locator('#btn-resume-menu').tap();
@@ -222,7 +256,7 @@ test('maps queue taps to the rendered canvas on a short viewport', async ({
   healthyPage: page,
 }) => {
   await page.setViewportSize({ width: 915, height: 320 });
-  await upload(page);
+  await uploadShortPuzzle(page);
   const canvas = page.locator('#game-canvas');
   const box = await canvas.boundingBox();
   expect(box).not.toBeNull();
@@ -236,6 +270,12 @@ test('maps queue taps to the rendered canvas on a short viewport', async ({
     box!.x + (slot.centerX / layout.canvasWidth) * box!.width,
     box!.y + (slot.centerY / layout.canvasHeight) * box!.height,
   );
+  for (const nextSlot of layout.queueSlots.slice(1, 3)) {
+    await page.touchscreen.tap(
+      box!.x + (nextSlot.centerX / layout.canvasWidth) * box!.width,
+      box!.y + (nextSlot.centerY / layout.canvasHeight) * box!.height,
+    );
+  }
   await expect(page.locator('#win-dialog')).toBeVisible();
   await expect(page.locator('#hud-pixels')).toHaveText('0');
 });

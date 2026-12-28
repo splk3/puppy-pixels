@@ -14,9 +14,7 @@ import {
 
 describe('uploaded image white-background compositing', () => {
   it('detects visible and transparent pixels accurately', () => {
-    const opaque = new Uint8ClampedArray([
-      255, 0, 0, 255, 0, 255, 0, 255,
-    ]);
+    const opaque = new Uint8ClampedArray([255, 0, 0, 255, 0, 255, 0, 255]);
     expect(hasVisiblePixels(opaque)).toBe(true);
     expect(hasTransparentPixels(opaque)).toBe(false);
 
@@ -26,18 +24,31 @@ describe('uploaded image white-background compositing', () => {
     expect(hasVisiblePixels(withTransparency)).toBe(true);
     expect(hasTransparentPixels(withTransparency)).toBe(true);
 
-    const empty = new Uint8ClampedArray([
-      10, 20, 30, 0, 40, 50, 60, 127,
-    ]);
+    const empty = new Uint8ClampedArray([10, 20, 30, 0, 40, 50, 60, 127]);
     expect(hasVisiblePixels(empty)).toBe(false);
     expect(hasTransparentPixels(empty)).toBe(true);
+
+    for (const alpha of [128, 254]) {
+      const partial = new Uint8ClampedArray([0, 0, 0, alpha]);
+      expect(hasVisiblePixels(partial)).toBe(true);
+      expect(hasTransparentPixels(partial)).toBe(true);
+    }
   });
 
   it('composites fully and partially transparent pixels onto solid pure white', () => {
     const input = new Uint8ClampedArray([
-      0, 0, 0, 0, // fully transparent -> white
-      0, 0, 0, 128, // ~50% black -> mid-light gray over white
-      20, 140, 220, 255, // opaque -> unchanged
+      0,
+      0,
+      0,
+      0, // fully transparent -> white
+      0,
+      0,
+      0,
+      128, // ~50% black -> mid-light gray over white
+      20,
+      140,
+      220,
+      255, // opaque -> unchanged
     ]);
 
     const result = compositeRgbaOverWhite(input);
