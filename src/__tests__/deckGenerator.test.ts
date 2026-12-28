@@ -5,14 +5,7 @@ import {
 } from '../pipeline/deckGenerator';
 import { quantizeRgbaBufferToGrid } from '../pipeline/quantizePixels';
 import { HARD_MAX_PUPPY_CAPACITY, MIN_PUPPY_CAPACITY } from '../types';
-
-function makeSeededRng(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
+import { makeSeededRng } from './helpers/seededRng';
 
 describe('balanced puppy deck generator', () => {
   const edgeCounts = [

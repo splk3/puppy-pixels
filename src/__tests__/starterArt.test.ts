@@ -16,14 +16,7 @@ import {
   MIN_DISTINCT_COLOR_DISTANCE,
   QUEUE_SLOT_COUNT,
 } from '../types';
-
-function makeSeededRng(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
+import { makeSeededRng } from './helpers/seededRng';
 
 describe('starter pixel art collection (90 puppies across 15 series)', () => {
   it('supports up to 8 distinct colors while keeping 6 active and 6 deploy slots', () => {
