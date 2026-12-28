@@ -252,6 +252,104 @@ for (const viewport of [
   });
 }
 
+test('fits the menu on short phones and keeps all series reachable', async ({
+  healthyPage: page,
+}) => {
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 360, height: 640 },
+    { width: 412, height: 800 },
+    { width: 412, height: 915 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const panel = page.locator('#menu-dialog > div');
+    await expect
+      .poll(() =>
+        panel.evaluate(
+          (element) => element.scrollHeight - element.clientHeight,
+        ),
+      )
+      .toBeLessThanOrEqual(1);
+    const bounds = await panel.evaluate((element) => {
+      const panelRect = element.getBoundingClientRect();
+      const uploadRect = document
+        .getElementById('btn-upload-menu')!
+        .getBoundingClientRect();
+      return { panelBottom: panelRect.bottom, uploadBottom: uploadRect.bottom };
+    });
+    expect(bounds.uploadBottom).toBeLessThanOrEqual(bounds.panelBottom);
+  }
+
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.getByRole('tab', { name: /Valentine/ }).click();
+  await expect(page.locator('#series-heading')).toContainText('Valentine');
+  await page.locator('#btn-difficulty-select').click();
+  await expect(page.getByRole('option', { name: /Hard/ })).toBeVisible();
+  await page.setViewportSize({ width: 915, height: 320 });
+  const panel = page.locator('#menu-dialog > div');
+  await expect
+    .poll(() =>
+      panel.evaluate((element) => element.scrollHeight - element.clientHeight),
+    )
+    .toBeGreaterThan(0);
+  const tabs = page.locator('#series-tabs');
+  await expect
+    .poll(() =>
+      tabs.evaluate((element) => element.scrollHeight - element.clientHeight),
+    )
+    .toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
+  await page.getByRole('tab', { name: /Series 1/ }).click();
+  await expect(page.locator('#series-heading')).toContainText('Series 1');
+  await page.locator('#btn-upload-menu').scrollIntoViewIfNeeded();
+  await expect(page.locator('#btn-upload-menu')).toBeInViewport();
+});
+
+test('keeps the queue tray visible and tappable on phone viewports', async ({
+  healthyPage: page,
+}) => {
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 412, height: 800 },
+    { width: 915, height: 412 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const canvas = page.locator('#game-canvas');
+    await expect
+      .poll(() =>
+        canvas.evaluate((element) => {
+          const playfield = element.parentElement!;
+          return (
+            playfield.getBoundingClientRect().height -
+            parseFloat(getComputedStyle(playfield).paddingBottom) -
+            element.getBoundingClientRect().height
+          );
+        }),
+      )
+      .toBeCloseTo(0, 1);
+    const box = (await canvas.boundingBox())!;
+    const layout = computePlayfieldLayout(
+      Math.round(box.width),
+      Math.round(box.height),
+    );
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+    expect(layout.queueTrayY + layout.queueTrayHeight).toBeLessThanOrEqual(
+      layout.canvasHeight,
+    );
+    expect(
+      layout.queueSlots.every(
+        (slot) => slot.y + slot.height <= layout.canvasHeight,
+      ),
+    ).toBe(true);
+  }
+  await page.setViewportSize({ width: 412, height: 800 });
+  await uploadShortPuzzle(page);
+  await tapQueue(page, 0);
+  await tapQueue(page, 1);
+  await tapQueue(page, 2);
+  await expect(page.locator('#win-dialog')).toBeVisible();
+});
+
 test('maps queue taps to the rendered canvas on a short viewport', async ({
   healthyPage: page,
 }) => {
