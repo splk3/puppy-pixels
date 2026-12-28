@@ -60,38 +60,18 @@ test('starter navigation scrolls only when a starter is activated', async ({
       });
   });
 
+  const starterScrolls = () =>
+    page.evaluate(
+      () => (window as Window & { starterScrolls?: string[] }).starterScrolls,
+    );
   await page.locator('#starter-nav [data-starter-btn]').nth(1).click();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => (window as Window & { starterScrolls?: string[] }).starterScrolls,
-      ),
-    )
-    .toEqual(['berry-frenchie']);
+  await expect.poll(starterScrolls).toEqual(['berry-frenchie']);
   await page.locator('#starter-nav [data-starter-btn]').nth(1).click();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => (window as Window & { starterScrolls?: string[] }).starterScrolls,
-      ),
-    )
-    .toEqual(['berry-frenchie']);
+  await expect.poll(starterScrolls).toEqual(['berry-frenchie']);
   await page.locator('#starter-nav [data-starter-btn]').first().click();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => (window as Window & { starterScrolls?: string[] }).starterScrolls,
-      ),
-    )
-    .toEqual(['berry-frenchie', 'sunny-corgi']);
+  await expect.poll(starterScrolls).toEqual(['berry-frenchie', 'sunny-corgi']);
   await page.getByRole('button', { name: 'Open menu', exact: true }).click();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => (window as Window & { starterScrolls?: string[] }).starterScrolls,
-      ),
-    )
-    .toEqual(['berry-frenchie', 'sunny-corgi']);
+  await expect.poll(starterScrolls).toEqual(['berry-frenchie', 'sunny-corgi']);
 });
 
 test('series selection retains keyboard focus and permits continued navigation', async ({

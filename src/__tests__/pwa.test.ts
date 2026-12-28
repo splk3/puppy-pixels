@@ -351,9 +351,7 @@ describe('PWA update controller', () => {
       path.resolve(process.cwd(), 'index.html'),
       'utf8',
     );
-    const menuMatch = html.match(
-      /<dialog id="menu-dialog"[\s\S]*?<\/dialog>/,
-    );
+    const menuMatch = html.match(/<dialog id="menu-dialog"[\s\S]*?<\/dialog>/);
     expect(menuMatch).not.toBeNull();
     expect(menuMatch?.[0]).toContain('id="btn-update-pwa"');
     expect(menuMatch?.[0]).toContain('Update ready - Refresh');

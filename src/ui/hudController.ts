@@ -88,8 +88,7 @@ export class HudController {
     mustGet<HTMLButtonElement>('btn-resume-menu');
   private readonly btnInstallPwa =
     mustGet<HTMLButtonElement>('btn-install-pwa');
-  private readonly btnUpdatePwa =
-    mustGet<HTMLButtonElement>('btn-update-pwa');
+  private readonly btnUpdatePwa = mustGet<HTMLButtonElement>('btn-update-pwa');
   private readonly iosInstallHint = mustGet<HTMLElement>('ios-install-hint');
   private readonly btnMute = mustGet<HTMLButtonElement>('btn-mute');
   private readonly fileInput = mustGet<HTMLInputElement>('file-input');
