@@ -306,6 +306,18 @@ test('keeps the queue tray visible and tappable on phone viewports', async ({
   ]) {
     await page.setViewportSize(viewport);
     const canvas = page.locator('#game-canvas');
+    await expect
+      .poll(() =>
+        canvas.evaluate((element) => {
+          const playfield = element.parentElement!;
+          return (
+            playfield.getBoundingClientRect().height -
+            parseFloat(getComputedStyle(playfield).paddingBottom) -
+            element.getBoundingClientRect().height
+          );
+        }),
+      )
+      .toBeCloseTo(0, 1);
     const box = (await canvas.boundingBox())!;
     const layout = computePlayfieldLayout(
       Math.round(box.width),
