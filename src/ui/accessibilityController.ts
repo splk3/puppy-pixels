@@ -95,7 +95,7 @@ export function createAccessibilitySnapshot(
   const exposedText = exposed.length > 0 ? exposed.join('; ') : 'none';
   const levelName = engine.currentLevel?.name ?? 'No puzzle loaded';
   const state = engine.state.toLowerCase().replace('_', ' ');
-  const description = `Puzzle: ${levelName}. State: ${state}. Queue: ${queued.join(' ')} Exposed target colors: ${exposedText}.`;
+  const description = `Puzzle: ${levelName}. Difficulty: ${engine.difficulty}. State: ${state}. Queue: ${queued.join(' ')} Exposed target colors: ${exposedText}.`;
 
   const queueButtons = engine.queueSlots.map((puppy, index) => ({
     label: describePuppy(index, puppy, engine),
@@ -108,6 +108,7 @@ export function createAccessibilitySnapshot(
 
   const announcementSignature = [
     engine.state,
+    engine.difficulty,
     engine.queueSlots
       .map((puppy) =>
         puppy

@@ -58,9 +58,52 @@ export function precacheBuildAssets(): Plugin {
   };
 }
 
+export function devUnregisterServiceWorker(): Plugin {
+  const devSwSource = `
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => {
+  const devCacheName =
+    'puppy-pixels-' + encodeURIComponent(self.registration.scope) + '-dev';
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key === devCacheName)
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .then(() => self.registration.unregister())
+      .then(() => self.clients.claim()),
+  );
+});
+`.trim();
+
+  return {
+    name: 'dev-unregister-sw',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const pathname = req.url?.split('?')[0] ?? '';
+        if (pathname.endsWith('/sw.js')) {
+          res.setHeader(
+            'Content-Type',
+            'application/javascript; charset=utf-8',
+          );
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(devSwSource);
+          return;
+        }
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [tailwindcss(), precacheBuildAssets()],
+  plugins: [tailwindcss(), devUnregisterServiceWorker(), precacheBuildAssets()],
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

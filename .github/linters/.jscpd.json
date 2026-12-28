@@ -2,5 +2,10 @@
   "threshold": 0,
   "minLines": 10,
   "minTokens": 50,
-  "ignore": [".github/workflows/**/*.yml", "dist/**", "node_modules/**"]
+  "ignore": [
+    ".github/workflows/**/*.yml",
+    "dist/**",
+    "node_modules/**",
+    "src/pipeline/seriesArt*.ts"
+  ]
 }

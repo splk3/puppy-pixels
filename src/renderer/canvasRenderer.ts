@@ -248,8 +248,32 @@ export class CanvasRenderer {
     const pulse = 0.5 + 0.5 * Math.sin(timeMs / 240);
     const showBevel = cellSize >= 4.2;
     const inset = cellSize >= 5 ? 0.25 : 0;
+    const isHard = this.engine.difficulty === 'hard';
+    const height = grid.length;
+    const width = height > 0 ? grid[0].length : 0;
 
-    for (let row = 0; row < grid.length; row++) {
+    let minRow: Int16Array | null = null;
+    let maxRow: Int16Array | null = null;
+    let minCol: Int16Array | null = null;
+    let maxCol: Int16Array | null = null;
+    if (isHard) {
+      minRow = new Int16Array(width).fill(height);
+      maxRow = new Int16Array(width).fill(-1);
+      minCol = new Int16Array(height).fill(width);
+      maxCol = new Int16Array(height).fill(-1);
+      for (let row = 0; row < height; row++) {
+        const gridRow = grid[row];
+        for (let col = 0; col < gridRow.length; col++) {
+          if (!gridRow[col].active) continue;
+          if (row < minRow[col]) minRow[col] = row;
+          if (row > maxRow[col]) maxRow[col] = row;
+          if (col < minCol[row]) minCol[row] = col;
+          if (col > maxCol[row]) maxCol[row] = col;
+        }
+      }
+    }
+
+    for (let row = 0; row < height; row++) {
       const gridRow = grid[row];
       for (let col = 0; col < gridRow.length; col++) {
         const cell = gridRow[col];
@@ -279,20 +303,32 @@ export class CanvasRenderer {
           ctx.fillRect(x + sz - bevel, y, bevel, sz);
         }
 
-        // Soft glowing rim on exposed outer-perimeter edges for instant 360° readability
+        // Soft glowing rim on reachable faces (all exposed edges in Normal, clear rays in Hard)
         if (cell.exposed) {
           ctx.fillStyle = `rgba(255, 255, 255, ${(0.24 + pulse * 0.22).toFixed(2)})`;
           const rim = Math.max(1, cellSize * 0.2);
-          if (row === 0 || !grid[row - 1][col].active) {
+          const showTop = isHard
+            ? row === minRow![col]
+            : row === 0 || !grid[row - 1][col].active;
+          const showBottom = isHard
+            ? row === maxRow![col]
+            : row === height - 1 || !grid[row + 1][col].active;
+          const showLeft = isHard
+            ? col === minCol![row]
+            : col === 0 || !gridRow[col - 1].active;
+          const showRight = isHard
+            ? col === maxCol![row]
+            : col === gridRow.length - 1 || !gridRow[col + 1].active;
+          if (showTop) {
             ctx.fillRect(x, y, sz, rim);
           }
-          if (row === grid.length - 1 || !grid[row + 1][col].active) {
+          if (showBottom) {
             ctx.fillRect(x, y + sz - rim, sz, rim);
           }
-          if (col === 0 || !gridRow[col - 1].active) {
+          if (showLeft) {
             ctx.fillRect(x, y, rim, sz);
           }
-          if (col === gridRow.length - 1 || !gridRow[col + 1].active) {
+          if (showRight) {
             ctx.fillRect(x + sz - rim, y, rim, sz);
           }
         }
@@ -576,7 +612,12 @@ export class CanvasRenderer {
         tongue.targetRow,
         tongue.targetCol,
       );
-      const curve = computeTongueCurve(slot, target, this.layout);
+      const curve = computeTongueCurve(
+        slot,
+        target,
+        this.layout,
+        tongue.straightEdge,
+      );
 
       // Ease out on extension (0..0.48), snappy elastic pull on retraction (0.48..1)
       let tipT: number;

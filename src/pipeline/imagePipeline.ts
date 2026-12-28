@@ -21,6 +21,110 @@ const ALLOWED_IMAGE_TYPES = new Set([
 const DEDUPE_MIN_DIST_SQ =
   MIN_DISTINCT_COLOR_DISTANCE * MIN_DISTINCT_COLOR_DISTANCE;
 
+const WHITE_SNAP_DIST_SQ = 24 * 24;
+
+export function hasVisiblePixels(
+  rgba: Uint8ClampedArray,
+  alphaThreshold = 128,
+): boolean {
+  for (let i = 3; i < rgba.length; i += 4) {
+    if (rgba[i] >= alphaThreshold) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function hasTransparentPixels(
+  rgba: Uint8ClampedArray,
+  alphaThreshold = 255,
+): boolean {
+  for (let i = 3; i < rgba.length; i += 4) {
+    if (rgba[i] < alphaThreshold) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Alpha-composites every pixel in an RGBA buffer over a solid pure-white
+ * (#ffffff) background so transparent regions become crisp opaque white.
+ */
+export function compositeRgbaOverWhite(
+  rgba: Uint8ClampedArray,
+): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(rgba.length);
+  for (let i = 0; i < rgba.length; i += 4) {
+    const a = rgba[i + 3];
+    if (a === 255) {
+      out[i] = rgba[i];
+      out[i + 1] = rgba[i + 1];
+      out[i + 2] = rgba[i + 2];
+      out[i + 3] = 255;
+    } else if (a === 0) {
+      out[i] = 255;
+      out[i + 1] = 255;
+      out[i + 2] = 255;
+      out[i + 3] = 255;
+    } else {
+      const inv = 255 - a;
+      out[i] = Math.round((rgba[i] * a + 255 * inv) / 255);
+      out[i + 1] = Math.round((rgba[i + 1] * a + 255 * inv) / 255);
+      out[i + 2] = Math.round((rgba[i + 2] * a + 255 * inv) / 255);
+      out[i + 3] = 255;
+    }
+  }
+  return out;
+}
+
+/**
+ * Ensures pure white (#ffffff) is cleanly represented in the palette for
+ * transparent-background uploads without colliding with distinct light colors.
+ */
+export function ensureWhiteBackgroundInPalette(
+  palette: RawRgb[],
+  maxColors = MAX_PALETTE_COLORS,
+): RawRgb[] {
+  const next = palette.map((c) => ({ r: c.r, g: c.g, b: c.b }));
+  if (next.length === 0) {
+    return [{ r: 255, g: 255, b: 255 }];
+  }
+
+  let closestIdx = 0;
+  let closestDistSq = Infinity;
+  for (let i = 0; i < next.length; i++) {
+    const c = next[i];
+    const d = colorDistanceSq(c.r, c.g, c.b, 255, 255, 255);
+    if (d < closestDistSq) {
+      closestDistSq = d;
+      closestIdx = i;
+    }
+  }
+
+  if (closestDistSq <= WHITE_SNAP_DIST_SQ) {
+    const conflict = next.some(
+      (c, idx) =>
+        idx !== closestIdx &&
+        colorDistanceSq(c.r, c.g, c.b, 255, 255, 255) < DEDUPE_MIN_DIST_SQ,
+    );
+    if (!conflict) {
+      next[closestIdx] = { r: 255, g: 255, b: 255 };
+    }
+    return next;
+  }
+
+  if (closestDistSq >= DEDUPE_MIN_DIST_SQ) {
+    if (next.length < maxColors) {
+      next.push({ r: 255, g: 255, b: 255 });
+    } else {
+      next[maxColors - 1] = { r: 255, g: 255, b: 255 };
+    }
+  }
+
+  return next;
+}
+
 function deduplicatePalette(colors: RawRgb[], maxCount: number): RawRgb[] {
   const unique: RawRgb[] = [];
   for (const c of colors) {
@@ -117,12 +221,14 @@ function extractPaletteWithColorThief(
 
 /**
  * Downsamples any drawable source onto a 48x48 offscreen canvas using
- * aspect-ratio-preserving contain fit (transparent padding ignored).
+ * aspect-ratio-preserving contain fit (optionally filling white behind
+ * transparent uploads and letterbox padding).
  */
 function downsampleContain48(
   source: CanvasImageSource,
   sourceWidth: number,
   sourceHeight: number,
+  fillWhiteBackground = false,
 ): { canvas: HTMLCanvasElement; imageData: ImageData } {
   const canvas = document.createElement('canvas');
   canvas.width = GRID_SIZE;
@@ -132,7 +238,12 @@ function downsampleContain48(
     throw new Error('Could not acquire 2D context for 48x48 downsampling.');
   }
 
-  ctx.clearRect(0, 0, GRID_SIZE, GRID_SIZE);
+  if (fillWhiteBackground) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, GRID_SIZE, GRID_SIZE);
+  } else {
+    ctx.clearRect(0, 0, GRID_SIZE, GRID_SIZE);
+  }
   ctx.imageSmoothingEnabled = false;
 
   const safeW = Math.max(1, sourceWidth);
@@ -151,15 +262,37 @@ function downsampleContain48(
 function buildLevelFromCanvas(
   sourceCanvas: HTMLCanvasElement,
   meta: Pick<LevelData, 'id' | 'name' | 'kind' | 'starterId'>,
+  fillWhiteBackground = false,
 ): LevelData {
   const { canvas: smallCanvas, imageData } = downsampleContain48(
     sourceCanvas,
     sourceCanvas.width,
     sourceCanvas.height,
+    fillWhiteBackground,
   );
 
   // Extract palette using Color Thief v3+ from the full source canvas
-  const rawPalette = extractPaletteWithColorThief(sourceCanvas, imageData.data);
+  let rawPalette = extractPaletteWithColorThief(sourceCanvas, imageData.data);
+  if (fillWhiteBackground) {
+    let whiteCount = 0;
+    const data = imageData.data;
+    for (let i = 0; i < data.length; i += 4) {
+      if (
+        data[i + 3] >= 128 &&
+        data[i] >= 250 &&
+        data[i + 1] >= 250 &&
+        data[i + 2] >= 250
+      ) {
+        whiteCount++;
+      }
+    }
+    if (whiteCount >= MIN_COLOR_CLUSTER_PIXELS) {
+      rawPalette = ensureWhiteBackgroundInPalette(
+        rawPalette,
+        MAX_PALETTE_COLORS,
+      );
+    }
+  }
 
   // Quantize every active pixel to nearest palette color & merge tiny clusters (< 15 px)
   const quantized = quantizeRgbaBufferToGrid(
@@ -279,21 +412,42 @@ export async function buildUploadedImageLevel(file: File): Promise<LevelData> {
     const sourceCanvas = document.createElement('canvas');
     sourceCanvas.width = targetW;
     sourceCanvas.height = targetH;
-    const ctx = sourceCanvas.getContext('2d');
+    const ctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) {
       throw new Error('Could not prepare uploaded image canvas.');
     }
     ctx.clearRect(0, 0, targetW, targetH);
     ctx.drawImage(img, 0, 0, targetW, targetH);
 
+    const sourceData = ctx.getImageData(0, 0, targetW, targetH);
+    if (!hasVisiblePixels(sourceData.data)) {
+      throw new Error(
+        'This image has no visible pixels to turn into a puzzle.',
+      );
+    }
+
+    const hasTransparency = hasTransparentPixels(sourceData.data);
+    if (hasTransparency) {
+      const composited = compositeRgbaOverWhite(sourceData.data);
+      ctx.putImageData(
+        new ImageData(new Uint8ClampedArray(composited), targetW, targetH),
+        0,
+        0,
+      );
+    }
+
     const cleanName =
       file.name.replace(/\.[^/.]+$/, '').slice(0, 28) || 'Custom Photo';
 
-    return buildLevelFromCanvas(sourceCanvas, {
-      id: `upload-${Date.now()}`,
-      name: cleanName,
-      kind: 'upload',
-    });
+    return buildLevelFromCanvas(
+      sourceCanvas,
+      {
+        id: `upload-${Date.now()}`,
+        name: cleanName,
+        kind: 'upload',
+      },
+      hasTransparency,
+    );
   } finally {
     URL.revokeObjectURL(objectUrl);
   }

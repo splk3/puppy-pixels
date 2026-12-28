@@ -59,23 +59,180 @@ export function shouldRegisterServiceWorker(
   );
 }
 
-export function registerServiceWorker(): void {
-  if (typeof window === 'undefined' || !shouldRegisterServiceWorker()) {
-    return;
+export function cleanupDevelopmentServiceWorker(appScope: string): void {
+  const devCacheName = `puppy-pixels-${encodeURIComponent(appScope)}-dev`;
+  if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
+    void navigator.serviceWorker
+      .getRegistrations?.()
+      .then((registrations) =>
+        Promise.all(
+          registrations
+            .filter((registration) => registration.scope === appScope)
+            .map((registration) => registration.unregister()),
+        ),
+      )
+      .catch(() => {});
+  }
+  if (typeof caches !== 'undefined') {
+    void caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key === devCacheName)
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .catch(() => {});
+  }
+}
+
+export function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
+  if (typeof window === 'undefined') {
+    return Promise.resolve(null);
   }
 
-  const register = () => {
-    void navigator.serviceWorker
-      .register('./sw.js', { scope: './' })
-      .catch(() => {
-        // Service worker registration is progressive enhancement; ignore errors.
-      });
-  };
+  // Never register the precaching service worker during Vite dev server runs;
+  // clean up any previously registered dev worker and its stale caches.
+  const mode = (import.meta as ImportMeta & { env?: { MODE?: string } }).env
+    ?.MODE;
+  if (mode === 'development') {
+    const appScope = new URL('./', window.location.href).href;
+    cleanupDevelopmentServiceWorker(appScope);
+    return Promise.resolve(null);
+  }
 
-  if (document.readyState === 'complete') {
-    register();
-  } else {
-    window.addEventListener('load', register, { once: true });
+  if (!shouldRegisterServiceWorker()) {
+    return Promise.resolve(null);
+  }
+
+  const register = () =>
+    navigator.serviceWorker
+      .register('./sw.js', { scope: './' })
+      .catch(() => null);
+
+  if (typeof document === 'undefined' || document.readyState === 'complete') {
+    return register();
+  }
+
+  return new Promise((resolve) => {
+    window.addEventListener(
+      'load',
+      () => {
+        void register().then(resolve);
+      },
+      { once: true },
+    );
+  });
+}
+
+export interface PwaUpdateControllerOptions {
+  registrationPromise?: Promise<ServiceWorkerRegistration | null>;
+  reload?: () => void;
+}
+
+export class PwaUpdateController {
+  private updateAvailable = false;
+  private registration: ServiceWorkerRegistration | null = null;
+  private registrationPromise: Promise<ServiceWorkerRegistration | null> | null =
+    null;
+  private hadController = false;
+  private readonly reload: () => void;
+  private readonly listeners = new Set<(available: boolean) => void>();
+
+  constructor(options: PwaUpdateControllerOptions = {}) {
+    this.reload =
+      options.reload ??
+      (() => {
+        if (typeof window !== 'undefined') {
+          window.location.reload();
+        }
+      });
+
+    if (typeof window === 'undefined' || !shouldRegisterServiceWorker()) {
+      return;
+    }
+
+    const sw = navigator.serviceWorker;
+    this.hadController = Boolean(sw.controller);
+
+    sw.addEventListener('controllerchange', () => {
+      if (this.hadController && sw.controller) {
+        this.setUpdateAvailable(true);
+      } else if (sw.controller) {
+        this.hadController = true;
+      }
+    });
+
+    const regPromise = options.registrationPromise ?? registerServiceWorker();
+    this.registrationPromise = regPromise.then((registration) => {
+      if (!registration) {
+        return null;
+      }
+      this.registration = registration;
+      return registration;
+    });
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          void this.checkForUpdate();
+        }
+      });
+    }
+
+    window.addEventListener('online', () => {
+      void this.checkForUpdate();
+    });
+  }
+
+  private setUpdateAvailable(next: boolean): void {
+    if (this.updateAvailable === next) {
+      return;
+    }
+    this.updateAvailable = next;
+    for (const listener of this.listeners) {
+      listener(next);
+    }
+  }
+
+  isUpdateAvailable(): boolean {
+    return this.updateAvailable;
+  }
+
+  subscribe(listener: (available: boolean) => void): () => void {
+    this.listeners.add(listener);
+    listener(this.updateAvailable);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  async checkForUpdate(): Promise<void> {
+    if (this.updateAvailable) {
+      return;
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return;
+    }
+    const registration =
+      this.registration ??
+      (this.registrationPromise ? await this.registrationPromise : null);
+    if (!registration || this.updateAvailable) {
+      return;
+    }
+    try {
+      await registration.update();
+    } catch {
+      // Ignore transient offline or network update-check failures.
+    }
+  }
+
+  applyUpdate(): void {
+    if (!this.updateAvailable) {
+      return;
+    }
+    this.reload();
   }
 }
 

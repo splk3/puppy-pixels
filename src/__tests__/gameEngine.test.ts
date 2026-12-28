@@ -4,31 +4,28 @@ import { getExposedColorIds } from '../engine/perimeter';
 import { buildPaletteColor } from '../pipeline/colorUtils';
 import { quantizeRgbaBufferToGrid } from '../pipeline/quantizePixels';
 import { renderStarterArt } from '../pipeline/starterArt';
+import { createAccessibilitySnapshot } from '../ui/accessibilityController';
 import {
   computePlayfieldLayout,
+  gridCellEdgeToOrbitPos,
   gridCellToOrbitPos,
   shortestOrbitDelta,
 } from '../renderer/layout';
 import {
   ACTIVE_SLOT_COUNT,
   GRID_SIZE,
+  HARD_MAX_PUPPY_CAPACITY,
   LICK_DURATION_MS,
   MIN_COLOR_CLUSTER_PIXELS,
   MIN_LICK_DURATION_MS,
+  MIN_PUPPY_CAPACITY,
   QUEUE_SLOT_COUNT,
   STALEMATE_GRACE_MS,
   type GridCell,
   type LevelData,
   type StarterId,
 } from '../types';
-
-function makeSeededRng(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
+import { makeSeededRng } from './helpers/seededRng';
 
 function makeLayeredLevel(outerColor: number, innerColor: number): LevelData {
   const grid: GridCell[][] = [];
@@ -70,6 +67,16 @@ function makeLayeredLevel(outerColor: number, innerColor: number): LevelData {
     totalActivePixels: outerCount + innerCount,
     sourcePreviewUrl: '',
   };
+}
+
+function prepareUnplayableQueue(engine: GameEngine): void {
+  for (const slot of engine.queueSlots) {
+    slot!.colorId = 1;
+  }
+  for (const puppy of engine.deck) {
+    puppy.colorId = 1;
+  }
+  engine.deck[engine.deck.length - 1].colorId = 0;
 }
 
 describe('6-slot floating perimeter GameEngine', () => {
@@ -119,6 +126,69 @@ describe('6-slot floating perimeter GameEngine', () => {
 
     engine.openMenu();
     expect(engine.canResumeGame()).toBe(true);
+  });
+
+  it('clears all paused run state when changing difficulty', () => {
+    const engine = new GameEngine();
+    engine.loadLevel(makeLayeredLevel(0, 1), makeSeededRng(8));
+    expect(engine.deployQueuePuppy(0)).toBe(true);
+    const puppy = engine.activeSlots[0]!;
+    engine.tongues.push({
+      id: 'tongue-test',
+      puppyId: puppy.id,
+      activeSlotIndex: 0,
+      colorId: puppy.colorId,
+      targetRow: 1,
+      targetCol: 1,
+      progress: 0.5,
+      durationMs: 48,
+      blockDetached: true,
+    });
+    engine.particles.push({
+      x: 10,
+      y: 10,
+      vx: 1,
+      vy: 1,
+      size: 2,
+      color: '#fff',
+      life: 0.5,
+      maxLife: 0.5,
+      rotation: 0,
+      vRot: 0,
+      kind: 'crumb',
+    });
+    engine.eatenPixels = 2;
+    engine.remainingPixels = engine.totalPixels - engine.eatenPixels;
+    engine.elapsedMs = 500;
+    engine.stalemateTimerMs = 300;
+    engine.openMenu();
+
+    engine.setDifficulty('hard');
+
+    expect(engine.state).toBe('MENU');
+    expect(engine.currentLevel).toBeNull();
+    expect(engine.grid).toEqual([]);
+    expect(engine.palette).toEqual([]);
+    expect(engine.activeSlots).toEqual(Array(ACTIVE_SLOT_COUNT).fill(null));
+    expect(engine.queueSlots).toEqual(Array(QUEUE_SLOT_COUNT).fill(null));
+    expect(engine.deck).toEqual([]);
+    expect(engine.tongues).toEqual([]);
+    expect(engine.particles).toEqual([]);
+    expect(engine.totalPixels).toBe(0);
+    expect(engine.eatenPixels).toBe(0);
+    expect(engine.remainingPixels).toBe(0);
+    expect(engine.puppiesDeployed).toBe(0);
+    expect(engine.elapsedMs).toBe(0);
+    expect(engine.stalemateTimerMs).toBe(0);
+    expect(engine.canResumeGame()).toBe(false);
+
+    const snapshot = createAccessibilitySnapshot(engine);
+    expect(snapshot.description).toContain('Puzzle: No puzzle loaded.');
+    expect(snapshot.description).toContain('Exposed target colors: none.');
+    expect(snapshot.queueButtons.every((button) => button.disabled)).toBe(true);
+    expect(
+      snapshot.queueButtons.every((button) => button.label.endsWith('empty.')),
+    ).toBe(true);
   });
 
   it('does not resume a terminal level after opening the menu', () => {
@@ -293,13 +363,7 @@ describe('6-slot floating perimeter GameEngine', () => {
     engine.loadLevel(level, makeSeededRng(55));
 
     // Case 1: All 5 remaining queue slots are unexposed (1) → must pull exposed (0) from back of deck
-    for (const slot of engine.queueSlots) {
-      slot!.colorId = 1;
-    }
-    for (const pup of engine.deck) {
-      pup.colorId = 1;
-    }
-    engine.deck[engine.deck.length - 1].colorId = 0;
+    prepareUnplayableQueue(engine);
 
     expect(engine.deployQueuePuppy(0)).toBe(true);
     expect(engine.queueSlots[0]!.colorId).toBe(0);
@@ -369,5 +433,92 @@ describe('6-slot floating perimeter GameEngine', () => {
       expect(engine.state, `${id} should win`).toBe('WIN');
       expect(engine.remainingPixels, `${id} remaining pixels`).toBe(0);
     }
+  });
+
+  it('Hard mode aligns on a clear edge before firing a straight tongue and disables smart draw', () => {
+    const layout = computePlayfieldLayout(390, 844);
+    const engine = new GameEngine();
+    engine.setDifficulty('hard');
+    const level = makeLayeredLevel(0, 1);
+    engine.loadLevel(level, makeSeededRng(42));
+
+    expect(engine.difficulty).toBe('hard');
+    expect(engine.getStats().difficulty).toBe('hard');
+
+    // Hard mode puppies use 15–50 appetites while preserving exact pixel sum
+    const allHardPuppies = [
+      ...engine.queueSlots.filter((p) => p !== null),
+      ...engine.deck,
+    ];
+    expect(
+      allHardPuppies.every(
+        (p) =>
+          p.maxCapacity >= MIN_PUPPY_CAPACITY &&
+          p.maxCapacity <= HARD_MAX_PUPPY_CAPACITY,
+      ),
+    ).toBe(true);
+    expect(allHardPuppies.some((p) => p.maxCapacity > 25)).toBe(true);
+    expect(allHardPuppies.reduce((sum, p) => sum + p.maxCapacity, 0)).toBe(
+      level.totalActivePixels,
+    );
+
+    // Smart draw is disabled in Hard mode: when remaining queue has no exposed color,
+    // replacement still comes strictly from deck[0].
+    prepareUnplayableQueue(engine);
+    const expectedNext = engine.deck[0];
+
+    expect(engine.deployQueuePuppy(0)).toBe(true);
+    expect(engine.queueSlots[0]).toBe(expectedNext);
+    expect(engine.queueSlots[0]!.colorId).toBe(1);
+
+    // Changing difficulty mid-puzzle clears the paused puzzle so Resume hides
+    engine.openMenu();
+    expect(engine.canResumeGame()).toBe(true);
+    engine.setDifficulty('normal');
+    expect(engine.canResumeGame()).toBe(false);
+    expect(engine.currentLevel).toBeNull();
+
+    // Test Hard-mode edge alignment and straight tongue firing against a pocket block
+    engine.setDifficulty('hard');
+    const pocketLevel = makeLayeredLevel(0, 1);
+    // Color 2 pocket sits behind top-edge blocker (0, 20)
+    pocketLevel.grid[1][20].active = false;
+    pocketLevel.grid[1][20].colorId = null;
+    pocketLevel.grid[2][20].colorId = 2;
+    engine.loadLevel(pocketLevel, makeSeededRng(101));
+
+    // Pocket color 2 is blocked by (0, 20), so a color-2 puppy is STUCK
+    engine.queueSlots[0]!.colorId = 2;
+    engine.deployQueuePuppy(0);
+    engine.update(30, layout);
+    expect(engine.activeSlots[0]!.status).toBe('STUCK');
+    expect(engine.tongues).toHaveLength(0);
+
+    // Clear blocker (0, 20) and let the puppy glide to top col 20 before firing straight down
+    pocketLevel.grid[0][20].active = false;
+    pocketLevel.grid[0][20].colorId = null;
+    engine.loadLevel(pocketLevel, makeSeededRng(102));
+    engine.queueSlots[0]!.colorId = 2;
+    engine.deployQueuePuppy(0);
+    const pup = engine.activeSlots[0]!;
+    pup.orbitPos = 0.625; // Start on the opposite bottom edge
+
+    const goal = gridCellEdgeToOrbitPos(2, 20, 'top', layout);
+    engine.update(30, layout);
+    // Should lock target & glide, NOT fire from the opposite edge
+    expect(pup.targetRow).toBe(2);
+    expect(pup.targetCol).toBe(20);
+    expect(pup.targetEdge).toBe('top');
+    expect(engine.tongues).toHaveLength(0);
+
+    // Advance until aligned and firing
+    for (let i = 0; i < 40 && engine.tongues.length === 0; i++) {
+      engine.update(32, layout);
+    }
+    expect(engine.tongues).toHaveLength(1);
+    expect(engine.tongues[0].straightEdge).toBe('top');
+    expect(Math.abs(shortestOrbitDelta(pup.orbitPos, goal))).toBeLessThan(
+      0.005,
+    );
   });
 });

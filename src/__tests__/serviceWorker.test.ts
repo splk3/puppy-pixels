@@ -7,7 +7,10 @@ import type {
   PluginContext,
 } from 'rollup';
 import { describe, expect, it, vi } from 'vitest';
-import { precacheBuildAssets } from '../../vite.config';
+import {
+  devUnregisterServiceWorker,
+  precacheBuildAssets,
+} from '../../vite.config';
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -145,6 +148,74 @@ const request = (
 });
 
 describe('service worker', () => {
+  it('limits the Vite development worker cleanup to its own scoped cache', async () => {
+    const plugin = devUnregisterServiceWorker();
+    type DevMiddleware = (
+      req: { url?: string },
+      res: {
+        setHeader: (name: string, value: string) => void;
+        end: (body: string) => void;
+      },
+      next: () => void,
+    ) => void;
+    const middleware: DevMiddleware[] = [];
+    const configureServer = plugin.configureServer;
+    if (!configureServer || typeof configureServer !== 'function') {
+      throw new Error('Expected configureServer hook');
+    }
+    configureServer.call(
+      {} as ThisParameterType<typeof configureServer>,
+      {
+        middlewares: {
+          use: (handler: DevMiddleware) => middleware.push(handler),
+        },
+      } as unknown as Parameters<typeof configureServer>[0],
+    );
+
+    const response = { setHeader: vi.fn(), end: vi.fn() };
+    middleware[0]?.({ url: '/puppy-pixels/sw.js' }, response, vi.fn());
+    const source = response.end.mock.calls[0]?.[0] as string;
+    expect(source).toEqual(expect.any(String));
+
+    type ActivateEvent = { waitUntil: (promise: Promise<unknown>) => void };
+    const listeners: Record<string, (event: ActivateEvent) => void> = {};
+    const appScope = 'https://example.com/puppy-pixels/';
+    const devCache = `puppy-pixels-${encodeURIComponent(appScope)}-dev`;
+    const caches = {
+      keys: vi.fn(async () => [
+        devCache,
+        `puppy-pixels-${encodeURIComponent('https://example.com/other/')}-dev`,
+        'another-app-dev',
+      ]),
+      delete: vi.fn(async () => true),
+    };
+    const unregister = vi.fn(async () => true);
+    const claim = vi.fn(async () => {});
+    runInNewContext(source, {
+      caches,
+      self: {
+        registration: { scope: appScope, unregister },
+        addEventListener: (
+          type: string,
+          listener: (event: ActivateEvent) => void,
+        ) => {
+          listeners[type] = listener;
+        },
+        skipWaiting: vi.fn(async () => {}),
+        clients: { claim },
+      },
+    });
+
+    let lifetime: Promise<unknown> | undefined;
+    listeners.activate?.({ waitUntil: (promise) => (lifetime = promise) });
+    await lifetime;
+
+    expect(caches.delete).toHaveBeenCalledOnce();
+    expect(caches.delete).toHaveBeenCalledWith(devCache);
+    expect(unregister).toHaveBeenCalledOnce();
+    expect(claim).toHaveBeenCalledOnce();
+  });
+
   it('pre-caches generated chunks and CSS with the shell during install', async () => {
     const sw = worker(buildWorker(), async () => undefined);
     const event = dispatch(sw.listeners.install, request('navigate'));

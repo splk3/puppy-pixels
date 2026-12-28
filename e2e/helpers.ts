@@ -90,9 +90,29 @@ export async function upload(
   await resetRandom(page);
   await page.locator('#file-input').setInputFiles(file);
   await expect(page.locator('#menu-dialog')).not.toBeVisible();
-  await expect(page.locator('#hud-pixels')).toHaveText(
-    layered || mimeType === 'image/jpeg' ? '2304' : '16',
-  );
+  await expect(page.locator('#hud-pixels')).toHaveText('2304');
+}
+
+export async function uploadShortPuzzle(page: Page) {
+  // An opaque, narrow image retains transparent letterboxing after contain-fit.
+  const data = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 48;
+    canvas.height = 1;
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = '#2080e0';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/png');
+  });
+  await resetRandom(page);
+  await page.locator('#file-input').setInputFiles({
+    name: 'short.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(data.split(',')[1], 'base64'),
+  });
+  await expect(page.locator('#menu-dialog')).not.toBeVisible();
+  await expect(page.locator('#hud-pixels')).toHaveText('48');
+  await expect(page.locator('#hud-deck')).toHaveText('3');
 }
 
 export async function tapQueue(page: Page, index: number) {

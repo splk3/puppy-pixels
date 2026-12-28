@@ -3,6 +3,7 @@ import {
   expect,
   test,
   upload,
+  uploadShortPuzzle,
   imageFile,
   resetRandom,
 } from './helpers';
@@ -60,38 +61,18 @@ test('starter navigation scrolls only when a starter is activated', async ({
       });
   });
 
+  const starterScrolls = () =>
+    page.evaluate(
+      () => (window as Window & { starterScrolls?: string[] }).starterScrolls,
+    );
   await page.locator('#starter-nav [data-starter-btn]').nth(1).click();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => (window as Window & { starterScrolls?: string[] }).starterScrolls,
-      ),
-    )
-    .toEqual(['berry-frenchie']);
+  await expect.poll(starterScrolls).toEqual(['berry-frenchie']);
   await page.locator('#starter-nav [data-starter-btn]').nth(1).click();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => (window as Window & { starterScrolls?: string[] }).starterScrolls,
-      ),
-    )
-    .toEqual(['berry-frenchie']);
+  await expect.poll(starterScrolls).toEqual(['berry-frenchie']);
   await page.locator('#starter-nav [data-starter-btn]').first().click();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => (window as Window & { starterScrolls?: string[] }).starterScrolls,
-      ),
-    )
-    .toEqual(['berry-frenchie', 'sunny-corgi']);
+  await expect.poll(starterScrolls).toEqual(['berry-frenchie', 'sunny-corgi']);
   await page.getByRole('button', { name: 'Open menu', exact: true }).click();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => (window as Window & { starterScrolls?: string[] }).starterScrolls,
-      ),
-    )
-    .toEqual(['berry-frenchie', 'sunny-corgi']);
+  await expect.poll(starterScrolls).toEqual(['berry-frenchie', 'sunny-corgi']);
 });
 
 test('series selection retains keyboard focus and permits continued navigation', async ({
@@ -121,6 +102,37 @@ test('series selection retains keyboard focus and permits continued navigation',
 
   await page.keyboard.press('Space');
   await expect(third).toBeFocused();
+});
+
+test('difficulty listbox supports keyboard navigation and restores trigger focus', async ({
+  healthyPage: page,
+}) => {
+  const trigger = page.locator('#btn-difficulty-select');
+  const normal = page.locator('[data-difficulty-option="normal"]');
+  const hard = page.locator('[data-difficulty-option="hard"]');
+
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(normal).toBeFocused();
+
+  await page.keyboard.press('ArrowDown');
+  await expect(hard).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(normal).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(hard).toBeFocused();
+  await page.keyboard.press('Enter');
+
+  await expect(hard).toHaveAttribute('aria-selected', 'true');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await expect(hard).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toBeFocused();
 });
 
 test('modified number shortcuts do not deploy puppies or cancel browser shortcuts', async ({
@@ -170,6 +182,11 @@ test('modified number shortcuts do not deploy puppies or cancel browser shortcut
 for (const mime of ['image/png', 'image/jpeg', 'image/webp']) {
   test(`uploads and plays ${mime}`, async ({ healthyPage: page }) => {
     await upload(page, mime);
+    if (mime !== 'image/jpeg') {
+      await expect(page.locator('#board-status-description')).toContainText(
+        'white (#FFFFFF)',
+      );
+    }
     const before = Number(await page.locator('#hud-pixels').textContent());
     await page.keyboard.press('1');
     await expect
@@ -177,6 +194,27 @@ for (const mime of ['image/png', 'image/jpeg', 'image/webp']) {
       .toBeLessThan(before);
   });
 }
+
+test('composites partially transparent uploads over white', async ({
+  healthyPage: page,
+}) => {
+  const data = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 48;
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = 'rgba(0, 0, 0, 0.5)';
+    context.fillRect(0, 0, 48, 48);
+    return canvas.toDataURL('image/png');
+  });
+  await page.locator('#file-input').setInputFiles({
+    name: 'translucent.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(data.split(',')[1], 'base64'),
+  });
+  await expect(page.locator('#menu-dialog')).not.toBeVisible();
+  await expect(page.locator('#hud-pixels')).toHaveText('2304');
+  await expect(page.locator('#board-status-description')).toContainText('gray');
+});
 
 test('rejects invalid files and recovers with a valid upload', async ({
   healthyPage: page,
@@ -371,7 +409,7 @@ test('a newer upload supersedes an earlier pending image', async ({
   await finishDeferredUpload(page, 0, 'error');
   await page.waitForTimeout(100);
   await expect(page.locator('#toast')).toContainText('newer');
-  await expect(page.locator('#hud-pixels')).toHaveText('16');
+  await expect(page.locator('#hud-pixels')).toHaveText('2304');
 });
 
 test('serves the first offline reload from the installed service worker', async ({
@@ -422,23 +460,24 @@ test('drops an image and clears the drop overlay', async ({
   await page.locator('body').dispatchEvent('drop', { dataTransfer: transfer });
   await expect(page.locator('#drop-overlay')).not.toBeVisible();
   await expect(page.locator('#menu-dialog')).not.toBeVisible();
-  await expect(page.locator('#hud-pixels')).toHaveText('16');
+  await expect(page.locator('#hud-pixels')).toHaveText('2304');
   await transfer.dispose();
 });
 
 test('wins through gameplay, replays the same puzzle, and returns to menu', async ({
   healthyPage: page,
 }) => {
-  await upload(page);
-  await page.keyboard.press('1');
+  await uploadShortPuzzle(page);
+  for (const key of ['1', '2', '3']) await page.keyboard.press(key);
   await expect(page.locator('#win-dialog')).toBeVisible();
   await expect(page.locator('#hud-pixels')).toHaveText('0');
-  await expect(page.locator('#win-pixels')).toHaveText('16');
-  await expect(page.locator('#win-puppies')).toHaveText('1');
+  await expect(page.locator('#win-pixels')).toHaveText('48');
+  await expect(page.locator('#win-puppies')).toHaveText('3');
+  await resetRandom(page);
   await page.locator('#btn-win-replay').click();
   await expect(page.locator('#win-dialog')).not.toBeVisible();
-  await expect(page.locator('#hud-pixels')).toHaveText('16');
-  await page.keyboard.press('1');
+  await expect(page.locator('#hud-pixels')).toHaveText('48');
+  for (const key of ['1', '2', '3']) await page.keyboard.press(key);
   await expect(page.locator('#win-dialog')).toBeVisible();
   await page.locator('#btn-win-menu').click();
   await expect(page.locator('#menu-dialog')).toBeVisible();
@@ -471,8 +510,8 @@ test('reaches a real stalemate and retries the same layered puzzle', async ({
 test('Escape from terminal dialogs returns to menu without Resume', async ({
   healthyPage: page,
 }) => {
-  await upload(page);
-  await page.keyboard.press('1');
+  await uploadShortPuzzle(page);
+  for (const key of ['1', '2', '3']) await page.keyboard.press(key);
   await expect(page.locator('#win-dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#menu-dialog')).toBeVisible();

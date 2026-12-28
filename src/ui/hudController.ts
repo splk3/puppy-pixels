@@ -1,11 +1,13 @@
 import type { GameEngine } from '../engine/gameEngine';
-import type { PwaInstallController } from '../pwa';
+import type { PwaInstallController, PwaUpdateController } from '../pwa';
 import {
   getNextStarterAfterWin,
   getSeriesProgress,
   getStartersBySeries,
   loadCompletedStarters,
+  loadDifficulty,
   saveCompletedStarters,
+  saveDifficulty,
 } from '../engine/progression';
 import {
   buildStarterLevel,
@@ -20,6 +22,7 @@ import { hitTestQueueSlot } from '../renderer/layout';
 import type { SoundEngine } from '../renderer/soundEngine';
 import {
   MAX_PALETTE_COLORS,
+  type Difficulty,
   type GameStats,
   type LevelData,
   type StarterId,
@@ -40,8 +43,9 @@ export class HudController {
   private readonly sound: SoundEngine;
   private readonly canvas: HTMLCanvasElement;
   private readonly pwaInstall: PwaInstallController;
+  private readonly pwaUpdate: PwaUpdateController;
   private readonly starterCache = new Map<StarterId, LevelData>();
-  private completedStarters: Set<StarterId> = loadCompletedStarters();
+  private completedStarters: Set<StarterId>;
   private selectedSeries: StarterSeries = 'series-1';
   private prevGameState: GameStats['state'] = 'MENU';
   private lastStarterId: StarterId = 'sunny-corgi';
@@ -49,7 +53,30 @@ export class HudController {
   private activeToast: HTMLElement | null = null;
   private selectionGeneration = 0;
   private dragDepth = 0;
+  private difficultyMenuOpen = false;
 
+  private readonly hudDifficulty = mustGet<HTMLButtonElement>('hud-difficulty');
+  private readonly hudDifficultyDot =
+    mustGet<HTMLElement>('hud-difficulty-dot');
+  private readonly hudDifficultyLabel = mustGet<HTMLElement>(
+    'hud-difficulty-label',
+  );
+  private readonly difficultySelector = mustGet<HTMLElement>(
+    'difficulty-selector',
+  );
+  private readonly btnDifficultySelect = mustGet<HTMLButtonElement>(
+    'btn-difficulty-select',
+  );
+  private readonly difficultyCurrentLabel = mustGet<HTMLElement>(
+    'difficulty-current-label',
+  );
+  private readonly difficultyChevron =
+    mustGet<HTMLElement>('difficulty-chevron');
+  private readonly difficultyMenu = mustGet<HTMLElement>('difficulty-menu');
+  private readonly winDifficulty = mustGet<HTMLElement>('win-difficulty');
+  private readonly gameOverDifficulty = mustGet<HTMLElement>(
+    'gameover-difficulty',
+  );
   private readonly hudPixels = mustGet<HTMLElement>('hud-pixels');
   private readonly hudDeck = mustGet<HTMLElement>('hud-deck');
   private readonly starterNav = mustGet<HTMLElement>('starter-nav');
@@ -61,6 +88,7 @@ export class HudController {
     mustGet<HTMLButtonElement>('btn-resume-menu');
   private readonly btnInstallPwa =
     mustGet<HTMLButtonElement>('btn-install-pwa');
+  private readonly btnUpdatePwa = mustGet<HTMLButtonElement>('btn-update-pwa');
   private readonly iosInstallHint = mustGet<HTMLElement>('ios-install-hint');
   private readonly btnMute = mustGet<HTMLButtonElement>('btn-mute');
   private readonly fileInput = mustGet<HTMLInputElement>('file-input');
@@ -97,18 +125,29 @@ export class HudController {
     sound: SoundEngine,
     canvas: HTMLCanvasElement,
     pwaInstall: PwaInstallController,
+    pwaUpdate: PwaUpdateController,
   ) {
     this.engine = engine;
     this.renderer = renderer;
     this.sound = sound;
     this.canvas = canvas;
     this.pwaInstall = pwaInstall;
+    this.pwaUpdate = pwaUpdate;
 
+    const initialDifficulty = loadDifficulty();
+    this.engine.setDifficulty(initialDifficulty);
+    this.completedStarters = loadCompletedStarters(
+      undefined,
+      this.engine.difficulty,
+    );
+
+    this.syncDifficultyUI();
     this.renderStarterNav();
     this.renderSeriesTabs();
     this.buildStarterCards();
     this.bindEvents();
     this.bindPwaInstall();
+    this.bindPwaUpdate();
     this.syncDialogs('MENU');
   }
 
@@ -129,6 +168,18 @@ export class HudController {
           this.showToast('Installing Puppy Pixels…');
         }
       });
+    });
+  }
+
+  private bindPwaUpdate(): void {
+    this.pwaUpdate.subscribe((available) => {
+      this.btnUpdatePwa.classList.toggle('hidden', !available);
+      this.btnUpdatePwa.classList.toggle('flex', available);
+    });
+
+    this.btnUpdatePwa.addEventListener('click', () => {
+      this.sound.unlock();
+      this.pwaUpdate.applyUpdate();
     });
   }
 
@@ -356,6 +407,97 @@ export class HudController {
     }
   }
 
+  private setDifficultyMenuOpen(open: boolean, restoreFocus = false): void {
+    this.difficultyMenuOpen = open;
+    this.btnDifficultySelect.setAttribute('aria-expanded', String(open));
+    this.difficultyMenu.classList.toggle('hidden', !open);
+    this.difficultyMenu.classList.toggle('flex', open);
+    this.difficultyChevron.classList.toggle('rotate-180', open);
+    if (open) {
+      this.difficultyMenu
+        .querySelector<HTMLButtonElement>(
+          '[role="option"][aria-selected="true"]',
+        )
+        ?.focus();
+    } else if (restoreFocus) {
+      this.btnDifficultySelect.focus();
+    }
+  }
+
+  private selectDifficulty(next: Difficulty): void {
+    this.sound.unlock();
+    this.setDifficultyMenuOpen(false, true);
+    if (this.engine.difficulty === next) {
+      return;
+    }
+    saveDifficulty(next);
+    this.engine.setDifficulty(next);
+    this.completedStarters = loadCompletedStarters(undefined, next);
+    this.syncDifficultyUI();
+    this.renderSeriesTabs();
+    this.renderStarterNav();
+    this.buildStarterCards();
+    this.btnResumeMenu.classList.toggle('hidden', !this.engine.canResumeGame());
+    this.showToast(
+      next === 'hard' ? 'Difficulty set to Hard' : 'Difficulty set to Normal',
+    );
+  }
+
+  private syncDifficultyUI(): void {
+    const isHard = this.engine.difficulty === 'hard';
+    const label = isHard ? 'Hard' : 'Normal';
+
+    // Top HUD compact badge
+    this.hudDifficultyLabel.textContent = label;
+    this.hudDifficulty.setAttribute(
+      'aria-label',
+      `Current difficulty: ${label}`,
+    );
+    this.hudDifficulty.className = isHard
+      ? 'flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-pink-300/45 bg-pink-500/20 px-2.5 text-[11px] font-extrabold text-pink-100 shadow-sm transition hover:bg-pink-500/30 active:scale-95'
+      : 'flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-indigo-300/25 bg-slate-950/70 px-2.5 text-[11px] font-extrabold text-indigo-100 shadow-sm transition hover:border-indigo-300/45 hover:bg-indigo-900/70 active:scale-95';
+    this.hudDifficultyDot.className = isHard
+      ? 'inline-block h-1.5 w-1.5 rounded-full bg-pink-400'
+      : 'inline-block h-1.5 w-1.5 rounded-full bg-amber-300';
+
+    // Main Menu compact pill trigger current label
+    this.difficultyCurrentLabel.textContent = label;
+    this.difficultyCurrentLabel.className = isHard
+      ? 'font-black text-pink-300'
+      : 'font-black text-amber-200';
+
+    // Option rows inside dropdown
+    this.difficultyMenu
+      .querySelectorAll<HTMLButtonElement>('[data-difficulty-option]')
+      .forEach((btn) => {
+        const opt = btn.dataset.difficultyOption as Difficulty;
+        const selected = opt === this.engine.difficulty;
+        btn.setAttribute('aria-selected', String(selected));
+        if (selected) {
+          btn.className =
+            opt === 'hard'
+              ? 'flex w-full items-start justify-between gap-2 rounded-xl border border-pink-300/45 bg-gradient-to-r from-pink-500/20 to-rose-500/15 px-3 py-2 text-left text-white transition active:scale-[0.99]'
+              : 'flex w-full items-start justify-between gap-2 rounded-xl border border-amber-300/40 bg-gradient-to-r from-amber-400/15 to-pink-400/15 px-3 py-2 text-left text-white transition active:scale-[0.99]';
+        } else {
+          btn.className =
+            'flex w-full items-start justify-between gap-2 rounded-xl border border-transparent bg-indigo-950/60 px-3 py-2 text-left text-indigo-200/85 transition hover:bg-indigo-800/50 hover:text-white active:scale-[0.99]';
+        }
+        const check = btn.querySelector<HTMLElement>('[data-difficulty-check]');
+        if (check) {
+          check.classList.toggle('invisible', !selected);
+        }
+      });
+
+    // Win & Game Over pills
+    const modalPillClass = isHard
+      ? 'mt-1.5 inline-flex items-center rounded-full border border-pink-300/40 bg-pink-500/20 px-2.5 py-0.5 text-[11px] font-extrabold text-pink-200'
+      : 'mt-1.5 inline-flex items-center rounded-full border border-indigo-300/25 bg-slate-950/60 px-2.5 py-0.5 text-[11px] font-bold text-indigo-200';
+    this.winDifficulty.textContent = `Difficulty: ${label}`;
+    this.winDifficulty.className = modalPillClass;
+    this.gameOverDifficulty.textContent = `Difficulty: ${label}`;
+    this.gameOverDifficulty.className = modalPillClass;
+  }
+
   private closeDialogIfOpen(dialog: HTMLDialogElement): void {
     if (dialog.open) {
       dialog.close();
@@ -375,12 +517,15 @@ export class HudController {
     if (state === 'MENU') {
       this.closeDialogIfOpen(this.winDialog);
       this.closeDialogIfOpen(this.gameOverDialog);
+      this.syncDifficultyUI();
       this.renderSeriesTabs();
       this.buildStarterCards();
       this.openDialogIfClosed(this.menuDialog);
     } else if (state === 'WIN') {
+      this.setDifficultyMenuOpen(false);
       this.closeDialogIfOpen(this.menuDialog);
       this.closeDialogIfOpen(this.gameOverDialog);
+      this.syncDifficultyUI();
       const stats = this.engine.getStats();
       this.winPixels.textContent = String(stats.totalPixels);
       this.winPuppies.textContent = String(stats.puppiesDeployed);
@@ -393,8 +538,10 @@ export class HudController {
       this.btnWinNext.textContent = `Next: ${next.name}`;
       this.openDialogIfClosed(this.winDialog);
     } else if (state === 'GAME_OVER') {
+      this.setDifficultyMenuOpen(false);
       this.closeDialogIfOpen(this.menuDialog);
       this.closeDialogIfOpen(this.winDialog);
+      this.syncDifficultyUI();
       const stats = this.engine.getStats();
       const pct =
         stats.totalPixels > 0
@@ -404,6 +551,7 @@ export class HudController {
       this.gameOverBar.style.width = `${pct}%`;
       this.openDialogIfClosed(this.gameOverDialog);
     } else {
+      this.setDifficultyMenuOpen(false);
       this.closeDialogIfOpen(this.menuDialog);
       this.closeDialogIfOpen(this.winDialog);
       this.closeDialogIfOpen(this.gameOverDialog);
@@ -434,7 +582,11 @@ export class HudController {
 
   private recordStarterWin(starterId: StarterId): void {
     this.completedStarters.add(starterId);
-    saveCompletedStarters(this.completedStarters);
+    saveCompletedStarters(
+      this.completedStarters,
+      undefined,
+      this.engine.difficulty,
+    );
     this.renderStarterNav();
     this.renderSeriesTabs();
     this.buildStarterCards();
@@ -449,6 +601,10 @@ export class HudController {
       if (current?.kind === 'starter' && current.starterId) {
         this.recordStarterWin(current.starterId);
       }
+    }
+
+    if (stats.state === 'MENU' && this.prevGameState !== 'MENU') {
+      void this.pwaUpdate.checkForUpdate();
     }
 
     this.prevGameState = stats.state;
@@ -509,6 +665,87 @@ export class HudController {
 
   private bindEvents(): void {
     // Top HUD controls
+    this.hudDifficulty.addEventListener('click', () => {
+      this.sound.unlock();
+      this.engine.openMenu();
+    });
+
+    this.btnDifficultySelect.addEventListener('click', () => {
+      this.sound.unlock();
+      this.setDifficultyMenuOpen(
+        !this.difficultyMenuOpen,
+        this.difficultyMenuOpen,
+      );
+    });
+
+    this.difficultyMenu
+      .querySelectorAll<HTMLButtonElement>('[data-difficulty-option]')
+      .forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const opt = btn.dataset.difficultyOption;
+          if (opt === 'normal' || opt === 'hard') {
+            this.selectDifficulty(opt);
+          }
+        });
+      });
+
+    this.difficultyMenu.addEventListener('keydown', (event) => {
+      const options = Array.from(
+        this.difficultyMenu.querySelectorAll<HTMLButtonElement>(
+          '[role="option"]',
+        ),
+      );
+      const activeIndex = options.indexOf(
+        document.activeElement as HTMLButtonElement,
+      );
+      if (activeIndex === -1) {
+        return;
+      }
+
+      let nextIndex: number | null = null;
+      switch (event.key) {
+        case 'ArrowDown':
+          nextIndex = (activeIndex + 1) % options.length;
+          break;
+        case 'ArrowUp':
+          nextIndex = (activeIndex - 1 + options.length) % options.length;
+          break;
+        case 'Home':
+          nextIndex = 0;
+          break;
+        case 'End':
+          nextIndex = options.length - 1;
+          break;
+      }
+      if (nextIndex !== null) {
+        event.preventDefault();
+        options[nextIndex]?.focus();
+      }
+    });
+
+    this.difficultySelector.addEventListener('focusout', (event) => {
+      if (
+        this.difficultyMenuOpen &&
+        (!(event.relatedTarget instanceof Node) ||
+          !this.difficultySelector.contains(event.relatedTarget))
+      ) {
+        this.setDifficultyMenuOpen(false);
+      }
+    });
+
+    this.menuDialog.addEventListener('click', (event) => {
+      if (
+        this.difficultyMenuOpen &&
+        event.target instanceof Node &&
+        !this.difficultySelector.contains(event.target)
+      ) {
+        this.setDifficultyMenuOpen(
+          false,
+          this.difficultyMenu.contains(document.activeElement),
+        );
+      }
+    });
+
     this.btnMenu.addEventListener('click', () => {
       this.sound.unlock();
       this.engine.openMenu();
@@ -577,6 +814,10 @@ export class HudController {
     // Allow Escape / back gesture on MENU only if a level is active to resume
     this.menuDialog.addEventListener('cancel', (event) => {
       event.preventDefault();
+      if (this.difficultyMenuOpen) {
+        this.setDifficultyMenuOpen(false, true);
+        return;
+      }
       if (this.engine.canResumeGame()) {
         this.engine.resumeGame();
       }
@@ -598,6 +839,9 @@ export class HudController {
     ]) {
       dialog.addEventListener('close', () => {
         dialog.returnValue = '';
+        if (dialog === this.menuDialog) {
+          this.setDifficultyMenuOpen(false);
+        }
       });
     }
 
