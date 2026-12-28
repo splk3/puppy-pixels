@@ -292,6 +292,15 @@ test('fits the menu on short phones and keeps all series reachable', async ({
       panel.evaluate((element) => element.scrollHeight - element.clientHeight),
     )
     .toBeGreaterThan(0);
+  const tabs = page.locator('#series-tabs');
+  await expect
+    .poll(() =>
+      tabs.evaluate((element) => element.scrollHeight - element.clientHeight),
+    )
+    .toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
+  await page.getByRole('tab', { name: /Series 1/ }).click();
+  await expect(page.locator('#series-heading')).toContainText('Series 1');
   await page.locator('#btn-upload-menu').scrollIntoViewIfNeeded();
   await expect(page.locator('#btn-upload-menu')).toBeInViewport();
 });
