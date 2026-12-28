@@ -59,23 +59,155 @@ export function shouldRegisterServiceWorker(
   );
 }
 
-export function registerServiceWorker(): void {
+export function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (typeof window === 'undefined' || !shouldRegisterServiceWorker()) {
-    return;
+    return Promise.resolve(null);
   }
 
-  const register = () => {
-    void navigator.serviceWorker
+  const register = () =>
+    navigator.serviceWorker
       .register('./sw.js', { scope: './' })
-      .catch(() => {
-        // Service worker registration is progressive enhancement; ignore errors.
-      });
-  };
+      .catch(() => null);
 
-  if (document.readyState === 'complete') {
-    register();
-  } else {
-    window.addEventListener('load', register, { once: true });
+  if (typeof document === 'undefined' || document.readyState === 'complete') {
+    return register();
+  }
+
+  return new Promise((resolve) => {
+    window.addEventListener(
+      'load',
+      () => {
+        void register().then(resolve);
+      },
+      { once: true },
+    );
+  });
+}
+
+export interface PwaUpdateControllerOptions {
+  registrationPromise?: Promise<ServiceWorkerRegistration | null>;
+  reload?: () => void;
+}
+
+export class PwaUpdateController {
+  private updateAvailable = false;
+  private registration: ServiceWorkerRegistration | null = null;
+  private registrationPromise: Promise<ServiceWorkerRegistration | null> | null =
+    null;
+  private hadController = false;
+  private readonly reload: () => void;
+  private readonly listeners = new Set<(available: boolean) => void>();
+
+  constructor(options: PwaUpdateControllerOptions = {}) {
+    this.reload =
+      options.reload ??
+      (() => {
+        if (typeof window !== 'undefined') {
+          window.location.reload();
+        }
+      });
+
+    if (typeof window === 'undefined' || !shouldRegisterServiceWorker()) {
+      return;
+    }
+
+    const sw = navigator.serviceWorker;
+    this.hadController = Boolean(sw.controller);
+
+    sw.addEventListener('controllerchange', () => {
+      if (this.hadController) {
+        this.setUpdateAvailable(true);
+      } else {
+        this.hadController = true;
+      }
+    });
+
+    const regPromise = options.registrationPromise ?? registerServiceWorker();
+    this.registrationPromise = regPromise.then((registration) => {
+      if (!registration) {
+        return null;
+      }
+      this.registration = registration;
+      if (this.hadController && registration.waiting) {
+        this.setUpdateAvailable(true);
+      }
+      registration.addEventListener?.('updatefound', () => {
+        const installing = registration.installing;
+        if (!installing) {
+          return;
+        }
+        installing.addEventListener?.('statechange', () => {
+          if (
+            installing.state === 'installed' &&
+            Boolean(navigator.serviceWorker.controller)
+          ) {
+            this.setUpdateAvailable(true);
+          }
+        });
+      });
+      return registration;
+    });
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          void this.checkForUpdate();
+        }
+      });
+    }
+
+    window.addEventListener('online', () => {
+      void this.checkForUpdate();
+    });
+  }
+
+  private setUpdateAvailable(next: boolean): void {
+    if (this.updateAvailable === next) {
+      return;
+    }
+    this.updateAvailable = next;
+    for (const listener of this.listeners) {
+      listener(next);
+    }
+  }
+
+  isUpdateAvailable(): boolean {
+    return this.updateAvailable;
+  }
+
+  subscribe(listener: (available: boolean) => void): () => void {
+    this.listeners.add(listener);
+    listener(this.updateAvailable);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  async checkForUpdate(): Promise<void> {
+    if (this.updateAvailable) {
+      return;
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return;
+    }
+    const registration =
+      this.registration ??
+      (this.registrationPromise ? await this.registrationPromise : null);
+    if (!registration || this.updateAvailable) {
+      return;
+    }
+    try {
+      await registration.update();
+    } catch {
+      // Ignore transient offline or network update-check failures.
+    }
+  }
+
+  applyUpdate(): void {
+    if (!this.updateAvailable) {
+      return;
+    }
+    this.reload();
   }
 }
 

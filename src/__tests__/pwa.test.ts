@@ -3,6 +3,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   PwaInstallController,
+  PwaUpdateController,
   type BeforeInstallPromptEvent,
   isIosSafari,
   isStandaloneDisplayMode,
@@ -235,5 +236,126 @@ describe('PWA install controller', () => {
     expect(visibility).toEqual([false, true, false]);
     await expect(controller.triggerInstall()).resolves.toBe('unavailable');
     expect(prompt.prompt).not.toHaveBeenCalled();
+  });
+});
+
+describe('PWA update controller', () => {
+  function setupServiceWorkerEnv(options: {
+    hasController: boolean;
+    hasWaiting?: boolean;
+    onLine?: boolean;
+  }) {
+    const swContainer = Object.assign(new EventTarget(), {
+      controller: options.hasController ? ({} as ServiceWorker) : null,
+      register: vi.fn(),
+    });
+    const update = vi.fn(async () => {});
+    const registration = Object.assign(new EventTarget(), {
+      waiting: options.hasWaiting ? ({} as ServiceWorker) : null,
+      installing: null as ServiceWorker | null,
+      update,
+    }) as unknown as ServiceWorkerRegistration;
+    swContainer.register.mockResolvedValue(registration);
+
+    const testDoc = Object.assign(new EventTarget(), {
+      readyState: 'complete',
+      visibilityState: 'visible',
+    });
+
+    const testWindow = Object.assign(new EventTarget(), {
+      location: { protocol: 'https:', hostname: 'example.com' },
+      navigator: {
+        serviceWorker: swContainer,
+        onLine: options.onLine ?? true,
+      },
+      matchMedia: vi.fn(() => ({ matches: false }) as MediaQueryList),
+    });
+
+    vi.stubGlobal('window', testWindow);
+    vi.stubGlobal('document', testDoc);
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/130.0.0.0',
+      maxTouchPoints: 0,
+      serviceWorker: swContainer,
+      onLine: options.onLine ?? true,
+    });
+
+    return { swContainer, registration, update, testDoc, testWindow };
+  }
+
+  it('ignores initial service worker claim on first install, then signals updates on subsequent controllerchange without auto-reloading', async () => {
+    const { swContainer } = setupServiceWorkerEnv({ hasController: false });
+    const reload = vi.fn();
+    const states: boolean[] = [];
+
+    const controller = new PwaUpdateController({ reload });
+    controller.subscribe((available) => states.push(available));
+    await Promise.resolve();
+
+    // First controllerchange is the initial SW claiming the page — not an update
+    swContainer.controller = {} as ServiceWorker;
+    swContainer.dispatchEvent(new Event('controllerchange'));
+    expect(controller.isUpdateAvailable()).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+
+    // Second controllerchange is a genuine update — notify UI, do not auto-reload
+    swContainer.dispatchEvent(new Event('controllerchange'));
+    expect(controller.isUpdateAvailable()).toBe(true);
+    expect(states).toEqual([false, true]);
+    expect(reload).not.toHaveBeenCalled();
+
+    // Only reloads when the user clicks Refresh in the menu
+    controller.applyUpdate();
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('checks for updates on menu/visibility/online triggers and skips when offline or already updated', async () => {
+    const { swContainer, update, testDoc, testWindow } = setupServiceWorkerEnv({
+      hasController: true,
+      onLine: true,
+    });
+    const reload = vi.fn();
+    const controller = new PwaUpdateController({ reload });
+    await Promise.resolve();
+
+    await controller.checkForUpdate();
+    expect(update).toHaveBeenCalledTimes(1);
+
+    testDoc.dispatchEvent(new Event('visibilitychange'));
+    expect(update).toHaveBeenCalledTimes(2);
+
+    testWindow.dispatchEvent(new Event('online'));
+    expect(update).toHaveBeenCalledTimes(3);
+
+    // Offline check is a no-op
+    Object.defineProperty(navigator, 'onLine', {
+      value: false,
+      configurable: true,
+    });
+    await controller.checkForUpdate();
+    expect(update).toHaveBeenCalledTimes(3);
+
+    // Once update is available, further checks are skipped
+    Object.defineProperty(navigator, 'onLine', {
+      value: true,
+      configurable: true,
+    });
+    swContainer.dispatchEvent(new Event('controllerchange'));
+    expect(controller.isUpdateAvailable()).toBe(true);
+    await controller.checkForUpdate();
+    expect(update).toHaveBeenCalledTimes(3);
+  });
+
+  it('places the subtle Update ready - Refresh button inside the main menu dialog only', () => {
+    const html = fs.readFileSync(
+      path.resolve(process.cwd(), 'index.html'),
+      'utf8',
+    );
+    const menuMatch = html.match(
+      /<dialog id="menu-dialog"[\s\S]*?<\/dialog>/,
+    );
+    expect(menuMatch).not.toBeNull();
+    expect(menuMatch?.[0]).toContain('id="btn-update-pwa"');
+    expect(menuMatch?.[0]).toContain('Update ready - Refresh');
   });
 });

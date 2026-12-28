@@ -25,7 +25,11 @@ export type StarterSeries =
   | 'sleepy'
   | 'ice-cream'
   | 'flower'
-  | 'halloween';
+  | 'halloween'
+  | 'cupcake'
+  | 'easter'
+  | 'sea'
+  | 'valentines';
 
 export interface SeriesDefinition {
   id: StarterSeries;
@@ -111,7 +115,35 @@ export type StarterId =
   | 'witch-frenchie'
   | 'mummy-pug'
   | 'skeleton-dalmatian'
-  | 'jackolantern-husky';
+  | 'jackolantern-husky'
+  // Cupcake Puppies
+  | 'berrycup-corgi'
+  | 'chococup-poodle'
+  | 'mintcup-frenchie'
+  | 'munch-pug'
+  | 'lick-shiba'
+  | 'baker-beagle'
+  // Easter Puppies
+  | 'bunny-corgi'
+  | 'egg-pug'
+  | 'chick-poodle'
+  | 'basket-frenchie'
+  | 'lamb-samoyed'
+  | 'bonnet-beagle'
+  // Under the Sea Puppies
+  | 'octo-corgi'
+  | 'turtle-pug'
+  | 'clownfish-frenchie'
+  | 'poolfloat-golden'
+  | 'snorkel-shiba'
+  | 'mermaid-poodle'
+  // Valentine's Puppies
+  | 'cupid-corgi'
+  | 'loveletter-frenchie'
+  | 'choco-pug'
+  | 'balloon-poodle'
+  | 'hug-shiba'
+  | 'bouquet-golden';
 
 export type PuppyStatus =
   'QUEUED' | 'ACTIVE' | 'EATING' | 'STUCK' | 'CELEBRATING';

@@ -78,6 +78,38 @@ import {
   buildWitchFrenchie,
   buildYarnFrenchie,
 } from './seriesArtThemed';
+import {
+  buildBakerBeagle,
+  buildBerrycupCorgi,
+  buildChococupPoodle,
+  buildLickShiba,
+  buildMintcupFrenchie,
+  buildMunchPug,
+} from './seriesArtCupcake';
+import {
+  buildBasketFrenchie,
+  buildBonnetBeagle,
+  buildBunnyCorgi,
+  buildChickPoodle,
+  buildEggPug,
+  buildLambSamoyed,
+} from './seriesArtEaster';
+import {
+  buildClownfishFrenchie,
+  buildMermaidPoodle,
+  buildOctoCorgi,
+  buildPoolfloatGolden,
+  buildSnorkelShiba,
+  buildTurtlePug,
+} from './seriesArtSea';
+import {
+  buildBalloonPoodle,
+  buildBouquetGolden,
+  buildChocoPug,
+  buildCupidCorgi,
+  buildHugShiba,
+  buildLoveletterFrenchie,
+} from './seriesArtValentines';
 
 export type { StarterPixelArt } from './pixelCanvas';
 
@@ -119,6 +151,30 @@ export const SERIES_DEFINITIONS: readonly SeriesDefinition[] = [
     label: 'Halloween Puppies',
     shortLabel: 'Halloween',
     emoji: '🎃',
+  },
+  {
+    id: 'cupcake',
+    label: 'Cupcake Puppies',
+    shortLabel: 'Cupcake',
+    emoji: '🧁',
+  },
+  {
+    id: 'easter',
+    label: 'Easter Puppies',
+    shortLabel: 'Easter',
+    emoji: '🐣',
+  },
+  {
+    id: 'sea',
+    label: 'Under the Sea Puppies',
+    shortLabel: 'Sea',
+    emoji: '🐙',
+  },
+  {
+    id: 'valentines',
+    label: "Valentine's Puppies",
+    shortLabel: 'Valentine',
+    emoji: '💘',
   },
 ];
 
@@ -672,6 +728,206 @@ export const STARTER_DEFINITIONS: readonly StarterDefinition[] = [
     subtitle: 'Popping out of a carved pumpkin',
     accentHex: '#f97316',
   },
+
+  // Cupcake Puppies
+  {
+    id: 'berrycup-corgi',
+    series: 'cupcake',
+    name: 'Berrycup Corgi',
+    shortLabel: 'Berrycup',
+    subtitle: 'Frosted strawberry cupcake pup',
+    accentHex: '#f472b6',
+  },
+  {
+    id: 'chococup-poodle',
+    series: 'cupcake',
+    name: 'Chococup Poodle',
+    shortLabel: 'Chococup',
+    subtitle: 'Fudge swirl & cherry on top',
+    accentHex: '#9333ea',
+  },
+  {
+    id: 'mintcup-frenchie',
+    series: 'cupcake',
+    name: 'Mintcup Frenchie',
+    shortLabel: 'Mintcup',
+    subtitle: 'Cool mint frosting sweetheart',
+    accentHex: '#2dd4bf',
+  },
+  {
+    id: 'munch-pug',
+    series: 'cupcake',
+    name: 'Munch Pug',
+    shortLabel: 'Munch',
+    subtitle: 'Happy frosting-nose snacker',
+    accentHex: '#e11d48',
+  },
+  {
+    id: 'lick-shiba',
+    series: 'cupcake',
+    name: 'Lick Shiba',
+    shortLabel: 'Lick',
+    subtitle: 'Sneaking a taste of icing',
+    accentHex: '#f97316',
+  },
+  {
+    id: 'baker-beagle',
+    series: 'cupcake',
+    name: 'Baker Beagle',
+    shortLabel: 'Baker',
+    subtitle: 'Fresh from the patisserie',
+    accentHex: '#ec4899',
+  },
+
+  // Easter Puppies
+  {
+    id: 'bunny-corgi',
+    series: 'easter',
+    name: 'Bunny Corgi',
+    shortLabel: 'Bunny',
+    subtitle: 'Fluffy bunny onesie hopper',
+    accentHex: '#0ea5e9',
+  },
+  {
+    id: 'egg-pug',
+    series: 'easter',
+    name: 'Egg Pug',
+    shortLabel: 'Egg',
+    subtitle: 'Popping out of a painted egg',
+    accentHex: '#9333ea',
+  },
+  {
+    id: 'chick-poodle',
+    series: 'easter',
+    name: 'Chick Poodle',
+    shortLabel: 'Chick',
+    subtitle: 'Sunny springtime peep pal',
+    accentHex: '#facc15',
+  },
+  {
+    id: 'basket-frenchie',
+    series: 'easter',
+    name: 'Basket Frenchie',
+    shortLabel: 'Basket',
+    subtitle: 'Tucked in an egg-hunt basket',
+    accentHex: '#ec4899',
+  },
+  {
+    id: 'lamb-samoyed',
+    series: 'easter',
+    name: 'Lamb Sammy',
+    shortLabel: 'Lamb',
+    subtitle: 'Woolly meadow cuddle buddy',
+    accentHex: '#22c55e',
+  },
+  {
+    id: 'bonnet-beagle',
+    series: 'easter',
+    name: 'Bonnet Beagle',
+    shortLabel: 'Bonnet',
+    subtitle: 'Dressed in a sunny Easter bonnet',
+    accentHex: '#f43f5e',
+  },
+
+  // Under the Sea Puppies
+  {
+    id: 'octo-corgi',
+    series: 'sea',
+    name: 'Octo Corgi',
+    shortLabel: 'Octo',
+    subtitle: 'Eight-armed cuddle costume',
+    accentHex: '#9333ea',
+  },
+  {
+    id: 'turtle-pug',
+    series: 'sea',
+    name: 'Turtle Pug',
+    shortLabel: 'Turtle',
+    subtitle: 'Cozy sea-turtle shell cruiser',
+    accentHex: '#22c55e',
+  },
+  {
+    id: 'clownfish-frenchie',
+    series: 'sea',
+    name: 'Clownfish Pup',
+    shortLabel: 'Clownfish',
+    subtitle: 'Striped reef swimmer',
+    accentHex: '#f97316',
+  },
+  {
+    id: 'poolfloat-golden',
+    series: 'sea',
+    name: 'Floatie Golden',
+    shortLabel: 'Floatie',
+    subtitle: 'Cruising on a ducky ring',
+    accentHex: '#0ea5e9',
+  },
+  {
+    id: 'snorkel-shiba',
+    series: 'sea',
+    name: 'Snorkel Shiba',
+    shortLabel: 'Snorkel',
+    subtitle: 'Goggles on for reef exploring',
+    accentHex: '#38bdf8',
+  },
+  {
+    id: 'mermaid-poodle',
+    series: 'sea',
+    name: 'Mermaid Poodle',
+    shortLabel: 'Mermaid',
+    subtitle: 'Shimmering tail & starfish bow',
+    accentHex: '#2dd4bf',
+  },
+
+  // Valentine's Puppies
+  {
+    id: 'cupid-corgi',
+    series: 'valentines',
+    name: 'Cupid Corgi',
+    shortLabel: 'Cupid',
+    subtitle: 'Golden halo & floating hearts',
+    accentHex: '#e11d48',
+  },
+  {
+    id: 'loveletter-frenchie',
+    series: 'valentines',
+    name: 'Loveletter Pup',
+    shortLabel: 'Letter',
+    subtitle: 'Delivering a heart-sealed note',
+    accentHex: '#7c3aed',
+  },
+  {
+    id: 'choco-pug',
+    series: 'valentines',
+    name: 'Choco Pug',
+    shortLabel: 'Choco',
+    subtitle: 'Heart-shaped truffle box buddy',
+    accentHex: '#e11d48',
+  },
+  {
+    id: 'balloon-poodle',
+    series: 'valentines',
+    name: 'Balloon Poodle',
+    shortLabel: 'Balloon',
+    subtitle: 'Floating with heart balloons',
+    accentHex: '#f472b6',
+  },
+  {
+    id: 'hug-shiba',
+    series: 'valentines',
+    name: 'Hug Shiba',
+    shortLabel: 'Hug',
+    subtitle: 'Squeezing a plush red heart',
+    accentHex: '#ea7324',
+  },
+  {
+    id: 'bouquet-golden',
+    series: 'valentines',
+    name: 'Bouquet Golden',
+    shortLabel: 'Bouquet',
+    subtitle: 'Carrying a bundle of roses',
+    accentHex: '#ec4899',
+  },
 ];
 
 const ART_BUILDERS: Record<StarterId, () => StarterPixelArt> = {
@@ -752,6 +1008,34 @@ const ART_BUILDERS: Record<StarterId, () => StarterPixelArt> = {
   'mummy-pug': buildMummyPug,
   'skeleton-dalmatian': buildSkeletonDalmatian,
   'jackolantern-husky': buildJackolanternHusky,
+  // Cupcake
+  'berrycup-corgi': buildBerrycupCorgi,
+  'chococup-poodle': buildChococupPoodle,
+  'mintcup-frenchie': buildMintcupFrenchie,
+  'munch-pug': buildMunchPug,
+  'lick-shiba': buildLickShiba,
+  'baker-beagle': buildBakerBeagle,
+  // Easter
+  'bunny-corgi': buildBunnyCorgi,
+  'egg-pug': buildEggPug,
+  'chick-poodle': buildChickPoodle,
+  'basket-frenchie': buildBasketFrenchie,
+  'lamb-samoyed': buildLambSamoyed,
+  'bonnet-beagle': buildBonnetBeagle,
+  // Under the Sea
+  'octo-corgi': buildOctoCorgi,
+  'turtle-pug': buildTurtlePug,
+  'clownfish-frenchie': buildClownfishFrenchie,
+  'poolfloat-golden': buildPoolfloatGolden,
+  'snorkel-shiba': buildSnorkelShiba,
+  'mermaid-poodle': buildMermaidPoodle,
+  // Valentine's
+  'cupid-corgi': buildCupidCorgi,
+  'loveletter-frenchie': buildLoveletterFrenchie,
+  'choco-pug': buildChocoPug,
+  'balloon-poodle': buildBalloonPoodle,
+  'hug-shiba': buildHugShiba,
+  'bouquet-golden': buildBouquetGolden,
 };
 
 /**
@@ -837,6 +1121,34 @@ const BONUS_COLORS: Record<StarterId, readonly [RawRgb, RawRgb]> = {
   'mummy-pug': [rgb(132, 204, 22), rgb(56, 189, 248)], // eerie lime + spectral blue
   'skeleton-dalmatian': [rgb(250, 204, 21), rgb(147, 51, 234)], // candle gold + spooky violet
   'jackolantern-husky': [rgb(244, 114, 182), rgb(56, 189, 248)], // candy pink + autumn sky
+  // Cupcake
+  'berrycup-corgi': [rgb(34, 197, 94), rgb(147, 51, 234)], // mint green + plum purple
+  'chococup-poodle': [rgb(56, 189, 248), rgb(34, 197, 94)], // sky icing + mint leaf
+  'mintcup-frenchie': [rgb(249, 115, 22), rgb(147, 51, 234)], // apricot + plum
+  'munch-pug': [rgb(56, 189, 248), rgb(147, 51, 234)], // sky blue + berry purple
+  'lick-shiba': [rgb(56, 189, 248), rgb(250, 204, 21)], // sky blue + lemon gold
+  'baker-beagle': [rgb(34, 197, 94), rgb(147, 51, 234)], // mint green + berry purple
+  // Easter
+  'bunny-corgi': [rgb(147, 51, 234), rgb(250, 204, 21)], // egg lavender + sun gold
+  'egg-pug': [rgb(37, 99, 235), rgb(34, 197, 94)], // spring blue + meadow green
+  'chick-poodle': [rgb(56, 189, 248), rgb(244, 114, 182)], // sky blue + blossom pink
+  'basket-frenchie': [rgb(147, 51, 234), rgb(250, 204, 21)], // easter violet + daffodil gold
+  'lamb-samoyed': [rgb(249, 115, 22), rgb(147, 51, 234)], // marigold orange + lilac purple
+  'bonnet-beagle': [rgb(56, 189, 248), rgb(147, 51, 234)], // sky blue + lavender
+  // Under the Sea
+  'octo-corgi': [rgb(34, 197, 94), rgb(250, 204, 21)], // kelp green + starfish gold
+  'turtle-pug': [rgb(147, 51, 234), rgb(45, 212, 191)], // urchin purple + lagoon mint
+  'clownfish-frenchie': [rgb(56, 189, 248), rgb(147, 51, 234)], // reef sky + anemone purple
+  'poolfloat-golden': [rgb(34, 197, 94), rgb(147, 51, 234)], // palm green + floatie purple
+  'snorkel-shiba': [rgb(244, 63, 94), rgb(250, 204, 21)], // coral red + sand gold
+  'mermaid-poodle': [rgb(37, 99, 235), rgb(249, 115, 22)], // deep sea blue + clownfish orange
+  // Valentine's
+  'cupid-corgi': [rgb(34, 197, 94), rgb(147, 51, 234)], // stem green + sweet violet
+  'loveletter-frenchie': [rgb(56, 189, 248), rgb(34, 197, 94)], // sky ribbon + leaf green
+  'choco-pug': [rgb(37, 99, 235), rgb(147, 51, 234)], // sapphire + berry purple
+  'balloon-poodle': [rgb(34, 197, 94), rgb(147, 51, 234)], // ribbon green + lavender
+  'hug-shiba': [rgb(250, 204, 21), rgb(147, 51, 234)], // star gold + plum
+  'bouquet-golden': [rgb(56, 189, 248), rgb(147, 51, 234)], // sky ribbon + iris purple
 };
 
 /**

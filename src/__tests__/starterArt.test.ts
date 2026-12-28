@@ -25,14 +25,14 @@ function makeSeededRng(seed: number): () => number {
   };
 }
 
-describe('starter pixel art collection (66 puppies across 11 series)', () => {
+describe('starter pixel art collection (90 puppies across 15 series)', () => {
   it('supports up to 8 distinct colors while keeping 6 active and 6 deploy slots', () => {
     expect(MAX_PALETTE_COLORS).toBe(8);
     expect(ACTIVE_SLOT_COUNT).toBe(6);
     expect(QUEUE_SLOT_COUNT).toBe(6);
   });
 
-  it('defines all 11 series with 6 puppies each (66 total)', () => {
+  it('defines all 15 series with 6 puppies each (90 total)', () => {
     expect(SERIES_DEFINITIONS.map((s) => s.id)).toEqual([
       'series-1',
       'series-2',
@@ -45,8 +45,12 @@ describe('starter pixel art collection (66 puppies across 11 series)', () => {
       'ice-cream',
       'flower',
       'halloween',
+      'cupcake',
+      'easter',
+      'sea',
+      'valentines',
     ]);
-    expect(STARTER_DEFINITIONS).toHaveLength(66);
+    expect(STARTER_DEFINITIONS).toHaveLength(90);
     for (const series of SERIES_DEFINITIONS) {
       expect(
         STARTER_DEFINITIONS.filter((d) => d.series === series.id),

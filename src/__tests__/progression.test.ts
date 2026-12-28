@@ -24,7 +24,7 @@ function makeMemoryStorage() {
 }
 
 describe('series progression & unlock logic', () => {
-  it('keeps all 11 series (66 puppies) immediately unlocked with no gating', () => {
+  it('keeps all 15 series (90 puppies) immediately unlocked with no gating', () => {
     const completed = new Set<StarterId>();
     for (const s of SERIES_DEFINITIONS) {
       expect(isSeriesUnlocked(s.id, completed)).toBe(true);
@@ -34,7 +34,7 @@ describe('series progression & unlock logic', () => {
         total: 6,
       });
     }
-    expect(getUnlockedStarters(completed)).toHaveLength(66);
+    expect(getUnlockedStarters(completed)).toHaveLength(90);
   });
 
   it('advances smoothly within a series and across series boundaries', () => {

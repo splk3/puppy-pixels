@@ -1,5 +1,5 @@
 import type { GameEngine } from '../engine/gameEngine';
-import type { PwaInstallController } from '../pwa';
+import type { PwaInstallController, PwaUpdateController } from '../pwa';
 import {
   getNextStarterAfterWin,
   getSeriesProgress,
@@ -40,6 +40,7 @@ export class HudController {
   private readonly sound: SoundEngine;
   private readonly canvas: HTMLCanvasElement;
   private readonly pwaInstall: PwaInstallController;
+  private readonly pwaUpdate: PwaUpdateController;
   private readonly starterCache = new Map<StarterId, LevelData>();
   private completedStarters: Set<StarterId> = loadCompletedStarters();
   private selectedSeries: StarterSeries = 'series-1';
@@ -61,6 +62,8 @@ export class HudController {
     mustGet<HTMLButtonElement>('btn-resume-menu');
   private readonly btnInstallPwa =
     mustGet<HTMLButtonElement>('btn-install-pwa');
+  private readonly btnUpdatePwa =
+    mustGet<HTMLButtonElement>('btn-update-pwa');
   private readonly iosInstallHint = mustGet<HTMLElement>('ios-install-hint');
   private readonly btnMute = mustGet<HTMLButtonElement>('btn-mute');
   private readonly fileInput = mustGet<HTMLInputElement>('file-input');
@@ -97,18 +100,21 @@ export class HudController {
     sound: SoundEngine,
     canvas: HTMLCanvasElement,
     pwaInstall: PwaInstallController,
+    pwaUpdate: PwaUpdateController,
   ) {
     this.engine = engine;
     this.renderer = renderer;
     this.sound = sound;
     this.canvas = canvas;
     this.pwaInstall = pwaInstall;
+    this.pwaUpdate = pwaUpdate;
 
     this.renderStarterNav();
     this.renderSeriesTabs();
     this.buildStarterCards();
     this.bindEvents();
     this.bindPwaInstall();
+    this.bindPwaUpdate();
     this.syncDialogs('MENU');
   }
 
@@ -129,6 +135,18 @@ export class HudController {
           this.showToast('Installing Puppy Pixels…');
         }
       });
+    });
+  }
+
+  private bindPwaUpdate(): void {
+    this.pwaUpdate.subscribe((available) => {
+      this.btnUpdatePwa.classList.toggle('hidden', !available);
+      this.btnUpdatePwa.classList.toggle('flex', available);
+    });
+
+    this.btnUpdatePwa.addEventListener('click', () => {
+      this.sound.unlock();
+      this.pwaUpdate.applyUpdate();
     });
   }
 
@@ -449,6 +467,10 @@ export class HudController {
       if (current?.kind === 'starter' && current.starterId) {
         this.recordStarterWin(current.starterId);
       }
+    }
+
+    if (stats.state === 'MENU' && this.prevGameState !== 'MENU') {
+      void this.pwaUpdate.checkForUpdate();
     }
 
     this.prevGameState = stats.state;
