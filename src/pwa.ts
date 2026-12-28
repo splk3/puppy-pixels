@@ -60,7 +60,37 @@ export function shouldRegisterServiceWorker(
 }
 
 export function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
-  if (typeof window === 'undefined' || !shouldRegisterServiceWorker()) {
+  if (typeof window === 'undefined') {
+    return Promise.resolve(null);
+  }
+
+  // Never register the precaching service worker during Vite dev server runs;
+  // clean up any previously registered dev worker and its stale caches.
+  const mode = (import.meta as ImportMeta & { env?: { MODE?: string } }).env
+    ?.MODE;
+  if (mode === 'development') {
+    if ('serviceWorker' in navigator && navigator.serviceWorker) {
+      void navigator.serviceWorker
+        .getRegistrations?.()
+        .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+        .catch(() => {});
+    }
+    if (typeof caches !== 'undefined') {
+      void caches
+        .keys()
+        .then((keys) =>
+          Promise.all(
+            keys
+              .filter((k) => k.endsWith('-dev'))
+              .map((k) => caches.delete(k)),
+          ),
+        )
+        .catch(() => {});
+    }
+    return Promise.resolve(null);
+  }
+
+  if (!shouldRegisterServiceWorker()) {
     return Promise.resolve(null);
   }
 

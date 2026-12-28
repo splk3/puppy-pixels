@@ -3,10 +3,12 @@ import {
   computePlayfieldLayout,
   computeTongueCurve,
   evaluateQuadBezier,
+  gridCellEdgeToOrbitPos,
   gridCellToCanvasPoint,
   gridCellToOrbitPos,
   hitTestQueueSlot,
   orbitPosToGridAnchor,
+  orbitPosToPoint,
   shortestOrbitDelta,
 } from '../renderer/layout';
 import { ACTIVE_SLOT_COUNT, QUEUE_SLOT_COUNT } from '../types';
@@ -103,5 +105,70 @@ describe('playfield coordinate mapping & 360° perimeter orbit', () => {
 
     expect(shortestOrbitDelta(0.95, 0.05)).toBeCloseTo(0.1, 5);
     expect(shortestOrbitDelta(0.05, 0.95)).toBeCloseTo(-0.1, 5);
+  });
+
+  it('aligns Hard-mode orbit positions and straight tongues strictly orthogonally', () => {
+    const layout = computePlayfieldLayout(390, 844);
+    const cells = [
+      { row: 0, col: 0 },
+      { row: 12, col: 23 },
+      { row: 47, col: 47 },
+    ];
+
+    for (const { row, col } of cells) {
+      const target = gridCellToCanvasPoint(layout, row, col);
+
+      for (const edge of ['top', 'bottom'] as const) {
+        const u = gridCellEdgeToOrbitPos(row, col, edge, layout);
+        const pt = orbitPosToPoint(layout, u);
+        expect(pt.x).toBeCloseTo(target.x, 3);
+
+        const curve = computeTongueCurve(
+          {
+            index: 0,
+            x: pt.x - 20,
+            y: pt.y - 20,
+            width: 40,
+            height: 40,
+            centerX: pt.x,
+            centerY: pt.y,
+            mouthX: pt.x,
+            mouthY: pt.y,
+          },
+          target,
+          layout,
+          edge,
+        );
+        expect(curve.p0.x).toBeCloseTo(target.x, 3);
+        expect(curve.cp.x).toBeCloseTo(target.x, 3);
+        expect(curve.p1.x).toBeCloseTo(target.x, 3);
+      }
+
+      for (const edge of ['left', 'right'] as const) {
+        const u = gridCellEdgeToOrbitPos(row, col, edge, layout);
+        const pt = orbitPosToPoint(layout, u);
+        expect(pt.y).toBeCloseTo(target.y, 3);
+
+        const curve = computeTongueCurve(
+          {
+            index: 0,
+            x: pt.x - 20,
+            y: pt.y - 20,
+            width: 40,
+            height: 40,
+            centerX: pt.x,
+            centerY: pt.y,
+            mouthX: pt.x,
+            mouthY: pt.y,
+          },
+          target,
+          layout,
+          edge,
+        );
+        expect(curve.p0.y).toBeCloseTo(target.y, 3);
+        expect(curve.cp.y).toBeCloseTo(target.y, 3);
+        expect(curve.p1.y).toBeCloseTo(target.y, 3);
+      }
+    }
   });
 });

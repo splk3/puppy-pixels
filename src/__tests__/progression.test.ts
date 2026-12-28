@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
+  COMPLETED_STARTERS_HARD_STORAGE_KEY,
   COMPLETED_STARTERS_STORAGE_KEY,
+  DIFFICULTY_STORAGE_KEY,
   getNextStarterAfterWin,
   getSeriesProgress,
   getStartersBySeries,
   getUnlockedStarters,
   isSeriesUnlocked,
   loadCompletedStarters,
+  loadDifficulty,
   saveCompletedStarters,
+  saveDifficulty,
 } from '../engine/progression';
 import { SERIES_DEFINITIONS } from '../pipeline/starterArt';
 import type { StarterId } from '../types';
@@ -90,5 +94,30 @@ describe('series progression & unlock logic', () => {
     // Survives corrupt JSON gracefully
     storage.setItem(COMPLETED_STARTERS_STORAGE_KEY, '{not-json');
     expect([...loadCompletedStarters(storage)]).toEqual([]);
+  });
+
+  it('tracks Normal and Hard completions independently and persists difficulty', () => {
+    const storage = makeMemoryStorage();
+    expect(loadDifficulty(storage)).toBe('normal');
+
+    saveDifficulty('hard', storage);
+    expect(loadDifficulty(storage)).toBe('hard');
+
+    storage.setItem(DIFFICULTY_STORAGE_KEY, 'invalid-mode');
+    expect(loadDifficulty(storage)).toBe('normal');
+
+    const normalDone = new Set<StarterId>(['sunny-corgi']);
+    const hardDone = new Set<StarterId>(['berry-frenchie', 'santa-corgi']);
+    saveCompletedStarters(normalDone, storage, 'normal');
+    saveCompletedStarters(hardDone, storage, 'hard');
+
+    expect([...loadCompletedStarters(storage, 'normal')]).toEqual([
+      'sunny-corgi',
+    ]);
+    expect([...loadCompletedStarters(storage, 'hard')]).toEqual([
+      'berry-frenchie',
+      'santa-corgi',
+    ]);
+    expect(storage.store.has(COMPLETED_STARTERS_HARD_STORAGE_KEY)).toBe(true);
   });
 });

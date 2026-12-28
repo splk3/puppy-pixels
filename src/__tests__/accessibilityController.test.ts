@@ -66,6 +66,7 @@ describe('accessible game status', () => {
     } satisfies PuppyUnit;
 
     const initial = createAccessibilitySnapshot(engine);
+    expect(initial.description).toContain('Difficulty: normal.');
     expect(initial.description).toContain(
       'Queue slot 1: palette color 2, blue (#0080FF) puppy, 18 of 24 capacity pixels remaining.',
     );

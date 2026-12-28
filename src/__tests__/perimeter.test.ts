@@ -3,9 +3,15 @@ import {
   computeInitialExposure,
   countExposedSides,
   findBestExposedTarget,
+  findBestLineOfSightTarget,
+  getClearEdges,
   isCellExposed,
   updateExposureAfterEat,
 } from '../engine/perimeter';
+import {
+  gridCellEdgeToOrbitPos,
+  shortestOrbitDelta,
+} from '../renderer/layout';
 import { GRID_SIZE, type GridCell } from '../types';
 
 function makeSolidGrid(colorId = 0): GridCell[][] {
@@ -101,5 +107,79 @@ describe('360-degree perimeter logic', () => {
     // Reserving prevents duplicate targeting by another puppy
     grid[0][10].reservedBy = 'pup-1';
     expect(findBestExposedTarget(grid, 2, 40)).toBeNull();
+  });
+
+  it('Hard mode blocks interior cavities and overhanging pockets until blockers clear', () => {
+    const grid = makeSolidGrid(0);
+    // Hollow interior cavity around (24, 24)
+    grid[24][24].active = false;
+    grid[24][24].colorId = null;
+
+    // Normal mode exposes cardinal cavity walls
+    computeInitialExposure(grid, 'normal');
+    expect(isCellExposed(grid, 23, 24, 'normal')).toBe(true);
+
+    // Hard mode does NOT expose interior cavity walls
+    const hardExposed = computeInitialExposure(grid, 'hard');
+    expect(hardExposed.has(0)).toBe(true);
+    expect(isCellExposed(grid, 23, 24, 'hard')).toBe(false);
+    expect(grid[23][24].exposed).toBe(false);
+    expect(getClearEdges(grid, 23, 24)).toEqual([]);
+
+    // Carve an empty pocket behind an outer top-edge blocker at (0, 10)
+    grid[1][10].active = false;
+    grid[1][10].colorId = null;
+    grid[2][10].colorId = 5;
+    // Also open diagonal corner (0, 9) and (0, 11) — must NOT expose (1, 10) or (2, 10) diagonally
+    grid[0][9].active = false;
+    grid[0][11].active = false;
+    computeInitialExposure(grid, 'hard');
+
+    expect(isCellExposed(grid, 2, 10, 'hard')).toBe(false);
+    expect(grid[2][10].exposed).toBe(false);
+    expect(
+      findBestLineOfSightTarget(
+        grid,
+        5,
+        0.1,
+        (r, c, e) => gridCellEdgeToOrbitPos(r, c, e),
+        shortestOrbitDelta,
+      ),
+    ).toBeNull();
+
+    // Eating the blocker at (0, 10) opens a clear vertical ray from the top edge to (2, 10)
+    updateExposureAfterEat(grid, 0, 10, 'hard');
+    expect(grid[2][10].exposed).toBe(true);
+    expect(getClearEdges(grid, 2, 10)).toEqual(['top']);
+    const target = findBestLineOfSightTarget(
+      grid,
+      5,
+      0.1,
+      (r, c, e) => gridCellEdgeToOrbitPos(r, c, e),
+      shortestOrbitDelta,
+    );
+    expect(target).not.toBeNull();
+    expect(target!.row).toBe(2);
+    expect(target!.col).toBe(10);
+    expect(target!.edge).toBe('top');
+  });
+
+  it('getClearEdges returns only unobstructed cardinal rays for isolated blocks', () => {
+    const grid = makeSolidGrid(0);
+    for (const row of grid) {
+      for (const cell of row) {
+        cell.active = false;
+        cell.colorId = null;
+      }
+    }
+    grid[10][10].active = true;
+    grid[10][10].colorId = 1;
+    // Block the left and bottom rays
+    grid[10][5].active = true;
+    grid[10][5].colorId = 2;
+    grid[20][10].active = true;
+    grid[20][10].colorId = 2;
+
+    expect(getClearEdges(grid, 10, 10)).toEqual(['top', 'right']);
   });
 });

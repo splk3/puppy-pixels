@@ -4,6 +4,7 @@ import {
   partitionCountIntoCapacities,
 } from '../pipeline/deckGenerator';
 import { quantizeRgbaBufferToGrid } from '../pipeline/quantizePixels';
+import { HARD_MAX_PUPPY_CAPACITY, MIN_PUPPY_CAPACITY } from '../types';
 
 function makeSeededRng(seed: number): () => number {
   let s = seed >>> 0;
@@ -101,5 +102,59 @@ describe('balanced puppy deck generator', () => {
     expect(result.totalActivePixels).toBe(96);
     expect(result.palette.length).toBe(1);
     expect(result.palette[0].totalPixels).toBe(96);
+  });
+
+  it('partitions Hard mode counts with exact sum and [15, 50] bounds, using fewer puppies', () => {
+    const hardEdgeCounts = [
+      15, 25, 30, 50, 51, 64, 65, 77, 199, 640, 2304,
+    ];
+    const rng = makeSeededRng(777);
+    for (const count of hardEdgeCounts) {
+      for (let trial = 0; trial < 20; trial++) {
+        const caps = partitionCountIntoCapacities(
+          count,
+          rng,
+          HARD_MAX_PUPPY_CAPACITY,
+        );
+        const sum = caps.reduce((a, b) => a + b, 0);
+        expect(sum).toBe(count);
+        for (const cap of caps) {
+          expect(cap).toBeGreaterThanOrEqual(MIN_PUPPY_CAPACITY);
+          expect(cap).toBeLessThanOrEqual(HARD_MAX_PUPPY_CAPACITY);
+        }
+      }
+    }
+
+    const counts = [
+      { colorId: 0, count: 640 },
+      { colorId: 1, count: 500 },
+      { colorId: 2, count: 420 },
+      { colorId: 3, count: 380 },
+      { colorId: 4, count: 240 },
+      { colorId: 5, count: 124 },
+    ];
+    const exposed = new Set([0, 1]);
+    const normalDeck = generateBalancedDeck(
+      counts,
+      exposed,
+      makeSeededRng(2025),
+      'normal',
+    );
+    const hardDeck = generateBalancedDeck(
+      counts,
+      exposed,
+      makeSeededRng(2025),
+      'hard',
+    );
+
+    for (const entry of counts) {
+      const totalForColor = hardDeck
+        .filter((p) => p.colorId === entry.colorId)
+        .reduce((acc, p) => acc + p.maxCapacity, 0);
+      expect(totalForColor).toBe(entry.count);
+    }
+    expect(hardDeck.some((p) => p.maxCapacity > 25)).toBe(true);
+    expect(hardDeck.every((p) => p.maxCapacity <= 50)).toBe(true);
+    expect(hardDeck.length).toBeLessThan(normalDeck.length);
   });
 });

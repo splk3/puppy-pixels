@@ -5,6 +5,7 @@ export const MAX_PALETTE_COLORS = 8;
 export const MIN_DISTINCT_COLOR_DISTANCE = 58;
 export const MIN_PUPPY_CAPACITY = 15;
 export const MAX_PUPPY_CAPACITY = 25;
+export const HARD_MAX_PUPPY_CAPACITY = 50;
 export const MIN_COLOR_CLUSTER_PIXELS = 15;
 export const LICK_DURATION_MS = 48;
 export const MIN_LICK_DURATION_MS = 22;
@@ -13,6 +14,10 @@ export const STALEMATE_GRACE_MS = 900;
 export const CELEBRATE_DURATION_MS = 380;
 
 export type GameState = 'MENU' | 'PLAYING' | 'WIN' | 'GAME_OVER';
+
+export type Difficulty = 'normal' | 'hard';
+export type GridEdge = 'top' | 'right' | 'bottom' | 'left';
+export const DEFAULT_DIFFICULTY: Difficulty = 'normal';
 
 export type StarterSeries =
   | 'series-1'
@@ -183,6 +188,7 @@ export interface PuppyUnit {
   bouncePhase: number;
   targetRow: number | null;
   targetCol: number | null;
+  targetEdge?: GridEdge | null;
   orbitPos: number;
   orbitDir: 1 | -1;
 }
@@ -197,6 +203,7 @@ export interface TongueAttack {
   progress: number;
   durationMs: number;
   blockDetached: boolean;
+  straightEdge?: GridEdge | null;
 }
 
 export type ParticleKind = 'crumb' | 'star' | 'heart';
@@ -272,6 +279,7 @@ export interface StarterDefinition {
 
 export interface GameStats {
   state: GameState;
+  difficulty: Difficulty;
   levelId: string | null;
   levelName: string;
   totalPixels: number;

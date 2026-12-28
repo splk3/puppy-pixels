@@ -2,6 +2,7 @@ import {
   ACTIVE_SLOT_COUNT,
   GRID_SIZE,
   QUEUE_SLOT_COUNT,
+  type GridEdge,
   type PlayfieldLayout,
   type SlotRect,
 } from '../types';
@@ -214,6 +215,57 @@ export function gridCellToOrbitPos(row: number, col: number): number {
 }
 
 /**
+ * Maps a target cell (row, col) and unobstructed outer edge to the exact
+ * normalized orbit position u along the flat straight segment of that edge so
+ * a Hard-mode puppy lines up squarely with the cell's row or column center.
+ */
+export function gridCellEdgeToOrbitPos(
+  row: number,
+  col: number,
+  edge: GridEdge,
+  layout: PlayfieldLayout | null = null,
+): number {
+  if (layout) {
+    const targetX = layout.gridX + (col + 0.5) * layout.cellSize;
+    const targetY = layout.gridY + (row + 0.5) * layout.cellSize;
+    const w = Math.max(1, layout.orbitRight - layout.orbitLeft);
+    const h = Math.max(1, layout.orbitBottom - layout.orbitTop);
+
+    if (edge === 'top') {
+      return normalizeOrbitPos(((targetX - layout.orbitLeft) / w) * 0.25);
+    }
+    if (edge === 'right') {
+      return normalizeOrbitPos(
+        0.25 + ((targetY - layout.orbitTop) / h) * 0.25,
+      );
+    }
+    if (edge === 'bottom') {
+      return normalizeOrbitPos(
+        0.5 + ((layout.orbitRight - targetX) / w) * 0.25,
+      );
+    }
+    return normalizeOrbitPos(
+      0.75 + ((layout.orbitBottom - targetY) / h) * 0.25,
+    );
+  }
+
+  const idx = edge === 'top' || edge === 'bottom' ? col : row;
+  const frac = (Math.max(0, Math.min(GRID_SIZE - 1, idx)) + 0.5) / GRID_SIZE;
+  const f = 0.08 + frac * 0.84;
+
+  if (edge === 'top') {
+    return f * 0.25;
+  }
+  if (edge === 'right') {
+    return 0.25 + f * 0.25;
+  }
+  if (edge === 'bottom') {
+    return 0.5 + (1 - f) * 0.25;
+  }
+  return 0.75 + (1 - f) * 0.25;
+}
+
+/**
  * Computes responsive unified canvas layout for both mobile portrait phones
  * (320×568 up to 430×932+) and wider tablet/desktop viewports.
  * Reserves a dedicated 360° perimeter float lane around the 48×48 grid so
@@ -323,14 +375,34 @@ export function gridCellToCanvasPoint(
 
 /**
  * Computes a snappy curved Bézier tongue path from a floating perimeter puppy's
- * mouth to any exposed target pixel. Near targets get a crisp short whip curve;
- * longer cross-edge targets gently bow perpendicular to the shot.
+ * mouth to any exposed target pixel. When `straightEdge` is provided (Hard mode),
+ * produces a razor-straight vertical or horizontal line along that clear ray.
  */
 export function computeTongueCurve(
   slot: SlotRect,
   target: Point2D,
   layout: PlayfieldLayout,
+  straightEdge?: GridEdge | null,
 ): QuadBezier {
+  if (straightEdge) {
+    const offset = slot.width * 0.14;
+    let p0: Point2D;
+    if (straightEdge === 'top') {
+      p0 = { x: target.x, y: slot.centerY + offset };
+    } else if (straightEdge === 'bottom') {
+      p0 = { x: target.x, y: slot.centerY - offset };
+    } else if (straightEdge === 'left') {
+      p0 = { x: slot.centerX + offset, y: target.y };
+    } else {
+      p0 = { x: slot.centerX - offset, y: target.y };
+    }
+    const cp: Point2D = {
+      x: (p0.x + target.x) / 2,
+      y: (p0.y + target.y) / 2,
+    };
+    return { p0, cp, p1: { x: target.x, y: target.y } };
+  }
+
   const p0: Point2D = { x: slot.mouthX, y: slot.mouthY };
   const p1: Point2D = { x: target.x, y: target.y };
 

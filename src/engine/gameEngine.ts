@@ -1,5 +1,6 @@
 import { generateBalancedDeck } from '../pipeline/deckGenerator';
 import {
+  gridCellEdgeToOrbitPos,
   gridCellToCanvasPoint,
   gridCellToOrbitPos,
   normalizeOrbitPos,
@@ -10,15 +11,18 @@ import {
 import {
   ACTIVE_SLOT_COUNT,
   CELEBRATE_DURATION_MS,
+  DEFAULT_DIFFICULTY,
   LICK_COOLDOWN_GAP_MS,
   LICK_DURATION_MS,
   MIN_LICK_DURATION_MS,
   QUEUE_SLOT_COUNT,
   STALEMATE_GRACE_MS,
+  type Difficulty,
   type EngineCallbacks,
   type GameState,
   type GameStats,
   type GridCell,
+  type GridEdge,
   type LevelData,
   type PaletteColor,
   type Particle,
@@ -31,12 +35,14 @@ import {
   computeInitialExposure,
   countNearbyExposedMatches,
   findBestExposedTarget,
+  findBestLineOfSightTarget,
   getExposedColorIds,
   updateExposureAfterEat,
 } from './perimeter';
 
 export class GameEngine {
   public state: GameState = 'MENU';
+  public difficulty: Difficulty = DEFAULT_DIFFICULTY;
   public currentLevel: LevelData | null = null;
   public grid: GridCell[][] = [];
   public palette: PaletteColor[] = [];
@@ -88,6 +94,7 @@ export class GameEngine {
     );
     return {
       state: this.state,
+      difficulty: this.difficulty,
       levelId: this.currentLevel?.id ?? null,
       levelName: this.currentLevel?.name ?? 'Puppy Pixels',
       totalPixels: this.totalPixels,
@@ -126,6 +133,18 @@ export class GameEngine {
     }
   }
 
+  setDifficulty(difficulty: Difficulty): void {
+    if (this.difficulty === difficulty) {
+      return;
+    }
+    this.difficulty = difficulty;
+    // Changing difficulty clears any paused run so every run uses one difficulty cleanly
+    this.pausedFromPlaying = false;
+    this.currentLevel = null;
+    this.remainingPixels = 0;
+    this.emitStats(true);
+  }
+
   hasActiveLevel(): boolean {
     return this.currentLevel !== null && this.remainingPixels > 0;
   }
@@ -135,13 +154,18 @@ export class GameEngine {
     this.grid = cloneGrid(level.grid);
     this.palette = level.palette.map((c) => ({ ...c }));
 
-    const exposedColors = computeInitialExposure(this.grid);
+    const exposedColors = computeInitialExposure(this.grid, this.difficulty);
     const colorCounts = this.palette.map((p) => ({
       colorId: p.id,
       count: p.totalPixels,
     }));
 
-    this.deck = generateBalancedDeck(colorCounts, exposedColors, rng);
+    this.deck = generateBalancedDeck(
+      colorCounts,
+      exposedColors,
+      rng,
+      this.difficulty,
+    );
     this.activeSlots = Array(ACTIVE_SLOT_COUNT).fill(null);
     this.queueSlots = Array(QUEUE_SLOT_COUNT).fill(null);
 
@@ -237,6 +261,7 @@ export class GameEngine {
     chosen.cooldownMs = 18;
     chosen.targetRow = null;
     chosen.targetCol = null;
+    chosen.targetEdge = null;
     // Launch onto the bottom perimeter aligned with the tapped queue slot
     chosen.orbitPos =
       0.72 - (queueIndex / Math.max(1, QUEUE_SLOT_COUNT - 1)) * 0.19;
@@ -245,7 +270,10 @@ export class GameEngine {
 
     // Clear slot before checking the 5 remaining queue options
     this.queueSlots[queueIndex] = null;
-    const replacement = this.drawSmartFromDeck(getExposedColorIds(this.grid));
+    const replacement =
+      this.difficulty === 'normal'
+        ? this.drawSmartFromDeck(getExposedColorIds(this.grid))
+        : (this.deck.shift() ?? null);
     if (replacement) {
       replacement.status = 'QUEUED';
     }
@@ -360,7 +388,12 @@ export class GameEngine {
 
       // Complete retraction: swallow block, peel perimeter, update capacity
       if (tongue.progress >= 1) {
-        updateExposureAfterEat(this.grid, tongue.targetRow, tongue.targetCol);
+        updateExposureAfterEat(
+          this.grid,
+          tongue.targetRow,
+          tongue.targetCol,
+          this.difficulty,
+        );
         this.eatenPixels++;
         this.remainingPixels = Math.max(0, this.totalPixels - this.eatenPixels);
 
@@ -379,6 +412,7 @@ export class GameEngine {
           puppy.remainingCapacity = Math.max(0, puppy.remainingCapacity - 1);
           puppy.targetRow = null;
           puppy.targetCol = null;
+          puppy.targetEdge = null;
 
           if (puppy.remainingCapacity <= 0) {
             puppy.status = 'CELEBRATING';
@@ -455,9 +489,18 @@ export class GameEngine {
         continue;
       }
       if (puppy.targetRow !== null && puppy.targetCol !== null) {
-        const goal = gridCellToOrbitPos(puppy.targetRow, puppy.targetCol);
+        const isHardAim =
+          this.difficulty === 'hard' && puppy.targetEdge != null;
+        const goal = isHardAim
+          ? gridCellEdgeToOrbitPos(
+              puppy.targetRow,
+              puppy.targetCol,
+              puppy.targetEdge!,
+              layout,
+            )
+          : gridCellToOrbitPos(puppy.targetRow, puppy.targetCol);
         const delta = shortestOrbitDelta(puppy.orbitPos, goal);
-        const maxStep = 0.52 * dtSec;
+        const maxStep = (isHardAim ? 1.15 : 0.52) * dtSec;
         if (Math.abs(delta) <= maxStep) {
           puppy.orbitPos = goal;
         } else {
@@ -480,9 +523,11 @@ export class GameEngine {
     for (let i = 0; i < ACTIVE_SLOT_COUNT; i++) {
       const a = this.activeSlots[i];
       if (!a || a.status === 'CELEBRATING') continue;
+      if (this.difficulty === 'hard' && a.targetRow !== null) continue;
       for (let j = i + 1; j < ACTIVE_SLOT_COUNT; j++) {
         const b = this.activeSlots[j];
         if (!b || b.status === 'CELEBRATING') continue;
+        if (this.difficulty === 'hard' && b.targetRow !== null) continue;
         const delta = shortestOrbitDelta(a.orbitPos, b.orbitPos);
         const absD = Math.abs(delta);
         if (absD < minSpacing) {
@@ -493,6 +538,59 @@ export class GameEngine {
         }
       }
     }
+
+    const fireHardTongue = (
+      slotIndex: number,
+      puppy: PuppyUnit,
+      targetRow: number,
+      targetCol: number,
+      targetEdge: GridEdge,
+    ) => {
+      const goal = gridCellEdgeToOrbitPos(
+        targetRow,
+        targetCol,
+        targetEdge,
+        layout,
+      );
+      puppy.orbitPos = goal;
+      const nearby = countNearbyExposedMatches(
+        this.grid,
+        puppy.colorId,
+        targetRow,
+        targetCol,
+        4,
+      );
+      const clusterFactor = Math.min(1, nearby / 6);
+      const speedBoost = 0.3 + 0.7 * clusterFactor;
+      const durationMs = Math.round(
+        LICK_DURATION_MS -
+          (LICK_DURATION_MS - MIN_LICK_DURATION_MS) * speedBoost,
+      );
+      const gapMs = speedBoost >= 0.4 ? 0 : LICK_COOLDOWN_GAP_MS;
+      const initialProgress =
+        gapMs === 0
+          ? Math.min(0.42, (carryoverMs.get(puppy.id) ?? 0) / durationMs)
+          : 0;
+
+      this.tongueSeq++;
+      this.tongues.push({
+        id: `tongue-${this.tongueSeq}`,
+        puppyId: puppy.id,
+        activeSlotIndex: slotIndex,
+        colorId: puppy.colorId,
+        targetRow,
+        targetCol,
+        progress: initialProgress,
+        durationMs,
+        blockDetached: false,
+        straightEdge: targetEdge,
+      });
+      puppy.status = 'EATING';
+      puppy.cooldownMs = gapMs;
+      puppy.targetRow = targetRow;
+      puppy.targetCol = targetCol;
+      puppy.targetEdge = targetEdge;
+    };
 
     // Auto-targeting for active puppies from their live perimeter anchor
     let allActiveFull = true;
@@ -516,6 +614,75 @@ export class GameEngine {
       }
 
       puppy.cooldownMs -= dtMs;
+
+      if (this.difficulty === 'hard') {
+        // Verify existing reserved target if present
+        if (
+          puppy.targetRow !== null &&
+          puppy.targetCol !== null &&
+          puppy.targetEdge != null
+        ) {
+          const cell = this.grid[puppy.targetRow]?.[puppy.targetCol];
+          if (cell && cell.active && cell.reservedBy === puppy.id) {
+            allActiveStuck = false;
+            const goal = gridCellEdgeToOrbitPos(
+              puppy.targetRow,
+              puppy.targetCol,
+              puppy.targetEdge,
+              layout,
+            );
+            if (Math.abs(shortestOrbitDelta(puppy.orbitPos, goal)) <= 0.0025) {
+              puppy.orbitPos = goal;
+              if (puppy.cooldownMs <= 0) {
+                fireHardTongue(
+                  i,
+                  puppy,
+                  puppy.targetRow,
+                  puppy.targetCol,
+                  puppy.targetEdge,
+                );
+              }
+            } else {
+              puppy.status = 'ACTIVE';
+            }
+            continue;
+          }
+          puppy.targetRow = null;
+          puppy.targetCol = null;
+          puppy.targetEdge = null;
+        }
+
+        const target = findBestLineOfSightTarget(
+          this.grid,
+          puppy.colorId,
+          puppy.orbitPos,
+          (r, c, e) => gridCellEdgeToOrbitPos(r, c, e, layout),
+          shortestOrbitDelta,
+        );
+        if (target) {
+          this.grid[target.row][target.col].reservedBy = puppy.id;
+          puppy.targetRow = target.row;
+          puppy.targetCol = target.col;
+          puppy.targetEdge = target.edge;
+          allActiveStuck = false;
+          if (
+            Math.abs(shortestOrbitDelta(puppy.orbitPos, target.orbitPos)) <=
+              0.0025 &&
+            puppy.cooldownMs <= 0
+          ) {
+            fireHardTongue(i, puppy, target.row, target.col, target.edge);
+          } else {
+            puppy.status = 'ACTIVE';
+          }
+        } else {
+          puppy.status = 'STUCK';
+          puppy.targetRow = null;
+          puppy.targetCol = null;
+          puppy.targetEdge = null;
+        }
+        continue;
+      }
+
       const anchor = orbitPosToGridAnchor(puppy.orbitPos);
 
       if (puppy.cooldownMs <= 0) {

@@ -1,33 +1,40 @@
 import {
+  HARD_MAX_PUPPY_CAPACITY,
   MAX_PUPPY_CAPACITY,
   MIN_PUPPY_CAPACITY,
   QUEUE_SLOT_COUNT,
+  type Difficulty,
   type PuppyBreedVariant,
   type PuppyUnit,
 } from '../types';
 
 const BREED_ORDER: readonly PuppyBreedVariant[] = ['pointy', 'floppy', 'curly'];
 
-function isValidRemainder(rem: number): boolean {
+function isValidRemainder(
+  rem: number,
+  maxCapacity = MAX_PUPPY_CAPACITY,
+): boolean {
   return (
     rem === 0 ||
-    (rem >= MIN_PUPPY_CAPACITY && rem <= MAX_PUPPY_CAPACITY) ||
+    (rem >= MIN_PUPPY_CAPACITY && rem <= maxCapacity) ||
     rem >= MIN_PUPPY_CAPACITY * 2
   );
 }
 
 /**
- * Splits a pixel count into randomized puppy capacities strictly in [15, 25]
- * whenever count >= 30 (and evenly split for 26..29). The sum ALWAYS equals count.
+ * Splits a pixel count into randomized puppy capacities strictly in
+ * [15, maxCapacity] whenever count >= 30 (and evenly split for 26..29 when
+ * maxCapacity is 25). The sum ALWAYS equals count.
  */
 export function partitionCountIntoCapacities(
   count: number,
   rng: () => number = Math.random,
+  maxCapacity = MAX_PUPPY_CAPACITY,
 ): number[] {
   if (count <= 0) {
     return [];
   }
-  if (count <= MAX_PUPPY_CAPACITY) {
+  if (count <= maxCapacity) {
     return [count];
   }
   if (count < MIN_PUPPY_CAPACITY * 2) {
@@ -39,7 +46,7 @@ export function partitionCountIntoCapacities(
   let remaining = count;
 
   while (remaining > 0) {
-    if (remaining <= MAX_PUPPY_CAPACITY) {
+    if (remaining <= maxCapacity) {
       result.push(remaining);
       break;
     }
@@ -51,8 +58,8 @@ export function partitionCountIntoCapacities(
     }
 
     const validChoices: number[] = [];
-    for (let cap = MIN_PUPPY_CAPACITY; cap <= MAX_PUPPY_CAPACITY; cap++) {
-      if (isValidRemainder(remaining - cap)) {
+    for (let cap = MIN_PUPPY_CAPACITY; cap <= maxCapacity; cap++) {
+      if (isValidRemainder(remaining - cap, maxCapacity)) {
         validChoices.push(cap);
       }
     }
@@ -155,7 +162,10 @@ export function generateBalancedDeck(
   colorCounts: Array<{ colorId: number; count: number }>,
   exposedColorIds: Set<number>,
   rng: () => number = Math.random,
+  difficulty: Difficulty = 'normal',
 ): PuppyUnit[] {
+  const maxCapacity =
+    difficulty === 'hard' ? HARD_MAX_PUPPY_CAPACITY : MAX_PUPPY_CAPACITY;
   const deck: PuppyUnit[] = [];
   let seq = 0;
 
@@ -163,7 +173,11 @@ export function generateBalancedDeck(
     if (entry.count <= 0) {
       continue;
     }
-    const capacities = partitionCountIntoCapacities(entry.count, rng);
+    const capacities = partitionCountIntoCapacities(
+      entry.count,
+      rng,
+      maxCapacity,
+    );
     const breed = BREED_ORDER[entry.colorId % BREED_ORDER.length];
     for (const capacity of capacities) {
       seq++;
@@ -179,6 +193,7 @@ export function generateBalancedDeck(
         bouncePhase: rng() * Math.PI * 2,
         targetRow: null,
         targetCol: null,
+        targetEdge: null,
         orbitPos: 0.625,
         orbitDir: seq % 2 === 0 ? 1 : -1,
       });

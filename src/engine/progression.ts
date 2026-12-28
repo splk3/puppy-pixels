@@ -2,10 +2,27 @@ import {
   SERIES_DEFINITIONS,
   STARTER_DEFINITIONS,
 } from '../pipeline/starterArt';
-import type { StarterDefinition, StarterId, StarterSeries } from '../types';
+import {
+  DEFAULT_DIFFICULTY,
+  type Difficulty,
+  type StarterDefinition,
+  type StarterId,
+  type StarterSeries,
+} from '../types';
 
 export const COMPLETED_STARTERS_STORAGE_KEY =
   'puppy-pixels:completed-starters:v1';
+export const COMPLETED_STARTERS_HARD_STORAGE_KEY =
+  'puppy-pixels:completed-starters-hard:v1';
+export const DIFFICULTY_STORAGE_KEY = 'puppy-pixels:difficulty:v1';
+
+export function getCompletedStartersStorageKey(
+  difficulty: Difficulty = DEFAULT_DIFFICULTY,
+): string {
+  return difficulty === 'hard'
+    ? COMPLETED_STARTERS_HARD_STORAGE_KEY
+    : COMPLETED_STARTERS_STORAGE_KEY;
+}
 
 const VALID_STARTER_IDS = new Set<string>(STARTER_DEFINITIONS.map((d) => d.id));
 
@@ -92,15 +109,44 @@ function getDefaultStorage(): Storage | null {
   }
 }
 
+export function loadDifficulty(
+  storage: Pick<Storage, 'getItem'> | null = getDefaultStorage(),
+): Difficulty {
+  if (!storage) {
+    return DEFAULT_DIFFICULTY;
+  }
+  try {
+    const raw = storage.getItem(DIFFICULTY_STORAGE_KEY);
+    return raw === 'hard' ? 'hard' : DEFAULT_DIFFICULTY;
+  } catch {
+    return DEFAULT_DIFFICULTY;
+  }
+}
+
+export function saveDifficulty(
+  difficulty: Difficulty,
+  storage: Pick<Storage, 'setItem'> | null = getDefaultStorage(),
+): void {
+  if (!storage) {
+    return;
+  }
+  try {
+    storage.setItem(DIFFICULTY_STORAGE_KEY, difficulty);
+  } catch {
+    // Ignore quota or blocked storage errors gracefully
+  }
+}
+
 export function loadCompletedStarters(
   storage: Pick<Storage, 'getItem'> | null = getDefaultStorage(),
+  difficulty: Difficulty = DEFAULT_DIFFICULTY,
 ): Set<StarterId> {
   const result = new Set<StarterId>();
   if (!storage) {
     return result;
   }
   try {
-    const raw = storage.getItem(COMPLETED_STARTERS_STORAGE_KEY);
+    const raw = storage.getItem(getCompletedStartersStorageKey(difficulty));
     if (!raw) {
       return result;
     }
@@ -122,13 +168,14 @@ export function loadCompletedStarters(
 export function saveCompletedStarters(
   completed: ReadonlySet<StarterId>,
   storage: Pick<Storage, 'setItem'> | null = getDefaultStorage(),
+  difficulty: Difficulty = DEFAULT_DIFFICULTY,
 ): void {
   if (!storage) {
     return;
   }
   try {
     storage.setItem(
-      COMPLETED_STARTERS_STORAGE_KEY,
+      getCompletedStartersStorageKey(difficulty),
       JSON.stringify([...completed]),
     );
   } catch {
