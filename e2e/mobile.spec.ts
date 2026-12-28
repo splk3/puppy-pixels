@@ -263,9 +263,13 @@ test('fits the menu on short phones and keeps all series reachable', async ({
   ]) {
     await page.setViewportSize(viewport);
     const panel = page.locator('#menu-dialog > div');
-    await expect.poll(() => panel.evaluate((element) =>
-      element.scrollHeight - element.clientHeight,
-    )).toBeLessThanOrEqual(1);
+    await expect
+      .poll(() =>
+        panel.evaluate(
+          (element) => element.scrollHeight - element.clientHeight,
+        ),
+      )
+      .toBeLessThanOrEqual(1);
     const bounds = await panel.evaluate((element) => {
       const panelRect = element.getBoundingClientRect();
       const uploadRect = document
@@ -283,9 +287,11 @@ test('fits the menu on short phones and keeps all series reachable', async ({
   await expect(page.getByRole('option', { name: /Hard/ })).toBeVisible();
   await page.setViewportSize({ width: 915, height: 320 });
   const panel = page.locator('#menu-dialog > div');
-  await expect.poll(() => panel.evaluate((element) =>
-    element.scrollHeight - element.clientHeight,
-  )).toBeGreaterThan(0);
+  await expect
+    .poll(() =>
+      panel.evaluate((element) => element.scrollHeight - element.clientHeight),
+    )
+    .toBeGreaterThan(0);
   await page.locator('#btn-upload-menu').scrollIntoViewIfNeeded();
   await expect(page.locator('#btn-upload-menu')).toBeInViewport();
 });
@@ -309,9 +315,11 @@ test('keeps the queue tray visible and tappable on phone viewports', async ({
     expect(layout.queueTrayY + layout.queueTrayHeight).toBeLessThanOrEqual(
       layout.canvasHeight,
     );
-    expect(layout.queueSlots.every((slot) =>
-      slot.y + slot.height <= layout.canvasHeight,
-    )).toBe(true);
+    expect(
+      layout.queueSlots.every(
+        (slot) => slot.y + slot.height <= layout.canvasHeight,
+      ),
+    ).toBe(true);
   }
   await page.setViewportSize({ width: 412, height: 800 });
   await uploadShortPuzzle(page);
